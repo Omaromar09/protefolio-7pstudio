@@ -176,8 +176,7 @@
 .about-section,
 .process-section,
 .contact-section,
-.footer,
-.navbar-wrapper {
+.footer {
   position: relative;
   z-index: 2;
 }

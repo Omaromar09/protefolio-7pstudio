@@ -5,6 +5,53 @@
 
 export const PROJECTS_DATA = [
   {
+    id: 'wazakkir',
+    isApp: true,
+    title: {
+      ar: 'تطبيق وَذَكِّرْ',
+      en: 'Wazakkir Islamic App'
+    },
+    client: 'Wazakkir App',
+    category: {
+      ar: 'تطبيق أندرويد إسلامي مجاني',
+      en: 'Free Islamic Android App'
+    },
+    short: {
+      ar: `تطبيق وَذَكِّرْ: قرآن، أذكار، مواقيت الصلاة، وقبلة، في مكان واحد.
+عملناه لوجه الله، مجاني، ومش عايزين منه غير دعوة.. ويكون لينا ولمشاركتك ليه "صدقه جاريه" فقط لا غير
+حاجة صغيرة تنفعك في يومك، وتفتكر بيها ربنا.
+جرّبه، وابعته لحد تحب الخير يوصله
+للتحميل اضغط ع اللينك`,
+      en: `Wazakkir App: Quran, Azkar, Prayer Times, and Qibla in one place.
+Built purely for the sake of Allah, completely free, asking only for a prayer — and that it becomes an ongoing charity (Sadaqah Jariyah) for us and for your sharing of it.
+A small companion to benefit you in your day and remind you of Allah.
+Try it, and send it to someone you wish goodness for.
+Click the link below to download.`
+    },
+    tags: {
+      ar: ['قرآن كريم كامل', 'أذكار وأدعية يومية', 'مواقيت الصلاة والقبلة', 'مجاني لوجه الله (APK)'],
+      en: ['Holy Quran Mushaf', 'Daily Azkar', 'Prayer Times & Qibla', 'Free Android APK']
+    },
+    url: 'https://www.mediafire.com/file/ztu0vdsbajopyph/Wazakkir.apk/file',
+    previewImg: '/projects/wazakkir-home.png',
+    appScreenshots: [
+      '/projects/wazakkir-home.png',
+      '/projects/wazakkir-quran.png'
+    ],
+    accentColor: '#10B981',
+    ctaText: {
+      ar: 'اضغط هنا للتحميل',
+      en: 'Click Here to Download'
+    },
+    ctaIcon: 'fa-solid fa-download',
+    status: {
+      ar: 'تطبيق مجاني متاح للتحميل — صدقة جارية',
+      en: 'Free Download Available — Sadaqah Jariyah'
+    },
+    isLive: true,
+    isDemo: false
+  },
+  {
     id: 'aya',
     title: {
       ar: 'متجر آية للاكسسوارات',
@@ -34,6 +81,35 @@ export const PROJECTS_DATA = [
     isDemo: false
   },
   {
+    id: 'rawnaq',
+    title: {
+      ar: 'متجر رَوْنَـق للعطور الفاخرة 3D',
+      en: 'Rawnaq 3D Luxury Perfumes'
+    },
+    client: 'Rawnaq Perfumes',
+    category: {
+      ar: 'تجربة 3D تفاعلية ومتجر عطور',
+      en: '3D WebGL Storefront & Fragrance Boutique'
+    },
+    short: {
+      ar: 'متجر وتجربة تفاعلية لبراند عطور فاخرة، فيه زجاجة عطر 3D تفاعلية مع إمكانية التدوير ورشّة عطر، وسلة شراء وطلب مباشر عبر واتساب.',
+      en: 'Interactive 3D fragrance boutique with a rotatable WebGL bottle, mist animation, and seamless WhatsApp orders.'
+    },
+    tags: {
+      ar: ['زجاجة عطر 3D تفاعلية', 'سلة طلب واتساب', 'تأثيرات رش ورذاذ تفاعلية', 'واجهة ثلاثية الأبعاد'],
+      en: ['Interactive 3D Bottle', 'WhatsApp Checkout', 'Interactive Spray Effects', 'WebGL Experience']
+    },
+    url: 'https://demo-perfume-sigma.vercel.app/',
+    previewImg: '/projects/rawnaq-preview.jpg',
+    accentColor: '#FFB800',
+    status: {
+      ar: 'مشروع نشط ويعمل لايف',
+      en: 'Live Production Website'
+    },
+    isLive: true,
+    isDemo: false
+  },
+  {
     id: 'elara',
     title: {
       ar: 'دار إيلارا للأزياء الراقية (ÉLARA)',
@@ -55,35 +131,6 @@ export const PROJECTS_DATA = [
     url: 'https://elara-omardemo.vercel.app/',
     previewImg: '/projects/elara-preview.jpg',
     accentColor: '#C5A059',
-    status: {
-      ar: 'مشروع نشط ويعمل لايف',
-      en: 'Live Production Website'
-    },
-    isLive: true,
-    isDemo: false
-  },
-  {
-    id: 'vanta',
-    title: {
-      ar: 'ڤانتا للسيارات الفارهة (VANTA)',
-      en: 'VANTA Luxury Automotive & 3D Studio'
-    },
-    client: 'VANTA Automotive',
-    category: {
-      ar: 'استوديو 3D وتجربة سيارات خارقة',
-      en: '3D Hypercar Configurator & Luxury Experience'
-    },
-    short: {
-      ar: 'تجربة رقمية سينمائية استثنائية لعلامة سيارات خارقة، بتشمل استوديو 3D تفاعلي بزاوية 360° لتخصيص الألوان والجنوط، مدخل فيديو سينمائي، وتخصيص باقات الصيانة وحجز المواعيد.',
-      en: 'Cinematic luxury automotive digital experience featuring real-time 360° 3D studio configurator, dynamic paint & rim personalization, cinematic video entrance, and bespoke nanotech booking.'
-    },
-    tags: {
-      ar: ['استوديو 3D تفاعلي 360°', 'تخصيص سيارات ولون تفاعلي', 'إنترو فيديو سينمائي', 'حجز صيانة وباقات VIP'],
-      en: ['Interactive 360° 3D Studio', 'Realtime Configurator', 'Cinematic Video Entrance', 'VIP Booking & Bay Allocation']
-    },
-    url: 'https://vanta-carsdemo.vercel.app/',
-    previewImg: '/projects/vanta-preview.jpg',
-    accentColor: '#FF6A00',
     status: {
       ar: 'مشروع نشط ويعمل لايف',
       en: 'Live Production Website'
@@ -208,35 +255,6 @@ export const PROJECTS_DATA = [
     isDemo: false
   },
   {
-    id: 'rawnaq',
-    title: {
-      ar: 'متجر رَوْنَـق للعطور الفاخرة 3D',
-      en: 'Rawnaq 3D Luxury Perfumes'
-    },
-    client: 'Rawnaq Perfumes',
-    category: {
-      ar: 'تجربة 3D تفاعلية ومتجر عطور',
-      en: '3D WebGL Storefront & Fragrance Boutique'
-    },
-    short: {
-      ar: 'متجر وتجربة تفاعلية لبراند عطور فاخرة، فيه زجاجة عطر 3D تفاعلية مع إمكانية التدوير ورشّة عطر، وسلة شراء وطلب مباشر عبر واتساب.',
-      en: 'Interactive 3D fragrance boutique with a rotatable WebGL bottle, mist animation, and seamless WhatsApp orders.'
-    },
-    tags: {
-      ar: ['زجاجة عطر 3D تفاعلية', 'سلة طلب واتساب', 'تأثيرات رش ورذاذ تفاعلية', 'واجهة ثلاثية الأبعاد'],
-      en: ['Interactive 3D Bottle', 'WhatsApp Checkout', 'Interactive Spray Effects', 'WebGL Experience']
-    },
-    url: 'https://demo-perfume-sigma.vercel.app/',
-    previewImg: '/projects/rawnaq-preview.jpg',
-    accentColor: '#FFB800',
-    status: {
-      ar: 'مشروع نشط ويعمل لايف',
-      en: 'Live Production Website'
-    },
-    isLive: true,
-    isDemo: false
-  },
-  {
     id: 'xops',
     title: {
       ar: 'لاونج إكس أو بلايستيشن',
@@ -272,8 +290,8 @@ export const REAL_STATS = {
   totalProjects: PROJECTS_DATA.length, // 9
   liveClientProjects: PROJECTS_DATA.length, // 9
   industriesCovered: {
-    ar: 'سيارات فارهة 3D، أزياء راقية، زهور، عطور 3D، متاجر، مطاعم، مساحات عمل، وجيمينج',
-    en: 'Luxury 3D Automotive, Haute Couture, Florals, 3D Fragrances, Boutiques, Dining, Hubs & Gaming'
+    ar: 'تطبيقات إسلامية، أزياء راقية، زهور، عطور 3D، متاجر، مطاعم، مساحات عمل، وجيمينج',
+    en: 'Islamic Apps, Haute Couture, Florals, 3D Fragrances, Boutiques, Dining, Hubs & Gaming'
   },
   deliveryWindow: {
     ar: '7 - 14 يوم عمل',

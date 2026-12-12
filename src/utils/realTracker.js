@@ -19,7 +19,7 @@ export function getRealAnalytics() {
     projectClicks: {
       aya: 0,
       elara: 0,
-      vanta: 0,
+      wazakkir: 0,
       flowers: 0,
       festival: 0,
       kayan: 0,
@@ -103,7 +103,7 @@ export function initRealTracker() {
     const href = link.href.toLowerCase();
     let matchedId = null;
 
-    if (href.includes('vanta-carsdemo') || href.includes('vanta')) matchedId = 'vanta';
+    if (href.includes('wazakkir')) matchedId = 'wazakkir';
     else if (href.includes('aya-accessories')) matchedId = 'aya';
     else if (href.includes('elara-omardemo')) matchedId = 'elara';
     else if (href.includes('demo-flowershop')) matchedId = 'flowers';

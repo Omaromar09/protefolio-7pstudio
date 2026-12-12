@@ -21,10 +21,13 @@ const preloadedImages = new Set();
 export function preloadAllProjectImages() {
   if (typeof window === 'undefined') return;
   PROJECTS_DATA.forEach(p => {
-    if (!p.previewImg || preloadedImages.has(p.previewImg)) return;
-    const img = new Image();
-    img.onload = () => preloadedImages.add(p.previewImg);
-    img.src = p.previewImg;
+    const imgs = [p.previewImg, ...(Array.isArray(p.appScreenshots) ? p.appScreenshots : [])];
+    imgs.forEach(src => {
+      if (!src || preloadedImages.has(src)) return;
+      const img = new Image();
+      img.onload = () => preloadedImages.add(src);
+      img.src = src;
+    });
   });
 }
 
@@ -50,9 +53,24 @@ function renderTabsHTML(lang) {
   `).join('');
 }
 
+function getPrimaryCtaLabel(project, lang) {
+  if (project.ctaText) {
+    return project.ctaText[lang] || project.ctaText.ar;
+  }
+  return lang === 'ar' ? 'افتح الموقع لايف' : 'Open Live Website';
+}
+
+function getPrimaryCtaIcon(project) {
+  return project.ctaIcon || 'fa-solid fa-arrow-up-right-from-square';
+}
+
 function renderShowcaseStructure(container) {
   const lang = getLanguage();
   const currentProject = PROJECTS_DATA[activeIndex] || PROJECTS_DATA[0];
+  const isApp = !!currentProject.isApp;
+  const appShots = Array.isArray(currentProject.appScreenshots) && currentProject.appScreenshots.length >= 2
+    ? currentProject.appScreenshots
+    : [currentProject.previewImg, currentProject.previewImg];
 
   container.innerHTML = `
     <div class="showcase-shell" id="showcase-shell">
@@ -67,38 +85,76 @@ function renderShowcaseStructure(container) {
       <!-- Main Dual Panel Grid -->
       <div class="showcase-grid">
         <!-- Left / Start: 3D Device Mockup Stage -->
-        <div class="showcase-mockup-stage" id="showcase-mockup-stage">
-          <div class="device-laptop-frame" id="device-laptop-frame">
-            <div class="laptop-screen-header">
-              <span class="dot-red"></span>
-              <span class="dot-yellow"></span>
-              <span class="dot-green"></span>
-              <div class="laptop-browser-bar">
-                <i class="fa-solid fa-lock"></i>
-                <span class="laptop-url-text" id="laptop-url-text">${currentProject.url.replace('https://', '')}</span>
+        <div class="showcase-mockup-stage ${isApp ? 'is-app-mode' : ''}" id="showcase-mockup-stage">
+          <div class="web-mockup-wrap" id="web-mockup-wrap">
+            <div class="device-laptop-frame" id="device-laptop-frame">
+              <div class="laptop-screen-header">
+                <span class="dot-red"></span>
+                <span class="dot-yellow"></span>
+                <span class="dot-green"></span>
+                <div class="laptop-browser-bar">
+                  <i class="fa-solid fa-lock"></i>
+                  <span class="laptop-url-text" id="laptop-url-text">${currentProject.url.replace('https://', '')}</span>
+                </div>
+              </div>
+              <div class="laptop-screen-inner" id="laptop-screen-inner">
+                <img src="${currentProject.previewImg}" 
+                     alt="${currentProject.title[lang] || currentProject.title.ar}" 
+                     class="mockup-img active" 
+                     id="mockup-screen-img" 
+                     loading="eager" />
+                <div class="screen-glare"></div>
+              </div>
+              <div class="laptop-base"></div>
+            </div>
+
+            <!-- Mobile Complement Mockup -->
+            <div class="device-mobile-frame" id="device-mobile-frame">
+              <div class="mobile-speaker"></div>
+              <div class="mobile-screen-inner">
+                <img src="${currentProject.previewImg}" 
+                     alt="${currentProject.title[lang] || currentProject.title.ar}" 
+                     class="mockup-mobile-img" 
+                     id="mockup-mobile-img" 
+                     loading="eager" />
               </div>
             </div>
-            <div class="laptop-screen-inner" id="laptop-screen-inner">
-              <img src="${currentProject.previewImg}" 
-                   alt="${currentProject.title[lang] || currentProject.title.ar}" 
-                   class="mockup-img active" 
-                   id="mockup-screen-img" 
-                   loading="eager" />
-              <div class="screen-glare"></div>
-            </div>
-            <div class="laptop-base"></div>
           </div>
 
-          <!-- Mobile Complement Mockup -->
-          <div class="device-mobile-frame" id="device-mobile-frame">
-            <div class="mobile-speaker"></div>
-            <div class="mobile-screen-inner">
-              <img src="${currentProject.previewImg}" 
-                   alt="${currentProject.title[lang] || currentProject.title.ar}" 
-                   class="mockup-mobile-img" 
-                   id="mockup-mobile-img" 
-                   loading="eager" />
+          <!-- Mobile App Dual-Screen Showcase (Shown for native mobile apps like Wazakkir) -->
+          <div class="app-mockup-wrap" id="app-mockup-wrap">
+            <div class="app-screens-grid">
+              <div class="app-screen-card">
+                <img src="${appShots[0]}" 
+                     alt="${currentProject.title[lang] || currentProject.title.ar} - 1" 
+                     id="app-screen-img-1" 
+                     loading="eager" />
+              </div>
+              <div class="app-screen-card">
+                <img src="${appShots[1]}" 
+                     alt="${currentProject.title[lang] || currentProject.title.ar} - 2" 
+                     id="app-screen-img-2" 
+                     loading="eager" />
+              </div>
             </div>
+
+            <a href="${currentProject.url}"
+               target="_blank"
+               rel="noopener noreferrer"
+               class="app-mockup-footer-bar"
+               id="app-mockup-footer-link">
+              <div class="app-footer-brand">
+                <span class="app-footer-icon"><i class="fa-brands fa-android"></i></span>
+                <div class="app-footer-meta">
+                  <span class="app-footer-title" id="app-footer-title">${currentProject.title[lang] || currentProject.title.ar}</span>
+                  <span class="app-footer-sub" id="app-footer-sub">${lang === 'ar' ? 'تطبيق أندرويد مجاني (APK)' : 'Free Android App (APK)'}</span>
+                </div>
+              </div>
+              <span class="app-footer-dl-cta">
+                <i class="fa-solid fa-download"></i>
+                <span id="app-footer-dl-text">${getPrimaryCtaLabel(currentProject, lang)}</span>
+              </span>
+            </a>
           </div>
         </div>
 
@@ -107,7 +163,7 @@ function renderShowcaseStructure(container) {
           <div class="panel-header">
             <div class="panel-header-tags" style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
               <div class="project-category-pill" id="project-category-pill" style="color: ${currentProject.accentColor}; border-color: ${currentProject.accentColor}33; background: ${currentProject.accentColor}12;">
-                <span class="category-icon"><i class="fa-solid fa-bolt"></i></span>
+                <span class="category-icon"><i class="fa-solid ${isApp ? 'fa-mobile-screen-button' : 'fa-bolt'}"></i></span>
                 <span id="project-category-text">${currentProject.category[lang] || currentProject.category.ar}</span>
               </div>
               <div class="project-partnership-pill" id="project-partnership-pill" style="${currentProject.partnership ? 'display: inline-flex;' : 'display: none;'} align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; color: #E0A96D; background: rgba(198, 146, 85, 0.15); border: 1px solid rgba(198, 146, 85, 0.35);">
@@ -121,9 +177,7 @@ function renderShowcaseStructure(container) {
             ${currentProject.title[lang] || currentProject.title.ar}
           </h3>
 
-          <p class="project-desc" id="project-desc">
-            ${currentProject.short[lang] || currentProject.short.ar}
-          </p>
+          <p class="project-desc" id="project-desc">${currentProject.short[lang] || currentProject.short.ar}</p>
 
           <div class="project-features-list">
             <span class="features-label" id="showcase-features-label">${lang === 'ar' ? 'أبرز الميزات المُنفّذة:' : 'Key Implemented Features:'}</span>
@@ -146,8 +200,8 @@ function renderShowcaseStructure(container) {
                class="btn btn-primary showcase-live-btn" 
                id="showcase-live-btn" 
                style="background: ${currentProject.accentColor}">
-              <span id="showcase-live-text">${lang === 'ar' ? 'افتح الموقع لايف' : 'Open Live Website'}</span>
-              <i class="fa-solid fa-arrow-up-right-from-square"></i>
+              <span id="showcase-live-text">${getPrimaryCtaLabel(currentProject, lang)}</span>
+              <i class="${getPrimaryCtaIcon(currentProject)}" id="showcase-live-icon"></i>
             </a>
 
             <a href="#" 
@@ -183,9 +237,13 @@ function updateSimilarWhatsAppLink(project) {
 
   const lang = getLanguage();
   const projectName = project.title[lang] || project.title.ar;
-  const msg = lang === 'ar'
-    ? `مساء الخير، شوفت موقع "${projectName}" في أعمال 7P Studio وحابب أعمل موقع زيه لبيزنسي.`
-    : `Hello 7P Studio, I saw "${projectName}" in your portfolio and I would like to build a similar website for my business.`;
+  const msg = project.isApp
+    ? (lang === 'ar'
+      ? `مساء الخير، شوفت "${projectName}" في أعمال 7P Studio وحابب أعمل تطبيق زيه لبيزنسي.`
+      : `Hello 7P Studio, I saw "${projectName}" in your portfolio and I would like to build a similar mobile app.`)
+    : (lang === 'ar'
+      ? `مساء الخير، شوفت موقع "${projectName}" في أعمال 7P Studio وحابب أعمل موقع زيه لبيزنسي.`
+      : `Hello 7P Studio, I saw "${projectName}" in your portfolio and I would like to build a similar website for my business.`);
 
   similarBtn.href = `https://wa.me/201515047449?text=${encodeURIComponent(msg)}`;
 }
@@ -334,10 +392,34 @@ export function switchProject(newIdx) {
   }
 
   // 3. Guaranteed Image Switch (No Stale Bitmaps or Lag)
+  const stageEl = document.getElementById('showcase-mockup-stage');
   const screenImg = document.getElementById('mockup-screen-img');
   const mobileImg = document.getElementById('mockup-mobile-img');
+  const appImg1 = document.getElementById('app-screen-img-1');
+  const appImg2 = document.getElementById('app-screen-img-2');
+  const isApp = !!project.isApp;
 
-  if (screenImg) {
+  if (stageEl) {
+    stageEl.classList.toggle('is-app-mode', isApp);
+  }
+
+  if (isApp && appImg1 && appImg2) {
+    const shots = Array.isArray(project.appScreenshots) && project.appScreenshots.length >= 2
+      ? project.appScreenshots
+      : [project.previewImg, project.previewImg];
+    appImg1.src = shots[0];
+    appImg1.alt = `${project.title[lang] || project.title.ar} - 1`;
+    appImg2.src = shots[1];
+    appImg2.alt = `${project.title[lang] || project.title.ar} - 2`;
+
+    const appWrap = document.getElementById('app-mockup-wrap');
+    if (appWrap) {
+      gsap.fromTo(appWrap,
+        { opacity: 0.25, scale: 0.97 },
+        { opacity: 1, scale: 1, duration: 0.35, ease: 'power2.out' }
+      );
+    }
+  } else if (screenImg) {
     // Quick fade down
     gsap.to(screenImg, {
       opacity: 0.2,
@@ -374,7 +456,7 @@ export function switchProject(newIdx) {
     });
   }
 
-  if (mobileImg) {
+  if (!isApp && mobileImg) {
     const mobileLoader = new Image();
     mobileLoader.src = project.previewImg;
 
@@ -406,10 +488,15 @@ function updateProjectUI(project, lang) {
   const statusLabel = document.getElementById('project-status-label');
   const liveBtn = document.getElementById('showcase-live-btn');
   const liveText = document.getElementById('showcase-live-text');
+  const liveIcon = document.getElementById('showcase-live-icon');
   const similarText = document.getElementById('showcase-similar-text');
   const featuresLabel = document.getElementById('showcase-features-label');
   const prevBtn = document.getElementById('showcase-prev-btn');
   const nextBtn = document.getElementById('showcase-next-btn');
+  const appFooterLink = document.getElementById('app-mockup-footer-link');
+  const appFooterTitle = document.getElementById('app-footer-title');
+  const appFooterSub = document.getElementById('app-footer-sub');
+  const appFooterDlText = document.getElementById('app-footer-dl-text');
 
   // Update tabs HTML on language change
   const tabsNav = document.querySelector('.showcase-tabs-nav');
@@ -426,7 +513,22 @@ function updateProjectUI(project, lang) {
     featuresLabel.textContent = lang === 'ar' ? 'أبرز الميزات المُنفّذة:' : 'Key Implemented Features:';
   }
   if (liveText) {
-    liveText.textContent = lang === 'ar' ? 'افتح الموقع لايف' : 'Open Live Website';
+    liveText.textContent = getPrimaryCtaLabel(project, lang);
+  }
+  if (liveIcon) {
+    liveIcon.className = getPrimaryCtaIcon(project);
+  }
+  if (appFooterLink) {
+    appFooterLink.href = project.url;
+  }
+  if (appFooterTitle) {
+    appFooterTitle.textContent = project.title[lang] || project.title.ar;
+  }
+  if (appFooterSub) {
+    appFooterSub.textContent = lang === 'ar' ? 'تطبيق أندرويد مجاني (APK)' : 'Free Android App (APK)';
+  }
+  if (appFooterDlText) {
+    appFooterDlText.textContent = getPrimaryCtaLabel(project, lang);
   }
   if (similarText) {
     similarText.textContent = lang === 'ar' ? 'اطلب زيه' : 'Request Similar';
@@ -454,6 +556,10 @@ function updateProjectUI(project, lang) {
     catPill.style.color = project.accentColor;
     catPill.style.borderColor = `${project.accentColor}33`;
     catPill.style.background = `${project.accentColor}12`;
+    const catIcon = catPill.querySelector('.category-icon i');
+    if (catIcon) {
+      catIcon.className = `fa-solid ${project.isApp ? 'fa-mobile-screen-button' : 'fa-bolt'}`;
+    }
   }
   if (heroTitle) heroTitle.textContent = project.title[lang] || project.title.ar;
   if (desc) desc.textContent = project.short[lang] || project.short.ar;

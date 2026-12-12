@@ -10,8 +10,30 @@ import { getRealAnalytics } from '../../../src/utils/realTracker.js';
 
 const PROJECTS_STORAGE_KEY = 'projects_list';
 
-// The exact 8 live portfolio projects
+// The exact 9 live portfolio projects
 const INITIAL_PROJECTS = [
+  {
+    id: 'wazakkir',
+    title: { ar: 'تطبيق وَذَكِّرْ', en: 'Wazakkir Islamic App' },
+    client: 'Wazakkir App',
+    category: { ar: 'تطبيق أندرويد إسلامي مجاني', en: 'Free Islamic Android App' },
+    short: {
+      ar: 'تطبيق وَذَكِّرْ: قرآن، أذكار، مواقيت الصلاة، وقبلة، في مكان واحد. مجاني لوجه الله وصدقة جارية.',
+      en: 'Wazakkir App: Quran, Azkar, Prayer Times, and Qibla in one place. Completely free as Sadaqah Jariyah.'
+    },
+    tags: {
+      ar: ['قرآن كريم كامل', 'أذكار وأدعية يومية', 'مواقيت الصلاة والقبلة', 'مجاني لوجه الله (APK)'],
+      en: ['Holy Quran Mushaf', 'Daily Azkar', 'Prayer Times & Qibla', 'Free Android APK']
+    },
+    url: 'https://www.mediafire.com/file/ztu0vdsbajopyph/Wazakkir.apk/file',
+    previewImg: '/projects/wazakkir-home.png',
+    accentColor: '#10B981',
+    status: 'published',
+    isFeatured: true,
+    viewsCount: 0,
+    displayOrder: 1,
+    createdAt: '2026-12-12T00:00:00.000Z'
+  },
   {
     id: 'aya',
     title: { ar: 'متجر آية للاكسسوارات', en: 'Aya Accessories Boutique' },
@@ -31,8 +53,30 @@ const INITIAL_PROJECTS = [
     status: 'published',
     isFeatured: true,
     viewsCount: 0,
-    displayOrder: 1,
+    displayOrder: 2,
     createdAt: '2026-10-26T16:03:00.000Z'
+  },
+  {
+    id: 'rawnaq',
+    title: { ar: 'متجر رَوْنَـق للعطور الفاخرة 3D', en: 'Rawnaq 3D Luxury Perfumes' },
+    client: 'Rawnaq Perfumes',
+    category: { ar: 'تجربة 3D تفاعلية ومتجر عطور', en: '3D WebGL Storefront & Fragrance Boutique' },
+    short: {
+      ar: 'متجر وتجربة تفاعلية لبراند عطور فاخرة مع زجاجة 3D تفاعلية وتأثير رذاذ.',
+      en: 'Interactive 3D fragrance boutique with a rotatable WebGL bottle and WhatsApp orders.'
+    },
+    tags: {
+      ar: ['زجاجة عطر 3D تفاعلية', 'سلة طلب واتساب', 'تأثيرات رش'],
+      en: ['Interactive 3D Bottle', 'WhatsApp Checkout', 'WebGL Experience']
+    },
+    url: 'https://demo-perfume-sigma.vercel.app/',
+    previewImg: '/projects/rawnaq-preview.jpg',
+    accentColor: '#FFB800',
+    status: 'published',
+    isFeatured: false,
+    viewsCount: 0,
+    displayOrder: 3,
+    createdAt: '2026-11-11T19:55:00.000Z'
   },
   {
     id: 'elara',
@@ -53,30 +97,8 @@ const INITIAL_PROJECTS = [
     status: 'published',
     isFeatured: true,
     viewsCount: 0,
-    displayOrder: 2,
+    displayOrder: 4,
     createdAt: '2026-11-18T22:06:00.000Z'
-  },
-  {
-    id: 'vanta',
-    title: { ar: 'ڤانتا للسيارات الفارهة (VANTA)', en: 'VANTA Luxury Automotive & 3D Studio' },
-    client: 'VANTA Automotive',
-    category: { ar: 'استوديو 3D وتجربة سيارات خارقة', en: '3D Hypercar Configurator & Luxury Experience' },
-    short: {
-      ar: 'تجربة رقمية سينمائية استثنائية لعلامة سيارات خارقة، بتشمل استوديو 3D تفاعلي بزاوية 360° لتخصيص الألوان والجنوط، مدخل فيديو سينمائي، وتخصيص باقات الصيانة وحجز المواعيد.',
-      en: 'Cinematic luxury automotive digital experience featuring real-time 360° 3D studio configurator, dynamic paint & rim personalization, cinematic video entrance, and bespoke nanotech booking.'
-    },
-    tags: {
-      ar: ['استوديو 3D تفاعلي 360°', 'تخصيص سيارات ولون تفاعلي', 'إنترو فيديو سينمائي', 'حجز صيانة وباقات VIP'],
-      en: ['Interactive 360° 3D Studio', 'Realtime Configurator', 'Cinematic Video Entrance', 'VIP Booking & Bay Allocation']
-    },
-    url: 'https://vanta-carsdemo.vercel.app/',
-    previewImg: '/projects/vanta-preview.jpg',
-    accentColor: '#FF6A00',
-    status: 'published',
-    isFeatured: true,
-    viewsCount: 0,
-    displayOrder: 3,
-    createdAt: '2026-11-22T00:00:00.000Z'
   },
   {
     id: 'flowers',
@@ -97,7 +119,7 @@ const INITIAL_PROJECTS = [
     status: 'published',
     isFeatured: true,
     viewsCount: 0,
-    displayOrder: 4,
+    displayOrder: 5,
     createdAt: '2026-11-11T19:53:00.000Z'
   },
   {
@@ -119,7 +141,7 @@ const INITIAL_PROJECTS = [
     status: 'published',
     isFeatured: false,
     viewsCount: 0,
-    displayOrder: 5,
+    displayOrder: 6,
     createdAt: '2026-11-11T19:54:00.000Z'
   },
   {
@@ -141,7 +163,7 @@ const INITIAL_PROJECTS = [
     status: 'published',
     isFeatured: true,
     viewsCount: 0,
-    displayOrder: 6,
+    displayOrder: 7,
     createdAt: '2026-11-15T18:00:00.000Z'
   },
   {
@@ -163,30 +185,8 @@ const INITIAL_PROJECTS = [
     status: 'published',
     isFeatured: false,
     viewsCount: 0,
-    displayOrder: 7,
-    createdAt: '2026-11-11T19:54:00.000Z'
-  },
-  {
-    id: 'rawnaq',
-    title: { ar: 'متجر رَوْنَـق للعطور الفاخرة 3D', en: 'Rawnaq 3D Luxury Perfumes' },
-    client: 'Rawnaq Perfumes',
-    category: { ar: 'تجربة 3D تفاعلية ومتجر عطور', en: '3D WebGL Storefront & Fragrance Boutique' },
-    short: {
-      ar: 'متجر وتجربة تفاعلية لبراند عطور فاخرة مع زجاجة 3D تفاعلية وتأثير رذاذ.',
-      en: 'Interactive 3D fragrance boutique with a rotatable WebGL bottle and WhatsApp orders.'
-    },
-    tags: {
-      ar: ['زجاجة عطر 3D تفاعلية', 'سلة طلب واتساب', 'تأثيرات رش'],
-      en: ['Interactive 3D Bottle', 'WhatsApp Checkout', 'WebGL Experience']
-    },
-    url: 'https://demo-perfume-sigma.vercel.app/',
-    previewImg: '/projects/rawnaq-preview.jpg',
-    accentColor: '#FFB800',
-    status: 'published',
-    isFeatured: false,
-    viewsCount: 0,
     displayOrder: 8,
-    createdAt: '2026-11-11T19:55:00.000Z'
+    createdAt: '2026-11-11T19:54:00.000Z'
   },
   {
     id: 'xops',
@@ -216,8 +216,8 @@ export const ProjectsService = {
   async getProjects() {
     let list = getLocalData(PROJECTS_STORAGE_KEY, null);
 
-    // If never saved or has old elmohtaref or missing vanta/kayan, re-initialize with authentic 9 projects
-    if (!list || list.some(p => p.id === 'elmohtaref') || !list.some(p => p.id === 'kayan') || !list.some(p => p.id === 'vanta')) {
+    // If never saved or has old elmohtaref/vanta or missing wazakkir/kayan, re-initialize with authentic 9 projects
+    if (!list || list.some(p => p.id === 'elmohtaref') || list.some(p => p.id === 'vanta') || !list.some(p => p.id === 'kayan') || !list.some(p => p.id === 'wazakkir')) {
       list = INITIAL_PROJECTS;
       setLocalData(PROJECTS_STORAGE_KEY, list);
     }

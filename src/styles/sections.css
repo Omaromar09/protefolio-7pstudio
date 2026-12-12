@@ -6,12 +6,12 @@
    1. HERO SECTION (FULL WIDTH EDITORIAL HERO)
    -------------------------------------------------------------------------- */
 .hero-section {
-  min-height: 82vh;
+  min-height: auto;
   position: relative;
   display: flex;
-  align-items: center;
-  padding-top: calc(var(--header-height) + 3.5rem);
-  padding-bottom: 5.5rem;
+  align-items: flex-start;
+  padding-top: 6.75rem;
+  padding-bottom: 3.5rem;
   overflow: hidden;
   background: radial-gradient(ellipse 90% 65% at 50% 0%, rgba(232, 163, 61, 0.08), transparent 75%);
 }
@@ -75,8 +75,8 @@
 /* Responsive Hero Polish */
 @media (max-width: 768px) {
   .hero-section {
-    padding-top: calc(var(--header-height) + 1.5rem);
-    padding-bottom: 3.5rem;
+    padding-top: 5.25rem;
+    padding-bottom: 2.5rem;
     min-height: auto;
   }
   .hero-content {
