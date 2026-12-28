@@ -12,7 +12,7 @@ import { SERVICES_DATA, PROCESS_STAGES, PARTNERS_DATA } from '../data/studioData
 import { VERIFIED_CLIENT_REVIEWS, TIKTOK_SOCIAL_FEEDBACK } from '../utils/testimonials.js';
 
 const PROCESS_VISUALS = [
-  { img: '/projects/elveranda-full-preview.jpg', label: { ar: 'تحديد النطاق والأهداف', en: 'Scoping & Objectives' } },
+  { img: '/projects/elvaranda-full-preview.jpg', label: { ar: 'تحديد النطاق والأهداف', en: 'Scoping & Objectives' } },
   { img: '/projects/elara-preview.jpg', label: { ar: 'الهوية البصرية والتكوين', en: 'Visual Direction' } },
   { img: '/projects/kayan-preview.jpg', label: { ar: 'تطوير الواجهة والكود', en: 'Frontend & Code' } },
   { img: '/projects/festival-preview.jpg', label: { ar: 'اختبار الموبايل والأداء', en: 'Mobile & QA Testing' } },
