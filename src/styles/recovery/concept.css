@@ -1455,7 +1455,17 @@ html[lang="ar"] .cx-social-title { font-family: var(--f-ar-display); font-weight
 .cx-social-card:hover { border-color: var(--c-sand); transform: translateY(-2px); }
 .cx-social-quote { position: relative; z-index: 2; font-size: 0.88rem; line-height: 1.65; }
 .cx-social-author { position: relative; z-index: 2; display: flex; align-items: center; gap: 0.65rem; }
-.cx-social-author img { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
+.cx-social-author img {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center;
+  border: 1px solid var(--lg-border-top);
+  background: #141312;
+  flex-shrink: 0;
+  box-shadow: 0 6px 16px -6px rgba(0, 0, 0, 0.45);
+}
 .cx-social-name { display: block; font-size: 0.78rem; font-weight: 600; }
 .cx-social-meta { display: block; font-size: 0.7rem; color: var(--c-ink-muted); }
 

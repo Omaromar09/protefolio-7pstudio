@@ -224,7 +224,7 @@ function renderSocialFeedback(lang) {
     <a href="${item.link}" target="_blank" rel="noopener noreferrer" class="cx-social-card cx-glass-card">
       <p class="cx-social-quote">“${isAr ? item.quote_ar : item.quote_en}”</p>
       <div class="cx-social-author">
-        <img src="${item.avatar}" alt="${isAr ? item.name_ar : item.name_en}" loading="lazy" decoding="async" />
+        <img src="${item.avatar}?v=2" alt="${isAr ? item.name_ar : item.name_en}" loading="lazy" decoding="async" />
         <div>
           <span class="cx-social-name">${isAr ? item.name_ar : item.name_en}</span>
           <span class="cx-social-meta">${isAr ? item.role_ar : item.role_en}</span>
