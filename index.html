@@ -5,1016 +5,265 @@
     <script>
       (function () {
         try {
-          var savedTheme = localStorage.getItem('7p_theme');
-          var theme = (savedTheme === 'light' || savedTheme === 'dark') ? savedTheme : 'dark';
-          document.documentElement.setAttribute('data-theme', theme);
-          var savedLang = localStorage.getItem('7p_portfolio_lang');
-          var lang = (savedLang === 'ar' || savedLang === 'en') ? savedLang : 'ar';
+          var t = localStorage.getItem('7p_theme');
+          document.documentElement.setAttribute('data-theme', (t === 'light' || t === 'dark') ? t : 'dark');
+          var l = localStorage.getItem('7p_portfolio_lang');
+          var lang = (l === 'ar' || l === 'en') ? l : 'ar';
           document.documentElement.setAttribute('lang', lang);
           document.documentElement.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
-        } catch (e) {
-          document.documentElement.setAttribute('data-theme', 'dark');
-          document.documentElement.setAttribute('lang', 'ar');
-          document.documentElement.setAttribute('dir', 'rtl');
-        }
+        } catch (e) {}
       })();
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>7P Studio | تصميم وتطوير المواقع والتجارب الرقمية</title>
-    <meta name="description" content="7P Studio — استوديو مستقل لتصميم وتطوير المواقع والمتاجر الإلكترونية والتجارب التفاعلية ثلاثية الأبعاد مع ربط واتساب مباشر." />
-    <meta name="keywords" content="7pstudio, 7P Studio, 7pstudio.tech, استوديو 7P, تصميم مواقع, تطوير مواقع, web design egypt, web development" />
-    <meta name="author" content="7P Studio — Omar Mohamed & Mostafa Gad" />
-    <link rel="canonical" href="https://7pstudio.tech/" />
+    <title>7P Studio — التصوّر البصري الجديد (المرحلة الأولى)</title>
+    <meta name="description" content="7P Studio — استوديو مستقل لتصميم وتطوير المواقع والتجارب الرقمية." />
+    <meta name="theme-color" content="#0C0C0C" />
 
-    <!-- Preload critical self-hosted Arabic & Latin fonts -->
-    <link rel="preload" href="/fonts/UMBXrPdDqW66y0Y2usFeaijdA4M5.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="icon" href="/favicon.ico" sizes="48x48 32x32 16x16" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=4" />
+
+    <!-- Preload crisp Arabic font -->
     <link rel="preload" href="/fonts/Qw3NZRtWPQCuHme67tEYUIx3Kh0PHR9N6YPO_-CRXMR5Kw.woff2" as="font" type="font/woff2" crossorigin />
 
-    <!-- Editorial Latin Display & Body Fonts (with display=swap and local fallbacks) -->
+    <!-- Google Fonts: Space Grotesk + Manrope for Latin display/body -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
-    <!-- Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <!-- FontAwesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
 
-    <!-- Favicon & App Icons -->
-    <link rel="icon" href="/favicon.ico" sizes="48x48 32x32 16x16" />
-    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png?v=4" />
-    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png?v=4" />
-    <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png?v=4" />
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=4" />
-    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png?v=4" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=4" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=4" />
-    <meta name="theme-color" content="#0C0C0C" />
-
-    <!-- Open Graph -->
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="7P Studio" />
-    <meta property="og:locale" content="ar_EG" />
-    <meta property="og:locale:alternate" content="en_US" />
-    <meta property="og:url" content="https://7pstudio.tech/" />
-    <meta property="og:title" content="7P Studio — تصميم وتطوير المواقع والتجارب الرقمية" />
-    <meta property="og:description" content="استوديو مستقل لتصميم وتطوير المواقع والمتاجر الإلكترونية والتجارب التفاعلية ثلاثية الأبعاد مع ربط واتساب مباشر." />
-    <meta property="og:image" content="https://7pstudio.tech/og-image.jpg?v=4" />
-    <meta property="og:image:secure_url" content="https://7pstudio.tech/og-image.jpg?v=4" />
-    <meta property="og:image:type" content="image/jpeg" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="7P Studio — Independent Web Design & Development Studio" />
-
-    <!-- Twitter Card -->
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:site" content="@7p__studio" />
-    <meta name="twitter:creator" content="@7p__studio" />
-    <meta name="twitter:title" content="7P Studio — تصميم وتطوير المواقع والتجارب الرقمية" />
-    <meta name="twitter:description" content="استوديو مستقل لتصميم وتطوير المواقع والمتاجر الإلكترونية والتجارب التفاعلية." />
-    <meta name="twitter:image" content="https://7pstudio.tech/og-image.jpg?v=4" />
-
-    <!-- Vercel Web Analytics (Production only) -->
-    <script>
-      if (window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
-        const s = document.createElement('script');
-        s.defer = true;
-        s.src = '/_vercel/insights/script.js';
-        document.head.appendChild(s);
-      }
-    </script>
-
-    <!-- Structured Data (JSON-LD — Strictly factual) -->
-    <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@graph": [
-          {
-            "@type": "WebSite",
-            "@id": "https://7pstudio.tech/#website",
-            "url": "https://7pstudio.tech/",
-            "name": "7P Studio",
-            "alternateName": ["7pstudio", "7PSTUDIO", "7pstudio.tech", "ستوديو 7P", "استوديو 7P"],
-            "description": "استوديو مستقل لتصميم وتطوير المواقع والمتاجر الإلكترونية والتجارب التفاعلية",
-            "inLanguage": ["ar-EG", "en-US"]
-          },
-          {
-            "@type": ["Organization", "ProfessionalService"],
-            "@id": "https://7pstudio.tech/#organization",
-            "name": "7P Studio",
-            "url": "https://7pstudio.tech/",
-            "logo": "https://7pstudio.tech/logo-7p.png?v=4",
-            "image": "https://7pstudio.tech/og-image.jpg?v=4",
-            "telephone": "+201515047449",
-            "email": "contact@7pstudio.tech",
-            "address": {
-              "@type": "PostalAddress",
-              "addressCountry": "EG"
-            },
-            "founder": [
-              {
-                "@type": "Person",
-                "name": "Omar Mohamed",
-                "alternateName": "عمر محمد",
-                "url": "https://engomar.tech/"
-              },
-              {
-                "@type": "Person",
-                "name": "Mostafa Gad",
-                "alternateName": "مصطفى جاد"
-              }
-            ],
-            "contactPoint": [
-              {
-                "@type": "ContactPoint",
-                "telephone": "+201515047449",
-                "contactType": "customer service",
-                "contactOption": "WhatsApp",
-                "availableLanguage": ["Arabic", "English"]
-              }
-            ],
-            "sameAs": [
-              "https://www.instagram.com/7p__studio",
-              "https://www.tiktok.com/@7p.studio6",
-              "https://wa.me/201515047449"
-            ]
-          }
-        ]
-      }
-    </script>
-
-    <!-- Minimal critical inline styles to prevent FOUC -->
     <style>
-      html, body { margin: 0; padding: 0; background: #0C0C0C; color: #F2EDE4; }
+      html, body { margin: 0; background: #0C0C0C; color: #F2EDE4; }
       html[data-theme="light"], html[data-theme="light"] body { background: #F2EDE4; color: #0C0C0C; }
-      #intro-screen.is-hidden { display: none !important; }
+      #cx-intro.is-done { display: none !important; }
     </style>
-
-    <link rel="stylesheet" href="./src/style.css" />
   </head>
   <body>
-    <a href="#main-content" class="skip-link" data-i18n="skipToContent">انتقل إلى المحتوى الرئيسي</a>
+    <div class="cx-grain" aria-hidden="true"></div>
+    <div class="cx-progress" id="cx-progress" aria-hidden="true"></div>
+    <div class="cx-stage-hover-pill" id="cx-stage-hover-pill" aria-hidden="true">OPEN</div>
 
-    <!-- Subtle Editorial Film Grain -->
-    <div class="editorial-grain" aria-hidden="true"></div>
-
-    <!-- Scroll Progress Hairline -->
-    <div id="scroll-progress" aria-hidden="true"></div>
-
-    <!-- Desktop Custom Contextual Cursor -->
-    <div class="custom-cursor-ring" aria-hidden="true">
-      <span class="cursor-label-text"></span>
-    </div>
-
-    <!-- 0. CINEMATIC BRAND INTRO (Skippable, plays once per session) -->
-    <div id="intro-screen" class="intro-stage" role="dialog" aria-modal="true" aria-label="7P Studio Intro">
-      <div class="intro-flash-reel" aria-hidden="true">
-        <img src="/projects/elara-preview.jpg" alt="" class="intro-flash-img" />
-        <img src="/projects/rawnaq-preview.jpg" alt="" class="intro-flash-img" />
-        <img src="/projects/flowers-preview.jpg" alt="" class="intro-flash-img" />
-        <img src="/projects/wazakkir-home.png" alt="" class="intro-flash-img" />
+    <!-- CONTINUOUS BRAND INTRO -> HERO -->
+    <div id="cx-intro" class="cx-intro" role="dialog" aria-modal="true" aria-label="7P Studio Intro">
+      <div class="cx-intro-top">
+        <span>7P Studio</span>
+        <button type="button" id="cx-intro-skip" class="cx-intro-skip" data-cx-i18n="skipIntro">تخطي</button>
       </div>
 
-      <div class="intro-topbar">
-        <span>7P STUDIO</span>
-        <button type="button" id="intro-skip" class="intro-skip-btn" aria-label="Skip Intro / تخطي الانترو">
-          <span data-i18n="skipIntro">تخطي</span>
-          <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
-        </button>
+      <div class="cx-intro-strip" aria-hidden="true">
+        <div class="cx-intro-frame"><img src="/projects/elara-preview.jpg" alt="" /></div>
+        <div class="cx-intro-frame"><img src="/projects/rawnaq-preview.jpg" alt="" /></div>
+        <div class="cx-intro-frame"><img src="/projects/flowers-preview.jpg" alt="" /></div>
+        <div class="cx-intro-frame"><img src="/projects/xops-preview.jpg" alt="" /></div>
       </div>
 
-      <div class="intro-center">
-        <div id="intro-logo-wrap" class="intro-logo-wrap" data-brand-mark></div>
-        <div class="intro-title-mask">
-          <div id="intro-wordmark" class="intro-wordmark">7P STUDIO</div>
+      <div class="cx-intro-core">
+        <div id="cx-intro-mark" class="cx-intro-mark" data-cx-mark></div>
+        <div class="cx-intro-wordmask">
+          <div id="cx-intro-word" class="cx-intro-word">7P STUDIO</div>
         </div>
-        <p id="intro-tagline" class="intro-tagline" data-i18n="introTagline">تصميم وتطوير مواقع وتجارب رقمية</p>
       </div>
 
-      <div class="intro-bottombar">
+      <div class="cx-intro-bar-wrap">
         <span>EGYPT · 2026</span>
-        <div class="intro-progress-wrap">
-          <div class="intro-progress-track">
-            <div id="intro-progress-bar" class="intro-progress-bar"></div>
-          </div>
-          <span id="intro-progress-num" class="intro-progress-num">00%</span>
-        </div>
+        <div class="cx-intro-track"><div id="cx-intro-fill" class="cx-intro-fill"></div></div>
+        <span id="cx-intro-pct">00%</span>
       </div>
-
-      <div id="intro-curtain-sand" class="intro-curtain-sand" aria-hidden="true"></div>
     </div>
 
-    <!-- ADAPTIVE HEADER -->
-    <header id="site-header" class="site-header" data-nav-tone="dark">
-      <div class="header-inner">
-        <a href="#hero" class="brand-mark" aria-label="7P Studio Home">
-          <span data-brand-mark></span>
-          <span class="brand-wordmark">7P Studio</span>
+    <!-- FLOATING MINIMAL NAVIGATION -->
+    <header id="cx-header" class="cx-header">
+      <a href="#cx-hero" class="cx-brand" aria-label="7P Studio Home">
+        <span data-cx-mark></span>
+        <span class="cx-brand-text">7P Studio</span>
+      </a>
+
+      <nav class="cx-nav-pill" aria-label="Primary Navigation">
+        <a href="#cx-hero" class="cx-nav-link is-active" data-cx-i18n="navHero">الرئيسية</a>
+        <a href="#cx-work" class="cx-nav-link" data-cx-i18n="navWork">الأعمال</a>
+        <a href="https://wa.me/201515047449" target="_blank" rel="noopener noreferrer" class="cx-nav-link cx-wa-link" data-cx-i18n="navContact">تواصل معنا</a>
+      </nav>
+
+      <div class="cx-nav-right">
+        <div class="cx-ctrl-pill" role="group" aria-label="Language">
+          <button type="button" class="cx-lang-btn is-active" data-lang="ar" aria-pressed="true">AR</button>
+          <button type="button" class="cx-lang-btn" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+
+        <button type="button" id="cx-theme-btn" class="cx-icon-btn" aria-label="Toggle theme" title="Toggle theme">
+          <i id="cx-theme-icon" class="fa-solid fa-sun" aria-hidden="true"></i>
+        </button>
+
+        <a href="https://wa.me/201515047449" target="_blank" rel="noopener noreferrer" class="cx-btn cx-btn-primary cx-header-cta cx-wa-link">
+          <span class="cx-btn-label" data-cx-roll="navCta"><span>ابدأ مشروعك</span><span>ابدأ مشروعك</span></span>
         </a>
 
-        <nav class="nav-links" aria-label="Primary Navigation">
-          <a href="#projects" class="nav-link" data-i18n="navWork">الأعمال</a>
-          <a href="#about" class="nav-link" data-i18n="navAbout">عن الاستوديو</a>
-          <a href="#services" class="nav-link" data-i18n="navServices">الخدمات</a>
-          <a href="#process" class="nav-link" data-i18n="navProcess">آلية العمل</a>
-          <a href="#partners" class="nav-link" data-i18n="navPartners">الشركاء</a>
-          <a href="#estimator" class="nav-link" data-i18n="navEstimator">تقدير المشروع</a>
-        </nav>
-
-        <div class="nav-controls">
-          <div class="lang-toggle" role="group" aria-label="Language">
-            <button type="button" class="lang-btn active" data-lang="ar" aria-pressed="true">عربي</button>
-            <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
-          </div>
-
-          <button type="button" id="theme-toggle" class="theme-btn" aria-label="Toggle theme" title="Toggle theme">
-            <i id="theme-icon" class="fa-solid fa-sun" aria-hidden="true"></i>
-          </button>
-
-          <a href="#contact" class="nav-cta-btn" data-i18n="navCta">ابدأ مشروعك</a>
-
-          <button type="button" id="menu-toggle" class="menu-toggle-btn" aria-label="Open menu" aria-expanded="false" aria-controls="editorial-menu">
-            <span></span>
-            <span></span>
-          </button>
-        </div>
+        <button type="button" id="cx-menu-btn" class="cx-menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="cx-menu-overlay">
+          <span></span>
+          <span></span>
+        </button>
       </div>
     </header>
 
-    <!-- FULL-SCREEN EDITORIAL MENU -->
-    <div id="editorial-menu" class="editorial-menu" aria-hidden="true">
-      <div class="editorial-menu-grid">
-        <div>
-          <span class="meta-index" style="margin-bottom:1.25rem;display:inline-flex" data-i18n="menuNavLabel">القائمة</span>
-          <nav class="editorial-menu-links" aria-label="Full Menu">
-            <a href="#projects" class="editorial-menu-link"><span class="menu-idx">01</span><span data-i18n="navWork">الأعمال</span></a>
-            <a href="#about" class="editorial-menu-link"><span class="menu-idx">02</span><span data-i18n="navAbout">عن الاستوديو</span></a>
-            <a href="#services" class="editorial-menu-link"><span class="menu-idx">03</span><span data-i18n="navServices">الخدمات</span></a>
-            <a href="#process" class="editorial-menu-link"><span class="menu-idx">04</span><span data-i18n="navProcess">آلية العمل</span></a>
-            <a href="#partners" class="editorial-menu-link"><span class="menu-idx">05</span><span data-i18n="navPartners">الشركاء</span></a>
-            <a href="#estimator" class="editorial-menu-link"><span class="menu-idx">06</span><span data-i18n="navEstimator">تقدير المشروع</span></a>
-            <a href="#contact" class="editorial-menu-link"><span class="menu-idx">07</span><span data-i18n="navContact">تواصل معنا</span></a>
-          </nav>
-        </div>
-
-        <div class="editorial-menu-meta">
-          <div class="menu-meta-block">
-            <h4 data-i18n="menuContactLabel">تواصل مباشر</h4>
-            <p><a href="https://wa.me/201515047449" target="_blank" rel="noopener noreferrer" style="direction:ltr">01515047449 (WhatsApp)</a></p>
-            <p><a href="mailto:contact@7pstudio.tech">contact@7pstudio.tech</a></p>
-          </div>
-          <div class="menu-meta-block">
-            <h4 data-i18n="menuSocialLabel">الحسابات</h4>
-            <p><a href="https://www.instagram.com/7p__studio" target="_blank" rel="noopener noreferrer">Instagram — @7p__studio</a></p>
-            <p><a href="https://www.tiktok.com/@7p.studio6" target="_blank" rel="noopener noreferrer">TikTok — @7p.studio6</a></p>
-          </div>
-          <div class="menu-meta-block">
-            <h4 data-i18n="menuPartnersLabel">الشركاء</h4>
-            <p><a href="https://engomar.tech/" target="_blank" rel="noopener noreferrer">Omar Mohamed — engomar.tech</a></p>
-            <p style="color:#C8BBA7">Mostafa Gad</p>
-          </div>
-        </div>
-      </div>
-
-      <div class="editorial-menu-bottom">
-        <div class="menu-controls-row">
-          <div class="lang-toggle" role="group" aria-label="Menu Language">
-            <button type="button" class="lang-btn active" data-lang="ar">عربي</button>
-            <button type="button" class="lang-btn" data-lang="en">EN</button>
-          </div>
-          <button type="button" id="menu-theme-toggle" class="theme-btn" aria-label="Toggle theme">
-            <i id="menu-theme-icon" class="fa-solid fa-sun" aria-hidden="true"></i>
-          </button>
-        </div>
-        <span style="font-family:var(--font-mono);font-size:0.74rem;color:#92908A">© 2026 7P STUDIO</span>
+    <!-- FULLSCREEN MOBILE MENU -->
+    <div id="cx-menu-overlay" class="cx-menu-overlay" aria-hidden="true">
+      <nav class="cx-menu-list" aria-label="Mobile Navigation">
+        <a href="#cx-hero" class="cx-menu-item" data-cx-i18n="navHero">الرئيسية</a>
+        <a href="#cx-work" class="cx-menu-item" data-cx-i18n="navWork">الأعمال</a>
+        <a href="https://wa.me/201515047449" target="_blank" rel="noopener noreferrer" class="cx-menu-item cx-wa-link" data-cx-i18n="navContact">تواصل معنا</a>
+      </nav>
+      <div class="cx-menu-footer">
+        <span data-cx-i18n="menuNote">7P Studio — مصر</span>
+        <a href="https://engomar.tech/" target="_blank" rel="noopener noreferrer">Omar Mohamed · Mostafa Gad</a>
       </div>
     </div>
 
-    <!-- MAIN CONTENT -->
-    <main id="main-content">
-      <!-- 1. HERO SECTION -->
-      <section id="hero" class="hero-section" data-header-theme="dark" data-theme-band="hero">
-        <div class="hero-canvas-stage" aria-hidden="true">
-          <canvas id="hero-sculpture-canvas"></canvas>
-          <div class="hero-fallback-emblem" data-brand-mark></div>
-        </div>
+    <main>
+      <!-- NEW HERO — WORDMARK + LAYERED REAL PROJECT CENTERPIECE -->
+      <section id="cx-hero" class="cx-hero">
+        <div class="cx-hero-stage">
+          <div class="cx-collage" aria-label="Featured 7P Studio project previews">
+            <div class="cx-plate cx-plate-left" data-depth="left" data-project-jump="rawnaq" title="Rawnaq 3D">
+              <img src="/projects/rawnaq-preview.jpg" alt="Rawnaq 3D Luxury Perfumes" />
+              <span class="cx-plate-tag">Rawnaq 3D</span>
+            </div>
 
-        <div class="hero-inner">
-          <div class="hero-copy">
-            <span class="meta-index hero-reveal">
-              <span class="meta-rule"></span>
-              <span data-i18n="heroEyebrow">استوديو مستقل · مصر</span>
-            </span>
+            <div class="cx-plate cx-plate-main" data-depth="main" data-project-jump="elara" title="ÉLARA Atelier">
+              <img src="/projects/elara-preview.jpg" alt="ÉLARA Atelier Haute Couture" />
+              <span class="cx-plate-tag">ÉLARA Atelier</span>
+            </div>
 
-            <h1 class="hero-headline hero-reveal" data-i18n="heroHeadline">
-              نصمّم ونبني مواقع<br /><span class="hero-sand">وتجارب رقمية</span> واضحة وحقيقية.
-            </h1>
+            <div class="cx-plate cx-plate-right" data-depth="right" data-project-jump="flowers" title="Jardin Vivant">
+              <img src="/projects/flowers-preview.jpg" alt="Jardin Vivant Haute Floriculture" />
+              <span class="cx-plate-tag">Jardin Vivant</span>
+            </div>
 
-            <p class="hero-lead hero-reveal" data-i18n="heroLead">
-              في 7P Studio نصمم ونطور المواقع والمتاجر والتجارب التفاعلية بما يلائم طبيعة كل مشروع، من الفكرة والتصميم حتى الإطلاق والمتابعة.
-            </p>
-
-            <div class="hero-actions hero-reveal">
-              <a href="#projects" class="btn-ed btn-primary magnetic">
-                <span data-i18n="heroCtaWork">استعرض أعمالنا</span>
-                <i class="fa-solid fa-arrow-down" aria-hidden="true"></i>
-              </a>
-              <a href="#estimator" class="btn-ed btn-outline magnetic">
-                <span data-i18n="heroCtaStart">ابدأ مشروعك</span>
-                <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
-              </a>
+            <div class="cx-plate cx-plate-mini" data-depth="mini" data-project-jump="wazakkir" title="Wazakkir App">
+              <img src="/projects/wazakkir-home.png" alt="Wazakkir Islamic App" />
+              <span class="cx-plate-tag">Wazakkir</span>
             </div>
           </div>
 
-          <aside class="hero-side-note hero-reveal">
-            <p data-i18n="heroSideNote">
-              نعمل مباشرة مع أصحاب المشاريع لتحديد النطاق والخطوط والتفاصيل دون وسطاء أو قوالب مكررة.
-            </p>
-            <div class="hero-side-links">
-              <a href="https://wa.me/201515047449" target="_blank" rel="noopener noreferrer" class="wa-global-link">
-                <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
-                <span>01515047449</span>
-              </a>
-              <a href="https://www.instagram.com/7p__studio" target="_blank" rel="noopener noreferrer">
-                <i class="fa-brands fa-instagram" aria-hidden="true"></i>
-                <span>@7p__studio</span>
-              </a>
-            </div>
-          </aside>
+          <div class="cx-wordmark-layer" aria-hidden="true">
+            <div id="cx-hero-wordmark" class="cx-hero-wordmark">7P STUDIO</div>
+          </div>
         </div>
 
-        <div class="hero-bottom-bar hero-reveal">
-          <span data-i18n="heroBottomLeft">تأسّس لتقديم تصميم وتطوير ويب متقن</span>
-          <a href="#about" class="hero-scroll-cue">
-            <span data-i18n="heroScrollLabel">مرّر للأسفل</span>
-            <span class="hero-scroll-line" aria-hidden="true"></span>
+        <div class="cx-hero-bottom">
+          <div>
+            <h1 class="cx-hero-headline" data-cx-i18n="heroHeadline">نصمم ونطور المواقع والتجارب الرقمية.</h1>
+            <p class="cx-hero-sub" data-cx-i18n="heroSub">استوديو مستقل · عمر محمد &amp; مصطفى جاد</p>
+          </div>
+
+          <div class="cx-hero-actions">
+            <a href="#cx-work" class="cx-btn cx-btn-primary">
+              <span class="cx-btn-label" data-cx-roll="ctaWork"><span>استعرض الأعمال</span><span>استعرض الأعمال</span></span>
+              <i class="fa-solid fa-arrow-down cx-arr-down" aria-hidden="true"></i>
+            </a>
+            <a href="https://wa.me/201515047449" target="_blank" rel="noopener noreferrer" class="cx-btn cx-btn-ghost cx-wa-link">
+              <span class="cx-btn-label" data-cx-roll="ctaStart"><span>تواصل واتساب</span><span>تواصل واتساب</span></span>
+              <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
+            </a>
+          </div>
+
+          <a href="#cx-work" class="cx-scroll-hint">
+            <span class="cx-scroll-dot" aria-hidden="true"></span>
+            <span data-cx-i18n="scrollHint">مرّر للأسفل</span>
           </a>
         </div>
       </section>
 
-      <!-- 2. ABOUT THE STUDIO -->
-      <section id="about" class="about-section" data-surface="ivory" data-header-theme="light" data-theme-band="about">
-        <div class="container">
-          <div class="about-grid reveal-group">
-            <div class="about-lead-col reveal-item">
-              <span class="meta-index">
-                <span class="meta-rule"></span>
-                <span data-i18n="aboutEyebrow">01 — عن الاستوديو</span>
-              </span>
-              <h2 class="about-title" data-i18n="aboutTitle">بساطة في القرار، ودقّة في التنفيذ.</h2>
-            </div>
-
-            <div class="about-body-col">
-              <p class="about-statement reveal-item" data-i18n="aboutStatement">
-                نركز على بناء واجهات تخدم محتواها بوضوح، وتعمل بسلاسة على الموبايل والكمبيوتر قبل أي استعراض بصري.
-              </p>
-
-              <p class="about-prose reveal-item" data-i18n="aboutP1">
-                سواء كنت تطلق مشروعاً جديداً، أو تبحث عن إعادة تصميم موقع حالي، أو تحتاج إلى إصلاح أخطاء وتحسين سرعة التصفح، نبدأ بفهم الغرض الحقيقي للموقع ثم نبنيه خطوة بخطوة.
-              </p>
-
-              <p class="about-prose reveal-item" data-i18n="aboutP2">
-                نعتمد على أدوات ويب حديثة مثل HTML وCSS وJavaScript وVite وGSAP وThree.js عندما يضيف ذلك قيمة فعلية لتجربة المستخدم.
-              </p>
-
-              <div class="about-principles reveal-item">
-                <div class="principle-item">
-                  <span class="principle-num">01</span>
-                  <h3 data-i18n="p1Title">هوية واضحة لكل مشروع</h3>
-                  <p data-i18n="p1Desc">لكل مشروع ألوانه وإيقاعه البصري الخاص، دون فرض قالب واحد على جميع العملاء.</p>
-                </div>
-                <div class="principle-item">
-                  <span class="principle-num">02</span>
-                  <h3 data-i18n="p2Title">تجاوب فعلي مع الموبايل</h3>
-                  <p data-i18n="p2Desc">نبدأ بوضوح القراءة ولمسة الاستخدام على الشاشات الصغيرة ثم نوسّع التكوين لسطح المكتب.</p>
-                </div>
-                <div class="principle-item">
-                  <span class="principle-num">03</span>
-                  <h3 data-i18n="p3Title">ربط مباشر بواتساب</h3>
-                  <p data-i18n="p3Desc">كتالوجات وسلات طلب ترسل تفاصيل العميل مرتبة إلى واتساب عندما يحتاج النشاط ذلك.</p>
-                </div>
-                <div class="principle-item">
-                  <span class="principle-num">04</span>
-                  <h3 data-i18n="p4Title">تواصل مباشر مع الفريق</h3>
-                  <p data-i18n="p4Desc">نتابع معك تفاصيل المشروع مباشرة من البداية حتى التسليم والدعم المتفق عليه.</p>
-                </div>
-              </div>
-
-              <div class="about-visual-strip reveal-item">
-                <div class="about-plate">
-                  <img src="/projects/elara-preview.jpg" alt="ÉLARA Atelier preview" loading="lazy" />
-                </div>
-                <div class="about-plate">
-                  <img src="/projects/elveranda.jpg" alt="El Veranda workspace atmosphere" loading="lazy" />
-                </div>
-              </div>
-
-              <div class="about-stack-row reveal-item">
-                <span>HTML5</span>
-                <span>CSS3</span>
-                <span>JavaScript</span>
-                <span>Vite</span>
-                <span>GSAP</span>
-                <span>Lenis</span>
-                <span>Three.js</span>
-                <span>WhatsApp Integration</span>
-              </div>
-            </div>
+      <!-- TRANSITION INTO SELECTED WORK -->
+      <section class="cx-bridge">
+        <div class="cx-bridge-inner">
+          <div>
+            <span class="cx-bridge-kicker" data-cx-i18n="bridgeKicker">نماذج مختارة · عرض تجريبي للمرحلة الأولى</span>
+            <h2 class="cx-bridge-title" data-cx-i18n="bridgeTitle">مساحة واحدة تُظهر العمل<br />بدون إطالة.</h2>
           </div>
-        </div>
-      </section>
-
-      <!-- 3. SELECTED WORK — ALTERNATING EDITORIAL SPREADS -->
-      <section id="projects" class="work-section" data-surface="black" data-header-theme="dark" data-theme-band="work">
-        <div class="work-intro-band">
-          <div class="container-wide reveal-group">
-            <div class="work-header-grid">
-              <div>
-                <span class="meta-index reveal-item" style="margin-bottom:1.25rem">
-                  <span class="meta-rule"></span>
-                  <span data-i18n="workEyebrow">02 — أعمال مختارة</span>
-                </span>
-                <h2 class="work-main-title reveal-item" data-i18n="workTitle">مشاريع<br />منفّذة وحية</h2>
-              </div>
-              <div class="work-header-side reveal-item">
-                <p class="work-header-desc" data-i18n="workSubtitle">
-                  مجموعة من المواقع والتجارب التفاعلية وتطبيق وَذَكِّرْ المجاني. كل مشروع يحتفظ بألوانه وهويته الأصلية.
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Sticky Index & Category Filter Strip -->
-        <div class="work-filter-bar" role="region" aria-label="Project Filters">
-          <div class="container-wide work-filter-inner">
-            <div class="work-filters" role="group" aria-label="Filter projects by category">
-              <button type="button" class="filter-tab is-active" data-filter="all" aria-pressed="true" data-i18n="filterAll">الكل (9)</button>
-              <button type="button" class="filter-tab" data-filter="web" aria-pressed="false" data-i18n="filterWeb">مواقع ومتاجر</button>
-              <button type="button" class="filter-tab" data-filter="3d" aria-pressed="false" data-i18n="filter3d">تجارب 3D</button>
-              <button type="button" class="filter-tab" data-filter="app" aria-pressed="false" data-i18n="filterApp">تطبيق أندرويد</button>
-              <button type="button" class="filter-tab" data-filter="demo" aria-pressed="false" data-i18n="filterDemo">ديمو تفاعلي</button>
-            </div>
-            <div class="work-quick-jump" id="work-quick-jump" aria-label="Jump to project"></div>
-          </div>
-        </div>
-
-        <!-- All 9 Individual Project Spreads -->
-        <div id="project-spreads-mount"></div>
-      </section>
-
-      <!-- 4. SERVICES SECTION (Interactive Editorial Rows + Sticky Preview) -->
-      <section id="services" class="services-section" data-surface="black" data-header-theme="dark" data-theme-band="services">
-        <div class="container reveal-group">
-          <div style="display:flex;flex-direction:column;gap:1rem">
-            <span class="meta-index reveal-item">
-              <span class="meta-rule"></span>
-              <span data-i18n="servicesEyebrow">03 — الخدمات</span>
-            </span>
-            <h2 class="about-title reveal-item" data-i18n="servicesTitle">ما نقدّمه فعلياً</h2>
-            <p class="about-prose reveal-item" data-i18n="servicesDesc">اضغط على أي خدمة لعرض تفاصيل التنفيذ وما يتضمنه العمل.</p>
-          </div>
-
-          <div class="services-layout">
-            <div class="services-list" id="services-list-mount"></div>
-
-            <aside class="services-preview-col">
-              <div class="service-preview-plate">
-                <img id="service-preview-img" src="/projects/elara-preview.jpg" alt="Service preview" loading="lazy" />
-              </div>
-              <div class="service-preview-caption">
-                <span id="service-preview-caption">Ref: ÉLARA Atelier</span>
-                <span id="service-preview-idx">01 / 06</span>
-              </div>
-            </aside>
-          </div>
-
-          <p class="services-note reveal-item" data-i18n="servicesNote">
-            نلتزم بنطاق عمل متفق عليه مسبقاً، وتواصل مباشر طوال فترة التنفيذ، مع إمكانية الدعم والصيانة بعد الإطلاق حسب الاتفاق.
+          <p class="cx-bridge-note" data-cx-i18n="bridgeNote">
+            4 مشاريع تمثيلية داخل عرض مثبّت ومتفاعل بالتمرير مع انتقالات Masking، بينما تبقى جميع المشاريع الـ9 والوظائف محفوظة بالكامل في الكود للمرحلة الثانية.
           </p>
         </div>
       </section>
 
-      <!-- 5. HOW WE WORK — 6-STAGE PROCESS -->
-      <section id="process" class="process-section" data-surface="ivory" data-header-theme="light" data-theme-band="process">
-        <div class="container reveal-group">
-          <div class="process-header">
-            <div style="display:flex;flex-direction:column;gap:1rem">
-              <span class="meta-index reveal-item">
-                <span class="meta-rule"></span>
-                <span data-i18n="processEyebrow">04 — كيف نعمل</span>
-              </span>
-              <h2 class="process-title reveal-item" data-i18n="processTitle">ست مراحل واضحة من الفكرة إلى الدعم</h2>
-            </div>
-            <p class="about-prose reveal-item" data-i18n="processDesc">مسار عمل منظم يساعدك على متابعة مشروعك بسهولة دون خطوات مبهمة.</p>
-          </div>
+      <!-- PINNED, MASKED SELECTED WORK SHOWCASE (SAMPLE — 4 PROJECTS) -->
+      <section id="cx-work" class="cx-work-section" aria-label="Selected Work Showcase Sample">
+        <div id="cx-work-track" class="cx-work-track">
+          <div class="cx-work-sticky">
+            <div class="cx-work-stage">
+              <div id="cx-deck-visuals" class="cx-deck-visuals" role="button" tabindex="0" aria-label="Open project details"></div>
 
-          <div class="process-timeline-wrap" id="process-timeline-wrap">
-            <div class="process-rail" aria-hidden="true">
-              <div class="process-rail-fill" id="process-rail-fill"></div>
-            </div>
-            <div class="process-stages" id="process-stages-mount"></div>
-          </div>
-        </div>
-      </section>
+              <div class="cx-deck-info">
+                <div class="cx-deck-meta-row">
+                  <span id="cx-deck-counter" class="cx-deck-counter">01 / 04</span>
+                  <span class="cx-deck-badge">
+                    <span id="cx-deck-swatch" class="cx-deck-swatch"></span>
+                    <span id="cx-deck-badge-text">Live</span>
+                  </span>
+                </div>
 
-      <!-- 6. PARTNERS & TEAM (OMAR MOHAMED & MOSTAFA GAD) -->
-      <section id="partners" class="partners-section" data-surface="black" data-header-theme="dark" data-theme-band="partners">
-        <div class="container reveal-group">
-          <div class="partners-header">
-            <div style="display:flex;flex-direction:column;gap:1rem">
-              <span class="meta-index reveal-item">
-                <span class="meta-rule"></span>
-                <span data-i18n="partnersEyebrow">05 — خلف الاستوديو</span>
-              </span>
-              <h2 class="partners-title reveal-item" data-i18n="partnersTitle">الشركاء</h2>
-            </div>
-            <p class="about-prose reveal-item" data-i18n="partnersDesc">يتولى قيادة وتنفيذ مشاريع 7P Studio الشريكان:</p>
-          </div>
+                <div id="cx-deck-text-block" class="cx-deck-text-block">
+                  <h3 id="cx-deck-title" class="cx-deck-title">ÉLARA Atelier</h3>
+                  <p id="cx-deck-desc" class="cx-deck-desc"></p>
 
-          <div class="partners-grid" id="partners-grid-mount"></div>
-        </div>
-      </section>
+                  <div class="cx-deck-actions">
+                    <a id="cx-deck-live" href="#" target="_blank" rel="noopener noreferrer" class="cx-btn cx-btn-primary">
+                      <span id="cx-deck-live-label" class="cx-btn-label"><span>View Project</span><span>View Project</span></span>
+                      <i class="fa-solid fa-arrow-up-right-from-square cx-arr-out" aria-hidden="true"></i>
+                    </a>
+                    <button type="button" id="cx-deck-details" class="cx-btn cx-btn-ghost">
+                      <span class="cx-btn-label"><span>التفاصيل</span><span>التفاصيل</span></span>
+                    </button>
+                  </div>
+                </div>
 
-      <!-- 7. VERIFIED CLIENT TESTIMONIALS -->
-      <section id="testimonials" class="testimonials-section" data-surface="ivory" data-header-theme="light" data-theme-band="testimonials">
-        <div class="container reveal-group">
-          <div class="testimonials-head">
-            <div style="display:flex;flex-direction:column;gap:1rem">
-              <span class="meta-index reveal-item">
-                <span class="meta-rule"></span>
-                <span data-i18n="testimonialsEyebrow">06 — آراء العملاء</span>
-              </span>
-              <h2 class="testimonials-title reveal-item" data-i18n="testimonialsTitle">من تعاملوا معنا فعلياً</h2>
-            </div>
-            <p class="about-prose reveal-item" data-i18n="testimonialsDesc">آراء أصحاب المشاريع التي تم تنفيذها مع روابط مباشرة لمعاينة كل مشروع.</p>
-          </div>
-
-          <div class="testimonial-stage reveal-item" id="testimonial-stage"></div>
-        </div>
-      </section>
-
-      <!-- 8. SOCIAL FEEDBACK (TIKTOK COMMUNITY — STRICTLY SEPARATED) -->
-      <section id="social-feedback" class="social-section" data-surface="sand" data-header-theme="sand" data-theme-band="social">
-        <div class="container reveal-group">
-          <div class="social-head">
-            <div style="display:flex;flex-direction:column;gap:0.75rem">
-              <span class="meta-index reveal-item">
-                <span class="meta-rule"></span>
-                <span data-i18n="socialEyebrow">07 — تفاعل المجتمع</span>
-              </span>
-              <h2 class="social-title reveal-item" data-i18n="socialTitle">تعليقات من حساب تيك توك</h2>
-              <p class="about-prose reveal-item" data-i18n="socialDesc">تعليقات حقيقية من متابعي الاستوديو ومجتمع تيك توك (منفصلة عن تقييمات العملاء).</p>
-            </div>
-            <a href="https://www.tiktok.com/@7p.studio6" target="_blank" rel="noopener noreferrer" class="link-ed reveal-item">
-              <i class="fa-brands fa-tiktok" aria-hidden="true"></i>
-              <span data-i18n="socialCta">تابع @7p.studio6 على تيك توك</span>
-              <i class="fa-solid fa-arrow-up-right-from-square arrow-diag" aria-hidden="true"></i>
-            </a>
-          </div>
-
-          <div class="social-grid" id="social-feedback-grid"></div>
-        </div>
-      </section>
-
-      <!-- 9. PROJECT ESTIMATOR (4-STEP CONFIGURATOR) -->
-      <section id="estimator" class="estimator-section" data-surface="black" data-header-theme="dark" data-theme-band="estimator">
-        <div class="container reveal-group">
-          <div class="estimator-header">
-            <div style="display:flex;flex-direction:column;gap:1rem">
-              <span class="meta-index reveal-item">
-                <span class="meta-rule"></span>
-                <span data-i18n="estimatorEyebrow">08 — أداة تقدير المشروع</span>
-              </span>
-              <h2 class="estimator-title reveal-item" data-i18n="estimatorTitle">حدّد مواصفات مشروعك وأرسل الملخص</h2>
-            </div>
-            <p class="about-prose reveal-item" data-i18n="estimatorDesc">
-              اختر نوع المشروع، الميزات، وسرعة التنفيذ المناسبة لمراجعة المدة التقديرية وتجهيز رسالة واتساب جاهزة. التكلفة النهائية تُحدَّد بعد مراجعة التفاصيل.
-            </p>
-          </div>
-
-          <div class="estimator-workbench" id="estimator-workbench">
-            <div>
-              <!-- Stepper Progress Tabs -->
-              <div class="est-stepper" role="tablist" aria-label="Estimator steps">
-                <button type="button" class="est-step-tab is-active" data-step-target="1" role="tab" aria-selected="true">
-                  <span class="est-step-num">01</span>
-                  <span class="est-step-label" data-i18n="estStep1Short">النوع</span>
-                </button>
-                <button type="button" class="est-step-tab" data-step-target="2" role="tab" aria-selected="false">
-                  <span class="est-step-num">02</span>
-                  <span class="est-step-label" data-i18n="estStep2Short">الميزات</span>
-                </button>
-                <button type="button" class="est-step-tab" data-step-target="3" role="tab" aria-selected="false">
-                  <span class="est-step-num">03</span>
-                  <span class="est-step-label" data-i18n="estStep3Short">السرعة</span>
-                </button>
-                <button type="button" class="est-step-tab" data-step-target="4" role="tab" aria-selected="false">
-                  <span class="est-step-num">04</span>
-                  <span class="est-step-label" data-i18n="estStep4Short">المراجعة</span>
-                </button>
-              </div>
-
-              <!-- Step 1: Project Type -->
-              <div class="est-panel is-active" data-step-panel="1" role="tabpanel">
-                <h3 class="est-panel-heading" data-i18n="estStep1Title">ما نوع المشروع الذي تحتاجه؟</h3>
-                <div class="est-type-list" id="project-type-container">
-                  <button type="button" class="est-option-row is-active" aria-pressed="true" data-type-id="landing" data-name-ar="صفحة هبوط تسويقية" data-name-en="Marketing Landing Page">
-                    <div>
-                      <span class="est-opt-title" data-i18n="estType1Name">صفحة هبوط تسويقية</span>
-                      <span class="est-opt-desc" data-i18n="estType1Desc">عرض مركز لخدمة أو منتج مع مسار تواصل واضح</span>
+                <div class="cx-deck-controls">
+                  <div id="cx-deck-thumbs" class="cx-deck-thumbs" role="group" aria-label="Jump to project"></div>
+                  <div class="cx-deck-progress-row">
+                    <div class="cx-deck-rail"><div id="cx-deck-rail-fill" class="cx-deck-rail-fill"></div></div>
+                    <div class="cx-arrow-pair">
+                      <button type="button" id="cx-prev-btn" class="cx-icon-btn" aria-label="Previous project"><i class="fa-solid fa-arrow-right"></i></button>
+                      <button type="button" id="cx-next-btn" class="cx-icon-btn" aria-label="Next project"><i class="fa-solid fa-arrow-left"></i></button>
                     </div>
-                    <span class="est-opt-meta">3–5 d</span>
-                  </button>
-                  <button type="button" class="est-option-row" aria-pressed="false" data-type-id="ecommerce" data-name-ar="متجر إلكتروني وسلة مبيعات" data-name-en="E-Commerce Store & Cart">
-                    <div>
-                      <span class="est-opt-title" data-i18n="estType2Name">متجر إلكتروني وسلة مبيعات</span>
-                      <span class="est-opt-desc" data-i18n="estType2Desc">كتالوج منتجات، فلاتر، وسلة طلب مرتبطة بواتساب</span>
-                    </div>
-                    <span class="est-opt-meta">5–8 d</span>
-                  </button>
-                  <button type="button" class="est-option-row" aria-pressed="false" data-type-id="corporate" data-name-ar="موقع بيزنس أو شركة" data-name-en="Business / Company Website">
-                    <div>
-                      <span class="est-opt-title" data-i18n="estType3Name">موقع بيزنس أو شركة</span>
-                      <span class="est-opt-desc" data-i18n="estType3Desc">تعريف منظم بالخدمات، الأعمال، ووسائل التواصل</span>
-                    </div>
-                    <span class="est-opt-meta">4–7 d</span>
-                  </button>
-                  <button type="button" class="est-option-row" aria-pressed="false" data-type-id="menu" data-name-ar="منيو مطعم أو كافيه (QR)" data-name-en="Restaurant / Cafe QR Menu">
-                    <div>
-                      <span class="est-opt-title" data-i18n="estType4Name">منيو مطعم أو كافيه (QR)</span>
-                      <span class="est-opt-desc" data-i18n="estType4Desc">قائمة أصناف وأسعار سريعة على الموبايل مع طلب واتساب</span>
-                    </div>
-                    <span class="est-opt-meta">3–5 d</span>
-                  </button>
-                  <button type="button" class="est-option-row" aria-pressed="false" data-type-id="bugfix" data-name-ar="إصلاح وصيانة موقع حالي" data-name-en="Fix & Maintain Existing Site">
-                    <div>
-                      <span class="est-opt-title" data-i18n="estType5Name">إصلاح وصيانة موقع حالي</span>
-                      <span class="est-opt-desc" data-i18n="estType5Desc">معالجة الأخطاء، ضبط التجاوب، وتحسين أداء التصفح</span>
-                    </div>
-                    <span class="est-opt-meta">1–2 d</span>
-                  </button>
-                </div>
-                <div class="est-nav-row">
-                  <span></span>
-                  <button type="button" class="btn-ed btn-primary" data-est-next>
-                    <span data-i18n="estNextBtn">الخطوة التالية</span>
-                    <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
-                  </button>
-                </div>
-              </div>
-
-              <!-- Step 2: Additional Features -->
-              <div class="est-panel" data-step-panel="2" role="tabpanel">
-                <h3 class="est-panel-heading" data-i18n="estStep2Title">اختر الميزات المطلوبة</h3>
-                <div class="est-features-grid" id="features-container">
-                  <button type="button" class="est-feature-toggle is-checked" aria-pressed="true" data-feature-id="whatsapp" data-name-ar="ربط واتساب مباشر" data-name-en="Direct WhatsApp Integration">
-                    <span data-i18n="estFeat1">ربط واتساب مباشر لطلبات العملاء</span>
-                    <span class="est-feat-box"><i class="fa-solid fa-check" aria-hidden="true"></i></span>
-                  </button>
-                  <button type="button" class="est-feature-toggle is-checked" aria-pressed="true" data-feature-id="responsive" data-name-ar="تجاوب دقيق مع الموبايل" data-name-en="Mobile-First Responsiveness">
-                    <span data-i18n="estFeat2">تجاوب دقيق مع الموبايل والشاشات الصغيرة</span>
-                    <span class="est-feat-box"><i class="fa-solid fa-check" aria-hidden="true"></i></span>
-                  </button>
-                  <button type="button" class="est-feature-toggle is-checked" aria-pressed="true" data-feature-id="speed" data-name-ar="تحسين الأداء وسرعة التحميل" data-name-en="Performance Optimization">
-                    <span data-i18n="estFeat3">تحسين الأداء وسرعة تحميل الصفحات والصور</span>
-                    <span class="est-feat-box"><i class="fa-solid fa-check" aria-hidden="true"></i></span>
-                  </button>
-                  <button type="button" class="est-feature-toggle" aria-pressed="false" data-feature-id="three3d" data-name-ar="عناصر 3D تفاعلية (Three.js)" data-name-en="Interactive 3D (Three.js)">
-                    <span data-i18n="estFeat4">عناصر وحركات ثلاثية الأبعاد (Three.js)</span>
-                    <span class="est-feat-box"><i class="fa-solid fa-check" aria-hidden="true"></i></span>
-                  </button>
-                  <button type="button" class="est-feature-toggle" aria-pressed="false" data-feature-id="domain" data-name-ar="إعداد الدومين والاستضافة" data-name-en="Domain & Hosting Setup">
-                    <span data-i18n="estFeat5">إعداد الدومين والاستضافة السحابية</span>
-                    <span class="est-feat-box"><i class="fa-solid fa-check" aria-hidden="true"></i></span>
-                  </button>
-                  <button type="button" class="est-feature-toggle" aria-pressed="false" data-feature-id="seo" data-name-ar="تهيئة أساسية SEO & Meta" data-name-en="Essential SEO & Metadata">
-                    <span data-i18n="estFeat6">تهيئة أساسية لمحركات البحث (SEO & Meta)</span>
-                    <span class="est-feat-box"><i class="fa-solid fa-check" aria-hidden="true"></i></span>
-                  </button>
-                </div>
-                <div class="est-nav-row">
-                  <button type="button" class="btn-ed btn-outline" data-est-prev data-i18n="estPrevBtn">رجوع</button>
-                  <button type="button" class="btn-ed btn-primary" data-est-next>
-                    <span data-i18n="estNextBtn">الخطوة التالية</span>
-                    <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
-                  </button>
-                </div>
-              </div>
-
-              <!-- Step 3: Turnaround Pace -->
-              <div class="est-panel" data-step-panel="3" role="tabpanel">
-                <h3 class="est-panel-heading" data-i18n="estStep3Title">الوتيرة المفضلة للتنفيذ</h3>
-                <div class="est-speed-list" id="speed-container">
-                  <button type="button" class="est-option-row is-active" aria-pressed="true" data-speed="standard">
-                    <div>
-                      <span class="est-opt-title" data-i18n="estSpeedStdTitle">تنفيذ قياسي</span>
-                      <span class="est-opt-desc" data-i18n="estSpeedStdDays">جدول عمل متزن يمنح التصميم والاختبار حقهما</span>
-                    </div>
-                    <span class="est-opt-meta">Standard</span>
-                  </button>
-                  <button type="button" class="est-option-row" aria-pressed="false" data-speed="express">
-                    <div>
-                      <span class="est-opt-title" data-i18n="estSpeedExpTitle">أولوية عاجلة</span>
-                      <span class="est-opt-desc" data-i18n="estSpeedExpDays">جدول مكثف للمشاريع ذات المواعيد القريبة (حسب التفرغ)</span>
-                    </div>
-                    <span class="est-opt-meta">Priority</span>
-                  </button>
-                </div>
-                <div class="est-nav-row">
-                  <button type="button" class="btn-ed btn-outline" data-est-prev data-i18n="estPrevBtn">رجوع</button>
-                  <button type="button" class="btn-ed btn-primary" data-est-next>
-                    <span data-i18n="estNextBtn">الخطوة التالية</span>
-                    <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
-                  </button>
-                </div>
-              </div>
-
-              <!-- Step 4: Final Review -->
-              <div class="est-panel" data-step-panel="4" role="tabpanel">
-                <h3 class="est-panel-heading" data-i18n="estStep4Title">راجع اختياراتك قبل الإرسال</h3>
-                <dl class="est-review-table" id="est-review-mount"></dl>
-                <div class="est-nav-row">
-                  <button type="button" class="btn-ed btn-outline" data-est-prev data-i18n="estPrevBtn">رجوع</button>
+                  </div>
                 </div>
               </div>
             </div>
-
-            <!-- Live Specification Summary Sheet -->
-            <aside class="estimator-summary" aria-label="Project Summary">
-              <div class="summary-top">
-                <span class="summary-label" data-i18n="sumHeader">ملخص المواصفات</span>
-                <span class="summary-quote-id" id="sum-quote-id">#7P-Q1000</span>
-              </div>
-
-              <dl class="summary-dl">
-                <div class="summary-row">
-                  <dt data-i18n="sumScope">نوع المشروع</dt>
-                  <dd id="sum-val-scope">صفحة هبوط تسويقية</dd>
-                </div>
-                <div class="summary-row">
-                  <dt data-i18n="sumDelivery">المدة التقديرية</dt>
-                  <dd id="sum-val-delivery">3 - 5 أيام عمل</dd>
-                </div>
-                <div class="summary-row">
-                  <dt data-i18n="sumSpeed">الوتيرة</dt>
-                  <dd id="sum-val-speed">تنفيذ قياسي</dd>
-                </div>
-                <div class="summary-row">
-                  <dt data-i18n="sumFeatures">الميزات المختارة</dt>
-                  <dd><div class="summary-tags" id="sum-tags-wrap"></div></dd>
-                </div>
-                <div class="summary-row" style="border-bottom:0;padding-bottom:0">
-                  <dt data-i18n="sumStack">التقنيات المقترحة</dt>
-                  <dd id="sum-val-stack" class="summary-stack-mono">HTML5 / CSS3 / JavaScript / Vite</dd>
-                </div>
-              </dl>
-
-              <p class="summary-pricing-note" data-i18n="sumPricingNote">
-                لا تعرض الأداة سعراً تلقائياً؛ تُحدَّد التكلفة النهائية بعد مراجعة تفاصيل المشروع مع الفريق.
-              </p>
-
-              <div class="summary-actions">
-                <a href="https://wa.me/201515047449" id="sum-wa-btn" target="_blank" rel="noopener noreferrer" class="summary-wa-btn">
-                  <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
-                  <span data-i18n="sumWaBtn">إرسال الملخص عبر واتساب</span>
-                </a>
-                <div class="summary-sub-actions">
-                  <button type="button" id="sum-copy-btn" class="summary-ghost-btn">
-                    <i class="fa-regular fa-copy" aria-hidden="true"></i>
-                    <span data-i18n="sumCopyBtn">نسخ التفاصيل</span>
-                  </button>
-                  <button type="button" id="sum-save-btn" class="summary-ghost-btn">
-                    <i class="fa-solid fa-download" aria-hidden="true"></i>
-                    <span data-i18n="sumSaveBtn">حفظ كملف نصي</span>
-                  </button>
-                </div>
-              </div>
-            </aside>
-          </div>
-        </div>
-      </section>
-
-      <!-- 10. CONTACT EXPERIENCE -->
-      <section id="contact" class="contact-section" data-surface="charcoal" data-header-theme="dark" data-theme-band="contact">
-        <div class="container reveal-group">
-          <div class="contact-monument-head">
-            <span class="meta-index reveal-item">
-              <span class="meta-rule"></span>
-              <span data-i18n="contactEyebrow">09 — تواصل معنا</span>
-            </span>
-            <h2 class="contact-cta-title reveal-item" data-i18n="contactTitle">هل لديك مشروع تريد مناقشته؟</h2>
-            <p class="about-prose reveal-item" data-i18n="contactDesc">راسلنا مباشرة عبر واتساب، أو أرسل تفاصيل فكرتك من خلال النموذج وسنتواصل معك.</p>
-          </div>
-
-          <div class="contact-grid">
-            <!-- Direct Contact Channels -->
-            <div class="contact-channels">
-              <div class="channel-row">
-                <div class="channel-meta">
-                  <span class="channel-label" data-i18n="cMethodWa">واتساب / هاتف</span>
-                  <span class="channel-value">01515047449</span>
-                </div>
-                <div class="channel-actions">
-                  <a href="https://wa.me/201515047449" target="_blank" rel="noopener noreferrer" class="btn-icon-sq wa-global-link" aria-label="Chat on WhatsApp" title="WhatsApp">
-                    <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
-                  </a>
-                  <button type="button" class="btn-icon-sq copy-btn" data-copy="01515047449" aria-label="Copy phone number" title="Copy">
-                    <i class="fa-regular fa-copy" aria-hidden="true"></i>
-                  </button>
-                </div>
-              </div>
-
-              <div class="channel-row">
-                <div class="channel-meta">
-                  <span class="channel-label" data-i18n="cMethodEmail">البريد الإلكتروني</span>
-                  <span class="channel-value">contact@7pstudio.tech</span>
-                </div>
-                <div class="channel-actions">
-                  <a href="mailto:contact@7pstudio.tech" class="btn-icon-sq" aria-label="Send email" title="Email">
-                    <i class="fa-regular fa-envelope" aria-hidden="true"></i>
-                  </a>
-                  <button type="button" class="btn-icon-sq copy-btn" data-copy="contact@7pstudio.tech" aria-label="Copy email" title="Copy">
-                    <i class="fa-regular fa-copy" aria-hidden="true"></i>
-                  </button>
-                </div>
-              </div>
-
-              <div class="channel-row">
-                <div class="channel-meta">
-                  <span class="channel-label" data-i18n="cMethodInsta">إنستجرام</span>
-                  <span class="channel-value">@7p__studio</span>
-                </div>
-                <div class="channel-actions">
-                  <a href="https://www.instagram.com/7p__studio" target="_blank" rel="noopener noreferrer" class="btn-icon-sq" aria-label="Open Instagram" title="Instagram">
-                    <i class="fa-brands fa-instagram" aria-hidden="true"></i>
-                  </a>
-                </div>
-              </div>
-
-              <div class="channel-row">
-                <div class="channel-meta">
-                  <span class="channel-label" data-i18n="cMethodTiktok">تيك توك</span>
-                  <span class="channel-value">@7p.studio6</span>
-                </div>
-                <div class="channel-actions">
-                  <a href="https://www.tiktok.com/@7p.studio6" target="_blank" rel="noopener noreferrer" class="btn-icon-sq" aria-label="Open TikTok" title="TikTok">
-                    <i class="fa-brands fa-tiktok" aria-hidden="true"></i>
-                  </a>
-                  <button type="button" class="btn-icon-sq copy-btn" data-copy="https://www.tiktok.com/@7p.studio6" aria-label="Copy TikTok link" title="Copy">
-                    <i class="fa-regular fa-copy" aria-hidden="true"></i>
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            <!-- Existing 3-Field Contact Form (Preserving API + Supabase + LocalStorage sync) -->
-            <form id="portfolio-contact-form" class="contact-form" novalidate>
-              <div class="field-group">
-                <label for="form-name" class="field-label" data-i18n="formNameLabel">الاسم</label>
-                <input type="text" id="form-name" class="field-input" data-i18n-placeholder="formNamePlaceholder" placeholder="اسمك الكريم" required autocomplete="name" />
-                <span class="field-error-msg" id="err-name" aria-live="polite"></span>
-              </div>
-
-              <div class="field-group">
-                <label for="form-contact" class="field-label" data-i18n="formContactLabel">رقم واتساب أو البريد الإلكتروني</label>
-                <input type="text" id="form-contact" class="field-input" data-i18n-placeholder="formContactPlaceholder" placeholder="01XXXXXXXXX أو name@example.com" required autocomplete="tel" />
-                <span class="field-error-msg" id="err-contact" aria-live="polite"></span>
-              </div>
-
-              <div class="field-group">
-                <label for="form-message" class="field-label" data-i18n="formMsgLabel">تفاصيل المشروع أو المشكلة</label>
-                <textarea id="form-message" class="field-textarea" data-i18n-placeholder="formMsgPlaceholder" placeholder="اكتب باختصار نوع الموقع، الفكرة، أو التعديل المطلوب..." required></textarea>
-                <span class="field-error-msg" id="err-message" aria-live="polite"></span>
-              </div>
-
-              <div id="form-feedback-banner" class="form-feedback-banner" role="status" aria-live="polite"></div>
-
-              <button type="submit" id="form-submit-btn" class="btn-ed btn-primary magnetic" style="width:100%">
-                <span data-i18n="formSubmitBtn">إرسال الطلب إلى الاستوديو</span>
-                <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
-              </button>
-
-              <div class="form-privacy-row">
-                <span data-i18n="formPrivacyNote">تُرسل بيانات النموذج فقط للتواصل معك بخصوص طلبك.</span>
-                <button type="button" id="open-privacy-btn" class="privacy-link-btn" data-i18n="privacyPolicyLink">سياسة الخصوصية</button>
-              </div>
-            </form>
           </div>
         </div>
       </section>
     </main>
 
-    <!-- 11. ARCHITECTURAL FOOTER -->
-    <footer class="site-footer" data-header-theme="dark">
-      <div class="container">
-        <div class="footer-top-grid">
-          <div class="footer-col">
-            <a href="#hero" class="brand-mark" aria-label="7P Studio">
-              <span data-brand-mark></span>
-              <span class="brand-wordmark">7P Studio</span>
-            </a>
-            <p class="footer-studio-note" data-i18n="footerDesc">
-              استوديو مستقل لتصميم وتطوير المواقع والمتاجر والتجارب الرقمية.
-            </p>
-          </div>
+    <!-- COMPACT PHASE 1 APPROVAL GATE FOOTER -->
+    <footer class="cx-concept-foot">
+      <div class="cx-concept-foot-inner">
+        <p class="cx-concept-note" data-cx-i18n="footNote">
+          <strong>معاينة المرحلة الأولى — Direction Concept:</strong> تضم الهيدر الجديد، الانترو المتصل، الهيرو المعتمد على الأعمال الحقيقية، ونموذج معرض المشاريع المثبّت. لم يتم نشر هذه النسخة على الدومين الحي بانتظار موافقتك قبل استكمال باقي الأقسام.
+        </p>
 
-          <div class="footer-col">
-            <h4 data-i18n="footerNavHead">الأقسام</h4>
-            <ul>
-              <li><a href="#projects" data-i18n="navWork">الأعمال</a></li>
-              <li><a href="#about" data-i18n="navAbout">عن الاستوديو</a></li>
-              <li><a href="#services" data-i18n="navServices">الخدمات</a></li>
-              <li><a href="#process" data-i18n="navProcess">آلية العمل</a></li>
-              <li><a href="#estimator" data-i18n="navEstimator">تقدير المشروع</a></li>
-              <li><a href="#contact" data-i18n="navContact">تواصل معنا</a></li>
-            </ul>
-          </div>
-
-          <div class="footer-col">
-            <h4 data-i18n="footerSocialHead">التواصل</h4>
-            <ul>
-              <li><a href="https://wa.me/201515047449" target="_blank" rel="noopener noreferrer" style="direction:ltr">WhatsApp: 01515047449</a></li>
-              <li><a href="mailto:contact@7pstudio.tech">contact@7pstudio.tech</a></li>
-              <li><a href="https://www.instagram.com/7p__studio" target="_blank" rel="noopener noreferrer">Instagram — @7p__studio</a></li>
-              <li><a href="https://www.tiktok.com/@7p.studio6" target="_blank" rel="noopener noreferrer">TikTok — @7p.studio6</a></li>
-            </ul>
-          </div>
-
-          <div class="footer-col">
-            <h4 data-i18n="footerPartnersHead">الشركاء</h4>
-            <ul>
-              <li><a href="https://engomar.tech/" target="_blank" rel="noopener noreferrer">عمر محمد — Omar Mohamed ↗</a></li>
-              <li><span style="color:rgba(242,237,228,0.84)">مصطفى جاد — Mostafa Gad</span></li>
-              <li style="padding-top:0.5rem"><button type="button" id="footer-privacy-btn" data-i18n="privacyPolicyLink">سياسة الخصوصية</button></li>
-            </ul>
-          </div>
-        </div>
-
-        <div class="footer-giant-wordmark" aria-hidden="true">7P STUDIO</div>
-
-        <div class="footer-bottom-bar">
-          <span data-i18n="footerCopy">© 2026 7P Studio — جميع الحقوق محفوظة.</span>
-          <div class="footer-bottom-actions">
-            <button type="button" id="replay-intro-btn">
-              <i class="fa-solid fa-rotate-right" aria-hidden="true"></i>
-              <span data-i18n="replayIntroBtn">إعادة الإنترو</span>
-            </button>
-            <button type="button" class="footer-back-to-top">
-              <span data-i18n="backToTopBtn">للأعلى</span>
-              <i class="fa-solid fa-arrow-up" aria-hidden="true"></i>
-            </button>
-          </div>
+        <div class="cx-foot-links">
+          <button type="button" id="cx-replay-intro"><i class="fa-solid fa-rotate-right"></i> <span data-cx-i18n="replayIntro">إعادة الإنترو</span></button>
+          <a href="https://engomar.tech/" target="_blank" rel="noopener noreferrer">engomar.tech</a>
+          <a href="https://www.instagram.com/7p__studio" target="_blank" rel="noopener noreferrer">@7p__studio</a>
+          <a href="https://www.tiktok.com/@7p.studio6" target="_blank" rel="noopener noreferrer">@7p.studio6</a>
         </div>
       </div>
     </footer>
 
-    <!-- CASE STUDY DRAWER OVERLAY -->
-    <div id="case-study-backdrop" class="cs-backdrop" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="cs-modal-title">
-      <div class="cs-drawer">
-        <div class="cs-header">
-          <span id="cs-header-label" style="font-family:var(--font-mono);font-size:0.78rem;color:#C8BBA7">01 / 09</span>
-          <button type="button" id="cs-close-btn" class="btn-icon-sq" aria-label="Close case study" style="border-color:rgba(242,237,228,0.28);color:#F2EDE4">
-            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+    <!-- CASE STUDY DRAWER -->
+    <div id="cx-cs-backdrop" class="cx-cs-backdrop" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="cx-cs-title">
+      <div class="cx-cs-drawer">
+        <div class="cx-cs-top">
+          <span id="cx-cs-label" style="font-family:var(--f-mono);font-size:0.76rem;color:#C8BBA7;direction:ltr">01 / 09</span>
+          <button type="button" id="cx-cs-close" class="cx-icon-btn" aria-label="Close" style="background:rgba(242,237,228,0.08);border-color:rgba(242,237,228,0.2);color:#F2EDE4">
+            <i class="fa-solid fa-xmark"></i>
           </button>
         </div>
-        <div class="cs-body" id="cs-body-mount"></div>
+        <div id="cx-cs-body" class="cx-cs-body"></div>
       </div>
     </div>
 
-    <!-- PRIVACY POLICY MODAL -->
-    <div id="privacy-modal" class="privacy-backdrop" role="dialog" aria-modal="true" aria-labelledby="privacy-modal-title">
-      <div class="privacy-card">
-        <div class="privacy-header">
-          <h3 id="privacy-modal-title" data-i18n="privacyModalTitle">سياسة الخصوصية واستخدام البيانات</h3>
-          <button type="button" id="close-privacy-btn" class="btn-icon-sq" aria-label="Close privacy policy" style="border-color:rgba(12,12,12,0.28);color:#0C0C0C">
-            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
-          </button>
-        </div>
-        <p data-i18n="privacyModalP1" style="font-size:var(--text-sm);color:#222222">نوضح لك بشفافية كيف تُعالج بياناتك عند استخدام موقع 7P Studio:</p>
-        <ul class="privacy-list">
-          <li data-i18n="privacyModalItem1"><strong>بيانات نموذج التواصل:</strong> عند إرسال طلبك من النموذج، تُرسل البيانات (الاسم، وسيلة التواصل، والتفاصيل) إلى واجهة الاستوديو الخاصة (/api/contact وقاعدة بيانات Supabase الخاصة بـ 7P Studio) حتى يتمكن الفريق من الرد عليك.</li>
-          <li data-i18n="privacyModalItem2"><strong>التواصل عبر واتساب:</strong> عند اختيار زر واتساب أو إرسال ملخص أداة تقدير المشروع، يتم نقلك مباشرةً إلى تطبيق واتساب برسالة جاهزة لا تُرسل إلا بموافقتك.</li>
-          <li data-i18n="privacyModalItem3"><strong>التخزين المحلي والإحصاءات:</strong> نستخدم LocalStorage لحفظ تفضيل اللغة والمظهر وتسجيل عدادات استخدام أساسية لتحسين العرض. لا نستخدم كوكيز إعلانية ولا نبيع بياناتك لأي طرف ثالث.</li>
-        </ul>
-        <button type="button" id="confirm-privacy-btn" class="btn-ed btn-primary" style="width:100%;background:#0C0C0C;color:#F2EDE4;border-color:#0C0C0C">
-          <span data-i18n="privacyModalCloseBtn">إغلاق</span>
-        </button>
-      </div>
-    </div>
-
-    <!-- MINIMAL FLOATING QUICK ACTIONS -->
-    <div class="floating-dock" aria-label="Quick Actions">
-      <button type="button" id="floating-back-top" class="float-btn scroll-top-btn" aria-label="Back to top" title="Back to top">
-        <i class="fa-solid fa-arrow-up" aria-hidden="true"></i>
-      </button>
-      <a href="https://wa.me/201515047449" target="_blank" rel="noopener noreferrer" class="float-btn wa-btn whatsapp-floating-btn" aria-label="Chat on WhatsApp" title="WhatsApp">
-        <span class="wa-dot" aria-hidden="true"></span>
-        <i class="fa-brands fa-whatsapp" style="font-size:1.3rem" aria-hidden="true"></i>
-      </a>
-    </div>
-
-    <!-- TOAST NOTIFICATIONS -->
-    <div id="toast-container"></div>
-
-    <script type="module" src="./src/main.js"></script>
+    <script type="module" src="./src/recovery/conceptMain.js"></script>
   </body>
 </html>
