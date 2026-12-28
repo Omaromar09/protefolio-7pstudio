@@ -64,7 +64,7 @@
     <link rel="preload" href="/protefolio-7pstudio/brand/monogram-orbit-ivory.png?v=6" as="image" />
     <link rel="preload" href="/protefolio-7pstudio/projects/elara-preview.jpg" as="image" />
 
-    <!-- Self-hosted Arabic/Latin/Mono fonts bundled in public/fonts/ (zero CORS errors!) -->
+    <!-- Self-hosted Arabic/Latin/Mono fonts bundled in public/protefolio-7pstudio/fonts/ (zero CORS errors!) -->
     <link rel="preload" href="/protefolio-7pstudio/projects/raw/wazakkir-home-raw.png?v=1" as="image" />
     <link rel="preload" href="/protefolio-7pstudio/projects/raw/wazakkir-quran-raw.png?v=1" as="image" />
 
@@ -129,11 +129,11 @@
     </script>
 
     <style>html,body{color:#f2ede4;background:#0c0c0c;margin:0}html[data-theme=light],html[data-theme=light] body{color:#0c0c0c;background:#f2ede4}</style>
-    <script type="module" crossorigin src="/protefolio-7pstudio/assets/main-BVON5irR.js"></script>
+    <script type="module" crossorigin src="/protefolio-7pstudio/assets/main-B1SH2S9u.js"></script>
     <link rel="modulepreload" crossorigin href="/protefolio-7pstudio/assets/realTracker-kYydA_k_.js">
     <link rel="modulepreload" crossorigin href="/protefolio-7pstudio/assets/gsap-vendor-CoLNslfx.js">
-    <link rel="modulepreload" crossorigin href="/protefolio-7pstudio/assets/three-vendor-CsUQvUfs.js">
-    <link rel="stylesheet" crossorigin href="/protefolio-7pstudio/assets/main-DFPnufWN.css">
+    <link rel="modulepreload" crossorigin href="/protefolio-7pstudio/assets/three-vendor-CdTXPk_-.js">
+    <link rel="stylesheet" crossorigin href="/protefolio-7pstudio/assets/main-ca7pf5Ta.css">
   </head>
   <body>
     <a href="#main-content" class="cine-skip-link" data-ci="skipToContent">انتقل للمحتوى</a>
@@ -217,6 +217,9 @@
     </div>
 
     <main id="main-content">
+      <!-- UNIFIED ZERO-LAG STICKY TRACK: Hero → Sphere Burst → Laptop → Phone -->
+      <div id="cine-stage-track" class="cine-stage-track">
+        <div class="cine-stage-sticky">
       <!-- ================================================================
            SCENE 1 — CINEMATIC HERO (Obsidian Black #0C0C0C)
            Shared WebGL renders official 7P monogram + orbit + sphere.
@@ -330,11 +333,14 @@
           </div>
         </div>
       </section>
+        </div>
+      </div>
 
       <!-- ================================================================
-           SCENE 4 — PINNED HORIZONTAL 9-PROJECT GALLERY
-           Vertical scroll drives smooth 3D horizontal carousel (reversible).
+           SCENE 4 — NATIVE STICKY HORIZONTAL 9-PROJECT GALLERY
+           Zero pin-spacer thrash: vertical scroll scrubs 3D carousel smoothly.
            ================================================================ -->
+      <div id="cine-work-track" class="cine-work-track">
       <section id="scene-work" class="cine-scene cine-gallery-section" tabindex="-1">
         <div class="cine-gal-shell">
           <div class="cine-gal-head">
@@ -390,6 +396,7 @@
           </div>
         </div>
       </section>
+      </div>
 
       <!-- ================================================================
            SCENE 5A — SERVICES (Distinct Visual Interaction Per Service)
@@ -412,8 +419,9 @@
       </section>
 
       <!-- ================================================================
-           SCENE 5B — 6-STEP WORKING PROCESS (Scroll-Driven Progression)
+           SCENE 5B — 6-STEP WORKING PROCESS (Native Sticky Scroll Progression)
            ================================================================ -->
+      <div id="cine-proc-track-outer" class="cine-proc-track-outer">
       <section id="scene-process" class="cine-band cine-process-band">
         <div class="cine-wrap">
           <div class="cine-sec-head is-light">
@@ -435,6 +443,7 @@
           <div class="cine-proc-detail" id="cine-proc-detail"></div>
         </div>
       </section>
+      </div>
 
       <!-- ================================================================
            SCENE 6 — PARTNERS (Equal Split + Orbital Axis)
