@@ -86,8 +86,8 @@ export const SERVICES_DATA = [
       en: 'Interactive & 3D Web Experiences'
     },
     desc: {
-      ar: 'توظيف Three.js وGSAP لإضافة حركات مدروسة ومشاهد ثلاثية الأبعاد تخدم المنتج وهوية المشروع، مع مراعاة الأداء والأجهزة الأضعف.',
-      en: 'Thoughtful GSAP motion and Three.js WebGL scenes tailored to the product and brand, built with adaptive quality for mobile devices.'
+      ar: 'حركات مدروسة ومشاهد ثلاثية الأبعاد تفاعلية تخدم المنتج وهوية المشروع، مع مراعاة سرعة التحميل والأجهزة الأضعف.',
+      en: 'Purposeful motion and interactive 3D scenes tailored to the product and brand, optimized for smooth mobile performance.'
     },
     deliverables: {
       ar: 'تفاعلات تمرير سلسة، مجسمات أو مشاهد 3D مناسبة لفكرة المشروع، ونسخة أخف عند تقليل الحركة.',

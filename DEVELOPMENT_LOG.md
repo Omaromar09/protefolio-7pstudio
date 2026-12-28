@@ -187,3 +187,29 @@ Following the visual review of the initial v2.0 layout, a complete visual and ex
 - **Honest Notes:**
   - The 24s concept video and HTML prototype mentioned in the prompt were not present in `/home/antigravity/upload/`; the build follows Section 06 storyboard and the official uploaded calligraphic logo.
   - `/api/track` returns 404 inside static `vite preview` (live serverless route on Vercel).
+
+---
+
+## 9. Cinematic Experience — Final Quality Overhaul (`refinement/cinematic-premium-final`)
+
+- **Branch:** `refinement/cinematic-premium-final` (isolated from `main` `e537a27` — **NOT merged or deployed to production `7pstudio.tech`**).
+- **Live Site Root-Cause Investigation (`https://7pstudio.tech/`):**
+  1. Confirmed live production ran real WebGL (`canvas 1440×900`, `no-webgl: false`), **but** external Google Fonts stylesheet triggered a CORS block under restricted environments — fixed by switching completely to self-hosted WOFF2 fonts in `public/fonts/` (`IBM Plex Sans Arabic`, `Unbounded`, `JetBrains Mono`, `Alexandria`).
+  2. Discovered `public/projects/wazakkir-home.png` was a tilted marketing mockup with glowing bezel and stars (root cause of phone-inside-phone!), and `public/projects/wazakkir-quran.png` had uniform dark emerald side margins.
+  3. Extracted genuine raw edge-to-edge UI screenshots into `public/projects/raw/`:
+     - `wazakkir-home-raw.png` (`560×1080`, homography-dewarped via PIL `Image.PERSPECTIVE`, zero bezel/stars/fake pixels).
+     - `wazakkir-quran-raw.png` (`406×883`, aspect `0.460 ≈ 19.5:9`, cropped dark emerald margins).
+- **Visual & 3D Overhaul (`src/cinematic/webglStage.js`, `main.js`, `gallery.js`, `sections.js`, `cinematic.css`, `index.html`):**
+  - **Scene 1 (Hero):** 14-slice extruded sculptural official `7P` monogram (`depthWrite: true` on rest so the champagne sphere genuinely occludes behind & shines in front; smooth opacity fade during `hp: 0.44→0.74` as the radial **Warm Ivory iris wipe** `#cine-ivory-wipe` opens straight into Scene 2). Tight centered `Unbounded` `7P Studio` lockup.
+  - **Scene 2 (ÉLARA Commercial 3D Laptop):** Brushed satin silver/champagne aluminum texture + brighter studio softbox PMREM dome, **74 real 3D `InstancedMesh` graphite chiclet keys**, speaker perforations, glass trackpad cap, underside rubber feet, machined thumb notch, rear hinge barrel, engraved `7P` outer lid mark, diagonal glass sheen, exact `16:10` display. True hinge rotation (`0.00 / 0.062 / 0.501 / 0.937 / 1.00`, reverse `25% = 0.062`). Removed `"مرّر عشان اللاب توب يفتح"` and visible hinge percentage readout.
+  - **Scene 2 → 3 Transition:** Smooth radial **Emerald iris wipe** (`#cine-emerald-wipe` `clip-path: circle(...)`) eliminating the straight horizontal seam; delayed incoming phone start & header polarity flip (`elaraP > 0.89`) so nothing overlaps `افتح الموقع الحي`.
+  - **Scene 3 (Wazakkir `19.5:9` Titanium Smartphone):** Exact `19.5:9` proportions (`PH_W: 1.54, PH_H: 3.24, PH_D: 0.135`), titanium body + champagne trim + side buttons + Dynamic Island + **clean raw textures** with subtle safe-area framing (`makePhoneScreenTexture` — full `وذكر` logo unclipped & clear of Dynamic Island) + **custom GLSL vertical directional wipe shader with champagne hairline edge** (`0.00 → 0.501 → 1.00`, zero double exposure/ghosting).
+  - **Scene 4 (Horizontal 9-Project Gallery):** Streamlined cards to pure image-led frames with single title caption bar (lower dock serves as single source of controls). Fixed filter scroll anchoring (`setFilter` snaps to `#scene-work` after `ScrollTrigger.refresh()` so `app → all` cleanly restores all `9` projects!).
+  - **Scenes 5–8:** Added `"ما تستلمه:"` deliverable line to Process; removed `Three.js` / `GSAP` jargon from customer-facing service 05 and estimator feature 04 copy; fixed Arabic monospace squeezing on `.cine-srv-ref`; fixed CSS Grid `grid-row: 1` side-by-side alignment in `no-webgl` / `prefers-reduced-motion` fallback mode; added mobile `390px` framing tuning (`laptop ls: 0.58`, `phone targetY: 1.28, ps: 0.44`).
+- **Build & QA Verification:**
+  - `npm run build`: **1.46s** (`main.js` `168.43 kB` / `55.15 kB` gzip, `main.css` `64.51 kB` / `10.86 kB` gzip, `three-vendor` `578.08 kB` / `145.03 kB` gzip).
+  - Responsive widths (`320, 360, 375, 390, 412, 430, 768, 1024, 1280, 1366, 1440, 1920`): **0 horizontal overflows**.
+  - Functional checks: Filter sync (`9 → 3 → 1 → 9`), Case Study drawer scroll restore (`7794 → 7794`), Estimator zero fake pricing & live WhatsApp link (`#7P-Qxxxx`), Contact inline validation (`7` error states, no live spam), AR/EN + RTL/LTR, Dark/Light persistence, `/admin/` HTTP `200`, `prefers-reduced-motion` fallback visually verified.
+  - Only expected console warning in static `vite preview`: `POST /api/track` `404`.
+  - Recorded **5 real Chrome H.264 MP4 walkthrough videos** (`overhaul_qa/walkthrough_desktop_ar.mp4`, `walkthrough_reverse_scroll.mp4`, `walkthrough_desktop_en.mp4`, `walkthrough_light_theme.mp4`, `walkthrough_mobile_ar.mp4`).
+

@@ -99,11 +99,11 @@ function initScrollScenes() {
   const header = document.getElementById('cine-header');
   const progressBar = document.getElementById('cine-top-progress');
   const globalBg = document.getElementById('cine-global-scene-bg');
+  const ivoryWipe = document.getElementById('cine-ivory-wipe');
+  const emeraldWipe = document.getElementById('cine-emerald-wipe');
   const heroOverlay = document.getElementById('cine-hero-ui');
   const elaraCopy = document.getElementById('cine-elara-copy');
-  const elaraLidReadout = document.getElementById('cine-elara-pct');
   const wazCopy = document.getElementById('cine-wazakkir-copy');
-  const wazStepLabel = document.getElementById('cine-waz-screen-label');
   const fallbackLaptopLid = document.getElementById('cine-fallback-lid');
   const fallbackPhoneHome = document.getElementById('cine-fallback-ph-home');
   const fallbackPhoneQuran = document.getElementById('cine-fallback-ph-quran');
@@ -129,8 +129,8 @@ function initScrollScenes() {
       }
     }
     let polarity = LIGHT_SECTIONS.has(activeId) ? 'light' : 'dark';
-    // At the tail end of ÉLARA transition, backdrop flips to deep emerald (dark)
-    if (activeId === 'scene-elara' && stageProgress.elaraP > 0.90) polarity = 'dark';
+    if (activeId === 'scene-hero' && stageProgress.heroP > 0.72) polarity = 'light';
+    if (activeId === 'scene-elara' && stageProgress.elaraP > 0.89) polarity = 'dark';
     setHeaderPolarity(polarity);
 
     sceneDots.forEach((d) => d.classList.toggle('is-active', d.getAttribute('data-scene-dot') === activeId));
@@ -139,6 +139,28 @@ function initScrollScenes() {
 
   const setGlobalBg = (color) => {
     if (globalBg) globalBg.style.setProperty('--global-bg', color);
+  };
+  const setIvoryWipe = (frac) => {
+    if (!ivoryWipe) return;
+    const f = Math.max(0, Math.min(1, frac));
+    if (f <= 0.005) {
+      ivoryWipe.style.opacity = '0';
+      ivoryWipe.style.clipPath = 'circle(0% at 50% 44%)';
+    } else {
+      ivoryWipe.style.opacity = '1';
+      ivoryWipe.style.clipPath = `circle(${(f * 135).toFixed(1)}% at 50% 44%)`;
+    }
+  };
+  const setEmeraldWipe = (frac) => {
+    if (!emeraldWipe) return;
+    const f = Math.max(0, Math.min(1, frac));
+    if (f <= 0.005) {
+      emeraldWipe.style.opacity = '0';
+      emeraldWipe.style.clipPath = 'circle(0% at 36% 52%)';
+    } else {
+      emeraldWipe.style.opacity = '1';
+      emeraldWipe.style.clipPath = `circle(${(f * 145).toFixed(1)}% at 36% 52%)`;
+    }
   };
 
   const updateGlobalChrome = (scrollY) => {
@@ -153,10 +175,10 @@ function initScrollScenes() {
 
   if (fineDesktop && !reduced) {
     lenisInstance = new Lenis({
-      duration: 0.92,
+      duration: 0.90,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
-      wheelMultiplier: 0.96,
+      wheelMultiplier: 0.98,
       touchMultiplier: 0
     });
     window.__cineLenis = lenisInstance;
@@ -170,7 +192,6 @@ function initScrollScenes() {
     window.addEventListener('scroll', () => updateGlobalChrome(window.scrollY), { passive: true });
   }
 
-  // Smooth anchor scrolling + history hash updates (preserves back/forward!)
   document.addEventListener('click', (e) => {
     const a = e.target.closest('a[href^="#"]');
     if (!a) return;
@@ -187,98 +208,115 @@ function initScrollScenes() {
   });
 
   // -------------------------------------------------------------------------
-  // SCENE 1 — HERO MONOGRAM & ORBITAL EXIT
+  // SCENE 1 — SCULPTURAL 3D HERO (radial ivory iris handoff into ÉLARA)
   // -------------------------------------------------------------------------
   const heroSec = document.getElementById('scene-hero');
   if (heroSec && !reduced) {
-    const heroScrollLen = window.innerWidth <= 860 ? '+=105%' : '+=120%';
+    const heroScrollLen = window.innerWidth <= 860 ? '+=82%' : '+=96%';
     ScrollTrigger.create({
       trigger: heroSec,
       start: 'top top',
       end: heroScrollLen,
       pin: true,
-      scrub: 0.35,
+      scrub: 0.3,
       anticipatePin: 1,
       onUpdate: (self) => {
         const p = self.progress;
         stageProgress.heroP = p;
+        // Start rising laptop as ivory iris opens behind fading monogram!
+        stageProgress.elaraP = p > 0.72 ? (p - 0.72) / 0.28 * 0.08 : -1;
         pushStage();
 
         if (heroOverlay) {
-          const fade = 1 - Math.min(1, p / 0.45);
+          const fade = 1 - Math.min(1, p / 0.38);
           heroOverlay.style.opacity = String(fade.toFixed(3));
-          heroOverlay.style.transform = `translate3d(0, ${(-p * 60).toFixed(1)}px, 0)`;
+          heroOverlay.style.transform = `translate3d(0, ${(-p * 54).toFixed(1)}px, 0)`;
           heroOverlay.style.pointerEvents = fade > 0.25 ? 'auto' : 'none';
         }
-        setGlobalBg(p > 0.72 ? '#FDF7EB' : '#0C0C0C');
+        setEmeraldWipe(0);
+        setGlobalBg('#0C0C0C');
+        setIvoryWipe(Math.max(0, Math.min(1, (p - 0.44) / 0.48)));
         syncHeaderAndDots();
       },
       onLeave: () => {
         stageProgress.heroP = 1;
         pushStage();
+        setIvoryWipe(1);
         setGlobalBg('#FDF7EB');
         if (heroOverlay) { heroOverlay.style.opacity = '0'; heroOverlay.style.pointerEvents = 'none'; }
       },
       onEnterBack: () => {
         stageProgress.elaraP = -1;
+        setEmeraldWipe(0);
+        setGlobalBg('#0C0C0C');
         pushStage();
       }
     });
   }
 
   // -------------------------------------------------------------------------
-  // SCENE 2 — ÉLARA 3D LAPTOP (True Hinge 0% → 100%, Reversible)
+  // SCENE 2 — ÉLARA COMMERCIAL 3D LAPTOP (tight scroll, radial emerald wipe)
   // -------------------------------------------------------------------------
   const elaraSec = document.getElementById('scene-elara');
   if (elaraSec) {
     if (!reduced) {
-      const elaraLen = window.innerWidth <= 860 ? '+=160%' : '+=190%';
+      const elaraLen = window.innerWidth <= 860 ? '+=125%' : '+=142%';
       ScrollTrigger.create({
         trigger: elaraSec,
         start: 'top top',
         end: elaraLen,
         pin: true,
-        scrub: 0.35,
+        scrub: 0.32,
         anticipatePin: 1,
-        onEnter: () => setGlobalBg('#FDF7EB'),
+        onEnter: () => { setIvoryWipe(1); setGlobalBg('#FDF7EB'); setHeaderPolarity('light'); },
         onEnterBack: () => {
           stageProgress.wazakkirP = -1;
+          setIvoryWipe(1);
           setGlobalBg('#FDF7EB');
+          setHeaderPolarity('light');
         },
         onUpdate: (self) => {
           const p = self.progress;
           stageProgress.elaraP = p;
           if (p > 0.04) stageProgress.heroP = 1;
+          // Bring Wazakkir phone into frame only after ÉLARA copy has exited cleanly
+          stageProgress.wazakkirP = p > 0.92 ? (p - 0.92) / 0.08 * 0.05 : -1;
           pushStage();
 
-          // Reveal editorial copy right as laptop opens & settles left
+          // Reveal project copy cleanly alongside settling laptop (shared optical midline)
           if (elaraCopy) {
-            const reveal = Math.max(0, Math.min(1, (p - 0.56) / 0.18));
-            const exit = Math.max(0, Math.min(1, (p - 0.90) / 0.10));
+            const reveal = Math.max(0, Math.min(1, (p - 0.42) / 0.16));
+            const exit = Math.max(0, Math.min(1, (p - 0.78) / 0.09));
             const op = reveal * (1 - exit);
             elaraCopy.style.opacity = op.toFixed(3);
-            elaraCopy.style.transform = `translate3d(0, ${((1 - reveal) * 24 - exit * 18).toFixed(1)}px, 0)`;
+            elaraCopy.style.transform = `translate3d(0, ${((1 - reveal) * 22 - exit * 18).toFixed(1)}px, 0)`;
             elaraCopy.style.pointerEvents = op > 0.35 ? 'auto' : 'none';
           }
 
-          const openRatio = Math.max(0, Math.min(1, (p - 0.10) / 0.58));
-          if (elaraLidReadout) elaraLidReadout.textContent = `${Math.round(openRatio * 100)}%`;
           if (fallbackLaptopLid) {
+            const openRatio = Math.max(0, Math.min(1, (p - 0.10) / 0.54));
             const deg = (1 - openRatio) * 76;
             fallbackLaptopLid.style.transform = `perspective(1100px) rotateX(${deg.toFixed(1)}deg)`;
           }
 
-          // Hold Warm Ivory until the very end so laptop never flashes over dark emerald!
-          setGlobalBg(p > 0.96 ? '#071E18' : '#FDF7EB');
+          // Smooth radial emerald iris wipe (zero straight horizontal seam!)
+          setIvoryWipe(1);
+          setGlobalBg('#FDF7EB');
+          const wipeFrac = Math.max(0, Math.min(1, (p - 0.78) / 0.21));
+          setEmeraldWipe(wipeFrac);
           syncHeaderAndDots();
         },
         onLeave: () => {
           stageProgress.elaraP = 1.1;
           pushStage();
+          setIvoryWipe(0);
+          setEmeraldWipe(1);
           setGlobalBg('#071E18');
         },
         onLeaveBack: () => {
           stageProgress.elaraP = -1;
+          setEmeraldWipe(0);
+          setIvoryWipe(0);
           pushStage();
           setGlobalBg('#0C0C0C');
         }
@@ -290,21 +328,21 @@ function initScrollScenes() {
   }
 
   // -------------------------------------------------------------------------
-  // SCENE 3 — WAZAKKIR 3D SMARTPHONE (Screen swap: Home → Quran Mushaf)
+  // SCENE 3 — WAZAKKIR EXACT 19.5:9 3D SMARTPHONE (GLSL clean directional wipe)
   // -------------------------------------------------------------------------
   const wazSec = document.getElementById('scene-wazakkir');
   if (wazSec) {
-    const wazLen = window.innerWidth <= 860 ? '+=145%' : '+=170%';
+    const wazLen = window.innerWidth <= 860 ? '+=116%' : '+=128%';
     if (!reduced) {
       ScrollTrigger.create({
         trigger: wazSec,
         start: 'top top',
         end: wazLen,
         pin: true,
-        scrub: 0.4,
+        scrub: 0.32,
         anticipatePin: 1,
-        onEnter: () => setGlobalBg('#071E18'),
-        onEnterBack: () => setGlobalBg('#071E18'),
+        onEnter: () => { setIvoryWipe(0); setEmeraldWipe(1); setGlobalBg('#071E18'); },
+        onEnterBack: () => { setIvoryWipe(0); setEmeraldWipe(1); setGlobalBg('#071E18'); },
         onUpdate: (self) => {
           const p = self.progress;
           stageProgress.wazakkirP = p;
@@ -312,35 +350,38 @@ function initScrollScenes() {
           pushStage();
 
           if (wazCopy) {
-            const rev = Math.max(0, Math.min(1, (p - 0.16) / 0.22));
-            const exit = Math.max(0, Math.min(1, (p - 0.86) / 0.14));
+            const rev = Math.max(0, Math.min(1, (p - 0.14) / 0.20));
+            const exit = Math.max(0, Math.min(1, (p - 0.87) / 0.13));
             const op = rev * (1 - exit);
             wazCopy.style.opacity = op.toFixed(3);
-            wazCopy.style.transform = `translate3d(0, ${((1 - rev) * 28 - exit * 20).toFixed(1)}px, 0)`;
+            wazCopy.style.transform = `translate3d(0, ${((1 - rev) * 22 - exit * 16).toFixed(1)}px, 0)`;
             wazCopy.style.pointerEvents = op > 0.35 ? 'auto' : 'none';
           }
 
-          const swap = Math.max(0, Math.min(1, (p - 0.48) / 0.24));
-          if (fallbackPhoneHome && fallbackPhoneQuran) {
-            fallbackPhoneHome.style.opacity = String((1 - swap).toFixed(3));
-            fallbackPhoneQuran.style.opacity = String(swap.toFixed(3));
+          // Clean clip-path fallback wipe matching WebGL GLSL wipe
+          const swap = Math.max(0, Math.min(1, (p - 0.54) / 0.22));
+          if (fallbackPhoneQuran) {
+            fallbackPhoneQuran.style.opacity = '1';
+            fallbackPhoneQuran.style.clipPath = `inset(${((1 - swap) * 100).toFixed(1)}% 0 0 0)`;
           }
-          if (wazStepLabel) {
-            const isAr = getLanguage() === 'ar';
-            wazStepLabel.textContent = swap > 0.5
-              ? (isAr ? 'شاشة المصحف الشريف' : 'Quran Mushaf View')
-              : (isAr ? 'الشاشة الرئيسية والأذكار' : 'Home & Prayer Times');
-          }
-          setGlobalBg(p > 0.90 ? '#0C0C0C' : '#071E18');
+          if (fallbackPhoneHome) fallbackPhoneHome.style.opacity = '1';
+
+          setIvoryWipe(0);
+          setEmeraldWipe(p > 0.90 ? 1 - (p - 0.90) / 0.10 : 1);
+          setGlobalBg(p > 0.88 ? '#0C0C0C' : '#071E18');
           syncHeaderAndDots();
         },
         onLeave: () => {
           stageProgress.wazakkirP = 1.12;
+          setIvoryWipe(0);
+          setEmeraldWipe(0);
           pushStage();
           setGlobalBg('#0C0C0C');
         },
         onLeaveBack: () => {
           stageProgress.wazakkirP = -1;
+          setEmeraldWipe(0);
+          setIvoryWipe(1);
           pushStage();
           setGlobalBg('#FDF7EB');
         }

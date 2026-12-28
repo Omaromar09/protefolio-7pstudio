@@ -165,6 +165,24 @@ export function initCinematicSections() {
       </button>
     `).join('');
 
+    const stageOutputs = isAr
+      ? [
+          'ملخص واضح للنطاق والأقسام والجدول الزمني',
+          'اتجاه بصري وتصميم شاشات رئيسية للمراجعة',
+          'نسخة تفاعلية تعمل فعلياً على الموبايل والكمبيوتر',
+          'مراجعة الأداء والروابط والتجاوب على المقاسات المختلفة',
+          'موقع حي مربوط بالدومين والاستضافة وجاهز للاستخدام',
+          'متابعة وصيانة وتعديلات حسب الاتفاق بعد الإطلاق'
+        ]
+      : [
+          'Clear scope summary, sitemap, and timeline',
+          'Visual direction and core screens for review',
+          'Working interactive build across mobile & desktop',
+          'Verified links, layout responsiveness, and loading',
+          'Live deployed site connected to your domain',
+          'Post-launch updates and support as agreed'
+        ];
+
     const applyActive = (idx) => {
       activeProcessIdx = Math.max(0, Math.min(PROCESS_STAGES.length - 1, idx));
       const st = PROCESS_STAGES[activeProcessIdx];
@@ -187,9 +205,13 @@ export function initCinematicSections() {
           </div>
         </div>
         <div class="cine-proc-copy">
-          <span class="cine-proc-meta">${st.num} / 06</span>
+          <span class="cine-proc-meta" dir="ltr">${st.num} / 06</span>
           <h3>${isAr ? st.title.ar : st.title.en}</h3>
           <p>${isAr ? st.desc.ar : st.desc.en}</p>
+          <div class="cine-proc-output">
+            <strong>${isAr ? 'ما تستلمه:' : 'What you receive:'}</strong>
+            <span>${stageOutputs[activeProcessIdx]}</span>
+          </div>
         </div>
       `;
     };

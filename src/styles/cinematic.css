@@ -102,6 +102,30 @@ ul { list-style: none; padding: 0; }
   transition: background 0.14s linear;
 }
 
+/* Smooth Radial Ivory Iris Wipe from Hero monogram into ÉLARA studio */
+.cine-ivory-wipe {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(circle at 50% 44%, #FDF7EB 0%, #F7EFE0 64%, #EDE4D4 100%);
+  clip-path: circle(0% at 50% 44%);
+  will-change: clip-path, opacity;
+}
+
+/* Smooth Radial Emerald Iris Wipe between ÉLARA and Wazakkir (zero hard seam!) */
+.cine-emerald-wipe {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(circle at 38% 50%, #0d3a2f 0%, #071e18 58%, #041410 100%);
+  clip-path: circle(0% at 36% 52%);
+  will-change: clip-path, opacity;
+}
+
 /* Shared WebGL Canvas */
 #cinematic-webgl-canvas {
   position: fixed;
@@ -533,19 +557,18 @@ html.reduced-motion .cine-hero { background: var(--c-obsidian); }
 .cine-hero-ui {
   position: relative;
   z-index: 6;
-  width: min(1320px, 100% - clamp(32px, 6vw, 96px));
+  width: min(920px, 100% - clamp(32px, 6vw, 80px));
   margin-inline: auto;
   min-height: 100svh;
-  padding: calc(var(--header-h) + 22px) 0 38px;
+  padding: calc(var(--header-h) + 18px) 0 clamp(26px, 5vh, 46px);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  align-items: center;
+  text-align: center;
   pointer-events: auto;
 }
-.cine-hero-top-meta {
-  display: flex;
-  justify-content: center;
-}
+.cine-hero-top-meta { display: flex; justify-content: center; }
 .cine-eyebrow {
   display: inline-flex;
   align-items: center;
@@ -553,67 +576,44 @@ html.reduced-motion .cine-hero { background: var(--c-obsidian); }
   padding: 6px 14px;
   border-radius: 999px;
   border: 1px solid rgba(217, 188, 144, 0.25);
-  background: rgba(12, 12, 12, 0.42);
+  background: rgba(12, 12, 12, 0.45);
   font-size: 0.78rem;
   color: var(--c-beige);
 }
-.cine-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--c-champagne);
-}
-.cine-hero-bottom {
+.cine-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--c-champagne); }
+
+.cine-hero-lockup {
   display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 28px;
-  flex-wrap: wrap;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  max-width: 680px;
 }
-.cine-hero-copy { max-width: 580px; }
 .cine-hero-wordmark {
-  font-family: var(--font-display);
-  font-size: clamp(2.1rem, 4.4vw, 3.6rem);
-  font-weight: 600;
-  letter-spacing: -0.025em;
-  line-height: 1.05;
+  font-family: 'Unbounded', var(--font-display);
+  font-size: clamp(2.25rem, 4.8vw, 3.8rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.02;
   color: var(--c-ivory);
-  margin-bottom: 10px;
 }
 .cine-hero-title {
-  font-size: clamp(1.15rem, 1.9vw, 1.55rem);
+  font-size: clamp(1.08rem, 1.8vw, 1.4rem);
   font-weight: 500;
   color: var(--c-champagne);
   line-height: 1.45;
-  margin-bottom: 6px;
 }
 .cine-hero-sub {
-  font-size: 0.94rem;
+  font-size: 0.88rem;
   color: rgba(242, 237, 228, 0.68);
+  margin-bottom: 10px;
 }
 .cine-hero-actions {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 12px;
   align-items: center;
-}
-.cine-scroll-cue {
-  position: absolute;
-  bottom: 18px;
-  left: 50%;
-  transform: translateX(-50%);
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  font-size: 0.72rem;
-  color: var(--c-beige);
-  opacity: 0.75;
-}
-.cine-scroll-line {
-  width: 1px;
-  height: 28px;
-  background: linear-gradient(to bottom, var(--c-champagne), transparent);
 }
 
 /* Fallback Hero emblem (no-WebGL / reduced-motion) */
@@ -624,25 +624,17 @@ html.reduced-motion .cine-hero { background: var(--c-obsidian); }
   z-index: 2;
   align-items: center;
   justify-content: center;
-  padding-bottom: 8vh;
+  padding-bottom: 14vh;
 }
 html.no-webgl .cine-hero-fallback,
 html.reduced-motion .cine-hero-fallback { display: flex; }
-.cine-fallback-orbit {
-  width: min(360px, 70vw);
-  aspect-ratio: 1;
-  position: relative;
-}
+.cine-fallback-orbit { width: min(320px, 68vw); aspect-ratio: 1; position: relative; }
 .cine-fallback-orbit img { width: 100%; height: 100%; object-fit: contain; }
 
 /* ==========================================================================
-   SCENE 2 — ÉLARA 3D LAPTOP (Warm Ivory #FDF7EB via global backdrop!)
+   SCENE 2 — ÉLARA COMMERCIAL 3D LAPTOP (Warm Ivory #FDF7EB)
    ========================================================================== */
-.cine-elara {
-  background: transparent;
-  color: var(--c-obsidian);
-  z-index: 5;
-}
+.cine-elara { background: transparent; color: var(--c-obsidian); z-index: 5; }
 html.no-webgl .cine-elara,
 html.reduced-motion .cine-elara { background: var(--c-ivory); }
 .cine-elara-inner {
@@ -652,75 +644,64 @@ html.reduced-motion .cine-elara { background: var(--c-ivory); }
   min-height: 100svh;
   margin-inline: auto;
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
   align-items: center;
   gap: 36px;
-  padding: calc(var(--header-h) + 24px) 0 48px;
+  padding: calc(var(--header-h) + 12px) 0 32px;
 }
 .cine-elara-copy {
   grid-column: 2;
+  grid-row: 1;
   opacity: 0;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  max-width: 470px;
+  max-width: 440px;
 }
-/* Note: in RTL, grid-column 1 sits on the RIGHT visually; laptop renders LEFT! */
-html[dir="rtl"] .cine-elara-copy { grid-column: 1; }
-html[dir="rtl"] .cine-elara-fallback { grid-column: 2; }
+html[dir="rtl"] .cine-elara-copy { grid-column: 1; grid-row: 1; }
+html[dir="rtl"] .cine-elara-fallback { grid-column: 2; grid-row: 1; }
 
-.cine-hinge-meter {
-  position: absolute;
-  bottom: 26px;
-  inset-inline-start: 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 0.78rem;
-  color: var(--c-muted-light);
-  opacity: 0.9;
-  pointer-events: none;
-}
-.cine-hinge-meter strong {
-  font-family: var(--font-mono);
-  color: var(--c-obsidian);
-  font-size: 0.84rem;
-}
-
-/* Fallback 2.5D hinged laptop */
-.cine-elara-fallback { display: none; justify-content: center; align-items: center; }
+/* Satin Silver Fallback Laptop */
+.cine-elara-fallback { display: none; grid-column: 1; grid-row: 1; justify-content: center; align-items: center; }
 html.no-webgl .cine-elara-fallback,
 html.reduced-motion .cine-elara-fallback { display: flex; }
-.cine-fb-laptop { width: min(500px, 90vw); }
+.cine-fb-laptop { width: min(520px, 90vw); filter: drop-shadow(0 30px 44px rgba(18, 15, 10, 0.22)); }
 .cine-fb-lid {
   aspect-ratio: 16 / 10;
-  background: #141414;
+  background: #0d0d0f;
   border-radius: 14px 14px 4px 4px;
-  padding: 10px;
-  border: 2px solid #3a3733;
-  box-shadow: 0 28px 60px rgba(12, 12, 12, 0.24);
+  padding: 9px;
+  border: 3px solid #d4cdc2;
   transform-origin: bottom center;
 }
-.cine-fb-lid img { width: 100%; height: 100%; object-fit: cover; border-radius: 6px; }
+.cine-fb-lid img { width: 100%; height: 100%; object-fit: cover; border-radius: 5px; }
 .cine-fb-base {
-  height: 16px;
+  position: relative;
+  height: 18px;
   width: 112%;
   margin-inline: -6%;
-  background: linear-gradient(180deg, #4b4742, #22201d);
+  background: linear-gradient(180deg, #dcd6cc, #b5ada0);
   border-radius: 3px 3px 12px 12px;
+  border-top: 1px solid rgba(255,255,255,0.65);
+}
+.cine-fb-trackpad {
+  position: absolute;
+  top: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 18%;
+  height: 5px;
+  background: #8d867b;
+  border-radius: 0 0 4px 4px;
 }
 
 /* ==========================================================================
-   SCENE 3 — WAZAKKIR 3D MOBILE (Deep Emerald #08231C via global backdrop!)
+   SCENE 3 — WAZAKKIR 19.5:9 TITANIUM PHONE (Deep Emerald #071E18)
    ========================================================================== */
-.cine-wazakkir {
-  background: transparent;
-  color: var(--c-ivory);
-  z-index: 5;
-}
+.cine-wazakkir { background: transparent; color: var(--c-ivory); z-index: 5; }
 html.no-webgl .cine-wazakkir,
 html.reduced-motion .cine-wazakkir {
-  background: linear-gradient(145deg, #071e18 0%, #0a2d24 55%, #091d19 100%);
+  background: radial-gradient(circle at 38% 50%, #0d3a2f 0%, #071e18 60%, #041410 100%);
 }
 .cine-waz-inner {
   position: relative;
@@ -732,17 +713,18 @@ html.reduced-motion .cine-wazakkir {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   align-items: center;
   gap: 40px;
-  padding: calc(var(--header-h) + 24px) 0 48px;
+  padding: calc(var(--header-h) + 12px) 0 32px;
 }
 .cine-waz-copy {
   grid-column: 1;
+  grid-row: 1;
   opacity: 0;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  max-width: 500px;
+  max-width: 480px;
 }
-html[dir="rtl"] .cine-waz-copy { grid-column: 1; }
+html[dir="rtl"] .cine-waz-copy { grid-column: 1; grid-row: 1; }
 .cine-waz-note {
   display: inline-flex;
   align-items: center;
@@ -751,31 +733,31 @@ html[dir="rtl"] .cine-waz-copy { grid-column: 1; }
   color: #9EE8CC;
   margin-bottom: 24px;
 }
-.cine-waz-screen-tag {
-  margin-top: 22px;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.78rem;
-  color: rgba(242, 237, 228, 0.70);
-  padding: 6px 12px;
-  border-radius: 999px;
-  border: 1px solid rgba(217, 188, 144, 0.25);
-}
 
-/* Fallback phone mockup */
-.cine-waz-fallback { display: none; grid-column: 2; justify-content: center; }
+/* High-craft Exact 19.5:9 Fallback Phone (raw edge-to-edge Wazakkir screens!) */
+.cine-waz-fallback { display: none; grid-column: 2; grid-row: 1; justify-content: center; align-items: center; }
 html.no-webgl .cine-waz-fallback,
 html.reduced-motion .cine-waz-fallback { display: flex; }
 .cine-fb-phone {
   position: relative;
-  width: min(290px, 74vw);
-  aspect-ratio: 819 / 1024;
-  border-radius: 28px;
-  border: 7px solid #262d2a;
-  box-shadow: 0 0 0 1.5px rgba(217, 188, 144, 0.55), 0 32px 64px rgba(0, 0, 0, 0.55);
+  width: min(260px, 68vw);
+  aspect-ratio: 406 / 883;
+  border-radius: 34px;
+  border: 6px solid #2b332f;
+  box-shadow: 0 0 0 1.5px rgba(217, 188, 144, 0.7), 0 34px 70px rgba(0, 0, 0, 0.62);
   overflow: hidden;
   background: #071b16;
+}
+.cine-fb-island {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 68px;
+  height: 18px;
+  border-radius: 999px;
+  background: #040605;
+  z-index: 4;
 }
 .cine-fb-phone img {
   position: absolute;
@@ -783,9 +765,8 @@ html.reduced-motion .cine-waz-fallback { display: flex; }
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: opacity 0.3s ease;
 }
-#cine-fallback-ph-quran { opacity: 0; }
+#cine-fallback-ph-quran { clip-path: inset(100% 0 0 0); }
 
 /* ==========================================================================
    SCENE 4 — PINNED HORIZONTAL 9-PROJECT GALLERY
@@ -880,17 +861,16 @@ html.reduced-motion .cine-waz-fallback { display: flex; }
   width: min(640px, 84vw);
   max-height: 92%;
   background: #141414;
-  border: 1px solid rgba(242, 237, 228, 0.12);
+  border: 1px solid rgba(242, 237, 228, 0.14);
   border-radius: var(--radius-md);
   overflow: hidden;
-  display: grid;
-  grid-template-rows: minmax(0, 1fr) auto;
+  display: block;
   will-change: transform, opacity;
-  box-shadow: 0 32px 72px rgba(0, 0, 0, 0.58);
+  box-shadow: 0 36px 84px rgba(0, 0, 0, 0.62);
   cursor: pointer;
 }
 .cine-gal-slide.is-active {
-  border-color: color-mix(in srgb, var(--proj-accent, #D9BC90) 60%, rgba(242, 237, 228, 0.2));
+  border-color: color-mix(in srgb, var(--proj-accent, #D9BC90) 68%, rgba(242, 237, 228, 0.25));
 }
 .cine-gal-media {
   position: relative;
@@ -903,7 +883,9 @@ html.reduced-motion .cine-waz-fallback { display: flex; }
   height: 100%;
   object-fit: cover;
   object-position: top center;
+  transition: transform 0.55s var(--ease-cine);
 }
+.cine-gal-slide.is-active:hover .cine-gal-media img { transform: scale(1.03); }
 .cine-gal-media.is-portrait-app img,
 .cine-gal-media.is-portrait img {
   object-fit: contain;
@@ -913,52 +895,43 @@ html.reduced-motion .cine-waz-fallback { display: flex; }
 .cine-gal-media-vignette {
   position: absolute;
   inset: 0;
-  background: linear-gradient(to top, rgba(12, 12, 12, 0.55) 0%, transparent 45%);
+  background: linear-gradient(to top, rgba(12, 12, 12, 0.78) 0%, rgba(12, 12, 12, 0.16) 36%, transparent 62%);
   pointer-events: none;
 }
 .cine-gal-index-pill {
   position: absolute;
-  top: 12px;
-  inset-inline-start: 12px;
-  padding: 4px 10px;
+  top: 14px;
+  inset-inline-start: 14px;
+  padding: 5px 11px;
   border-radius: 999px;
-  background: rgba(12, 12, 12, 0.72);
+  background: rgba(12, 12, 12, 0.78);
   font-family: var(--font-mono);
   font-size: 0.72rem;
   color: var(--c-champagne);
 }
 .cine-gal-status {
   position: absolute;
-  top: 12px;
-  inset-inline-end: 12px;
-  padding: 4px 10px;
+  top: 14px;
+  inset-inline-end: 14px;
+  padding: 5px 11px;
   border-radius: 999px;
   font-size: 0.7rem;
   font-weight: 600;
 }
-.cine-gal-status.is-live { background: rgba(12, 12, 12, 0.76); color: var(--c-ivory); border: 1px solid rgba(242, 237, 228, 0.25); }
-.cine-gal-status.is-demo { background: rgba(217, 188, 144, 0.92); color: #0C0C0C; }
-.cine-gal-status.is-charity { background: rgba(16, 185, 129, 0.9); color: #052017; }
+.cine-gal-status.is-live { background: rgba(12, 12, 12, 0.78); color: var(--c-ivory); border: 1px solid rgba(242, 237, 228, 0.25); }
+.cine-gal-status.is-demo { background: rgba(217, 188, 144, 0.94); color: #0C0C0C; }
+.cine-gal-status.is-charity { background: rgba(16, 185, 129, 0.92); color: #052017; }
 
-.cine-gal-slide-foot {
-  padding: 14px 18px 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.cine-gal-slide-cat {
-  font-size: 0.74rem;
-  color: var(--c-beige);
-}
-.cine-gal-slide-title {
-  font-size: clamp(1rem, 1.45vw, 1.25rem);
+.cine-gal-caption-bar {
+  position: absolute;
+  bottom: 16px;
+  inset-inline-start: 18px;
+  inset-inline-end: 18px;
+  font-size: clamp(1.05rem, 1.65vw, 1.38rem);
   font-weight: 600;
   color: var(--c-ivory);
-}
-.cine-gal-slide-actions {
-  display: flex;
-  gap: 8px;
-  margin-top: 4px;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.65);
+  pointer-events: none;
 }
 
 /* Gallery bottom bar */
@@ -1247,6 +1220,7 @@ html[dir="rtl"] .cine-gal-orbit-dot { transform: translate(50%, -50%); }
   gap: 4px;
 }
 .cine-srv-ref { font-family: var(--font-mono); font-size: 0.74rem; color: var(--c-champagne); }
+html[lang="ar"] .cine-srv-ref { font-family: var(--font-ar); font-size: 0.82rem; font-weight: 500; }
 .cine-srv-caption p { font-size: 0.88rem; color: var(--c-muted-dark); }
 
 /* SCENE 5B — 6-STEP PROCESS */
@@ -1331,6 +1305,18 @@ html[dir="rtl"] .cine-proc-orb { transform: translate(50%, -50%); }
 .cine-proc-meta { font-family: var(--font-mono); font-size: 0.78rem; color: #7B6342; }
 .cine-proc-copy h3 { font-size: clamp(1.5rem, 2.8vw, 2.15rem); font-weight: 600; margin: 6px 0 10px; }
 .cine-proc-copy p { font-size: 1.02rem; color: var(--c-muted-light); max-width: 600px; }
+.cine-proc-output {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(12, 12, 12, 0.12);
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: baseline;
+  font-size: 0.88rem;
+}
+.cine-proc-output strong { color: #7B6342; font-weight: 600; }
+.cine-proc-output span { color: var(--c-obsidian); }
 
 /* SCENE 6 — PARTNERS (Equal Split + Orbital Axis) */
 .cine-partners-band { background: var(--c-obsidian); color: var(--c-ivory); }
@@ -1927,6 +1913,7 @@ html[data-theme="light"] .cine-contact-band { background: var(--c-ivory); }
   .cine-waz-copy,
   html[dir="rtl"] .cine-waz-copy {
     grid-column: 1;
+    grid-row: auto;
     max-width: 100%;
     padding: 18px 20px;
     border-radius: var(--radius-md);
@@ -1935,7 +1922,7 @@ html[data-theme="light"] .cine-contact-band { background: var(--c-ivory); }
   .cine-waz-copy { background: rgba(7, 30, 24, 0.88); }
   .cine-elara-fallback,
   html[dir="rtl"] .cine-elara-fallback,
-  .cine-waz-fallback { grid-column: 1; margin-bottom: 12px; }
+  .cine-waz-fallback { grid-column: 1; grid-row: auto; margin-bottom: 12px; }
   .cine-hinge-meter { display: none; }
 
   .cine-gal-footer {

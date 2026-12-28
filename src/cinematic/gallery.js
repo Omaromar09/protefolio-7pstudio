@@ -60,7 +60,6 @@ export function initCinematicGallery({ getLenis } = {}) {
     track.innerHTML = filtered.map((p, idx) => {
       const title = isAr ? p.title.ar : p.title.en;
       const badge = isAr ? p.badgeType.ar : p.badgeType.en;
-      const cat = isAr ? p.category.ar : p.category.en;
       const badgeClass = p.isNonCommercial ? 'is-charity' : (p.isDemo ? 'is-demo' : 'is-live');
       const imgFit = p.id === 'wazakkir' ? 'is-portrait-app' : (p.portraitFrame ? 'is-portrait' : '');
 
@@ -68,25 +67,14 @@ export function initCinematicGallery({ getLenis } = {}) {
         <article class="cine-gal-slide ${idx === activeIndex ? 'is-active' : ''}"
                  data-gal-idx="${idx}"
                  data-project-id="${p.id}"
-                 style="--proj-accent: ${p.accentColor || '#D9BC90'}">
+                 style="--proj-accent: ${p.accentColor || '#D9BC90'}"
+                 aria-label="${title}">
           <div class="cine-gal-media ${imgFit}">
-            <img src="${p.previewImg}" alt="${title}" loading="${idx < 2 ? 'eager' : 'lazy'}" decoding="async" />
+            <img src="${p.previewImg}" alt="${title}" loading="${idx < 3 ? 'eager' : 'lazy'}" decoding="async" />
             <div class="cine-gal-media-vignette" aria-hidden="true"></div>
             <span class="cine-gal-index-pill">${String(idx + 1).padStart(2, '0')}</span>
             <span class="cine-gal-status ${badgeClass}">${badge}</span>
-          </div>
-          <div class="cine-gal-slide-foot">
-            <span class="cine-gal-slide-cat">${cat}</span>
-            <h3 class="cine-gal-slide-title">${title}</h3>
-            <div class="cine-gal-slide-actions">
-              <a href="${p.url}" target="_blank" rel="noopener noreferrer" class="cine-btn-mini is-primary">
-                <span>${p.isApp ? (isAr ? 'تحميل APK' : 'Download APK') : copy.galleryViewLive}</span>
-                <i class="fa-solid ${p.isApp ? 'fa-download' : 'fa-arrow-up-right-from-square'}" aria-hidden="true"></i>
-              </a>
-              <button type="button" class="cine-btn-mini" data-open-case="${p.id}">
-                <span>${copy.galleryDetails}</span>
-              </button>
-            </div>
+            <span class="cine-gal-caption-bar">${title}</span>
           </div>
         </article>
       `;
@@ -285,7 +273,7 @@ export function initCinematicGallery({ getLenis } = {}) {
     }
   }
 
-  function setFilter(filterKey) {
+  function setFilter(filterKey, { scrollToSection = false } = {}) {
     activeFilter = filterKey;
     filtered = getFilteredList(filterKey);
     activeIndex = 0;
@@ -300,12 +288,20 @@ export function initCinematicGallery({ getLenis } = {}) {
     renderSlides();
     setupScrollTrigger();
     ScrollTrigger.refresh();
+
+    if (scrollToSection) {
+      const target = section.parentElement?.classList?.contains('pin-spacer') ? section.parentElement : section;
+      const top = Math.round(target.getBoundingClientRect().top + window.scrollY);
+      const lenis = typeof getLenis === 'function' ? getLenis() : null;
+      if (lenis) lenis.scrollTo(top, { immediate: true });
+      else window.scrollTo({ top, behavior: 'instant' });
+    }
   }
 
   // Filter buttons
   filterBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
-      setFilter(btn.getAttribute('data-filter'));
+      setFilter(btn.getAttribute('data-filter'), { scrollToSection: true });
     });
   });
 
