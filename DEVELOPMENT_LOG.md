@@ -160,3 +160,30 @@ Following the visual review of the initial v2.0 layout, a complete visual and ex
 - **Removed Sections:** Removed `#cx-process` (6 stages) and `#cx-estimator` (project estimator) per owner request; updated all nav links and CTAs directly to `#cx-contact`.
 - **Elevated Opening Intro:** Orbital halo framing the new official calligraphic `7P` logo mark, blur-to-sharp reveal, `DESIGN · DEVELOPMENT · DIGITAL EXPERIENCES` subtitle, and real project plate sweep.
 - **Verification:** `npm run build` passed in **1.03s** (`index.html` `35.23 kB` / `8.17 kB` gzip, `main.css` `61.86 kB` / `10.64 kB` gzip, `main.js` `126.84 kB` / `41.23 kB` gzip). Chrome QA: **8/8 PASS**, **0 errors**, **0 broken images**, **0px overflow across `360–1920px`**, `/admin/` OK, all 9 canonical URLs present.
+
+---
+
+## 7P Studio — Continuous Cinematic Scroll-Driven Rebuild (`feature/7p-cinematic-scroll`)
+
+- **Branch:** `feature/7p-cinematic-scroll` (isolated from `main` `1148aa1` — NOT merged or deployed to production).
+- **Shared WebGL Engine (`src/cinematic/webglStage.js`):**
+  - Single Three.js `WebGLRenderer` with procedural studio softbox PMREM reflections, ACES Filmic tone mapping, adaptive DPR, idle-skip loop, `webglcontextlost` fallback, and clean resource disposal.
+  - **Scene 1 (Hero):** Official calligraphic `7P` monogram separated cleanly from `شعار_7P_Studio__أناقة_الخط_والمدار.png` (dot-free alpha layer + real 3D metallic Torus orbit + independent physically shaded champagne sphere `#D9BC90`). Scroll accelerates sphere, pushes camera forward, expands Warm Ivory iris (`toneMapped: false`).
+  - **Scene 2 (ÉLARA 3D Laptop):** Procedural Space Titanium aluminum laptop (extruded rounded base, procedural chiclet keyboard + trackpad canvas texture, rear hinge barrel, thin screen bezels, webcam notch, crisp 16:10 `elara-preview.jpg` display). True hinge rotation scrubbed deterministically `0% → 100%` (`0.00 / 0.156 / 0.50 / 0.844 / 1.00`, reverse back to `25%` = `0.156`).
+  - **Scene 3 (Wazakkir 3D Smartphone):** Rounded anodized titanium smartphone with champagne side buttons, Dynamic Island pill, emerald ambient rim, halo orbit ring, and genuine `wazakkir-home.png` → `wazakkir-quran.png` crossfade scrubbed to scroll. Charity APK link preserved verbatim.
+- **Scene 4 (`src/cinematic/gallery.js`):** Pinned vertical-to-horizontal 3D perspective carousel housing all 9 canonical projects (`PROJECTS_DATA`), synced filters, thumbnail rail, champagne rail sphere, prev/next buttons, keyboard arrows, touch swipe, and Case Study drawer restoring exact scroll position (`8820 → 8820`).
+- **Scenes 5–8 (`src/cinematic/sections.js`, `src/cinematic/main.js`):**
+  - 6 bespoke service visual schematics (no identical cards) paired with real reference project imagery.
+  - Re-integrated 6-stage Process timeline (`PROCESS_STAGES`) with scroll-linked progression orb.
+  - Equal-height (`405px / 405px`) Omar Mohamed (`https://engomar.tech/`) & Mostafa Gad partner split with central curved orbital axis & traveling champagne sphere.
+  - Strictly separated Verified Client Reviews (3) vs. TikTok Community Comments (8, `@7p.studio6`, cleaned `200×200` avatars `?v=2`).
+  - Re-integrated full 4-step Project Estimator (`src/motion/estimator.js`) — zero automated fake pricing, quote ID, timeline, suggested stack, WhatsApp builder, copy, and `.txt` export.
+  - Final Orbit return + 3-field Contact Form preserving `/api/contact`, Supabase REST, `localStorage`, `BroadcastChannel`, privacy modal, and real analytics tracker.
+- **QA & Visual Passes Verified:**
+  - `vite build`: **1.48s** (`main.js` 53.56 kB gzip, `main.css` 10.66 kB gzip, `three-vendor` 144.47 kB gzip).
+  - Real Chrome SwiftShader QA across 10 widths (`320`–`1920px`): **0 horizontal overflows**, **0 broken images (36/36)**, **7.3 MB JS heap**, `/admin/` HTTP `200`, `prefers-reduced-motion` verified (`elaraOp: 1`).
+  - Recorded H.264 walkthrough videos: `desktop_walkthrough.mp4` (`1280×720`, 90 frames, 1767 KB) & `mobile_walkthrough.mp4` (`390×844`, 64 frames, 758 KB).
+  - Passes 1–3 caught & fixed: z-index occlusion behind opaque section backgrounds, `ScrollTrigger` premature Gallery pin order (resolved via `initScrollScenes()` first + `ScrollTrigger.sort()` + `refreshPriority: -1`), mobile header polarity contrast, equal partner card heights, numeric counter LTR isolation, `@7p.studio6` bidi formatting, and mobile Wazakkir phone overlap.
+- **Honest Notes:**
+  - The 24s concept video and HTML prototype mentioned in the prompt were not present in `/home/antigravity/upload/`; the build follows Section 06 storyboard and the official uploaded calligraphic logo.
+  - `/api/track` returns 404 inside static `vite preview` (live serverless route on Vercel).
