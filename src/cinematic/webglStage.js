@@ -256,28 +256,141 @@ function makePhoneScreenTexture(image, targetAspect, padColor = '#EAE5E1', padX 
   return tex;
 }
 
-export function createCinematicStage(canvas) {
+export function detectRenderTier() {
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const params = new URLSearchParams(window.location.search);
+  const override = params.get('tier');
+  const mobile = window.innerWidth <= 900;
+  const cores = navigator.hardwareConcurrency || 4;
+  const memory = navigator.deviceMemory || 4;
+
+  const diag = {
+    tier: 3,
+    requestedOverride: override || null,
+    webglVersion: 0,
+    renderer: 'unavailable',
+    vendor: 'unavailable',
+    isSoftware: false,
+    mobile,
+    cores,
+    memory,
+    reducedMotion,
+    dpr: window.devicePixelRatio || 1,
+    reason: 'init'
+  };
+
+  if (override === '3') {
+    diag.reason = 'url_override_tier3';
+    window.__7pRenderDiag = diag;
+    return diag;
+  }
+
+  // Probe WebGL2 first, then WebGL1 without failIfMajorPerformanceCaveat
+  let testCanvas = null;
+  let gl = null;
+  try {
+    testCanvas = document.createElement('canvas');
+    gl = testCanvas.getContext('webgl2', { alpha: true, antialias: false, failIfMajorPerformanceCaveat: false });
+    if (gl) {
+      diag.webglVersion = 2;
+    } else {
+      gl = testCanvas.getContext('webgl', { alpha: true, antialias: false, failIfMajorPerformanceCaveat: false })
+        || testCanvas.getContext('experimental-webgl', { alpha: true, antialias: false, failIfMajorPerformanceCaveat: false });
+      if (gl) diag.webglVersion = 1;
+    }
+    if (gl) {
+      const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+      if (dbg) {
+        diag.renderer = String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || 'unknown');
+        diag.vendor = String(gl.getParameter(dbg.UNMASKED_VENDOR_WEBGL) || 'unknown');
+      } else {
+        diag.renderer = String(gl.getParameter(gl.RENDERER) || 'webgl');
+        diag.vendor = String(gl.getParameter(gl.VENDOR) || 'unknown');
+      }
+      diag.isSoftware = /swiftshader|llvmpipe|software|warp/i.test(diag.renderer);
+      const ext = gl.getExtension('WEBGL_lose_context');
+      if (ext) ext.loseContext();
+    }
+  } catch (e) {
+    diag.reason = `probe_error:${e?.message || 'unknown'}`;
+  } finally {
+    testCanvas = null;
+    gl = null;
+  }
+
+  if (!diag.webglVersion) {
+    diag.tier = 3;
+    if (diag.reason === 'init') diag.reason = 'no_webgl_context';
+    window.__7pRenderDiag = diag;
+    return diag;
+  }
+
+  if (override === '1') {
+    diag.tier = 1;
+    diag.reason = 'url_override_tier1';
+  } else if (override === '2') {
+    diag.tier = 2;
+    diag.reason = 'url_override_tier2';
+  } else if (diag.isSoftware || mobile || cores <= 4 || memory < 4 || diag.webglVersion === 1) {
+    diag.tier = 2;
+    diag.reason = diag.isSoftware ? 'software_renderer' : (mobile ? 'mobile_optimized' : 'low_spec_optimized');
+  } else {
+    diag.tier = 1;
+    diag.reason = 'hardware_full_3d';
+  }
+
+  window.__7pRenderDiag = diag;
+  return diag;
+}
+
+export function createCinematicStage(canvas, initialDiag = null) {
   if (!canvas) return null;
 
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const isMobile = () => window.innerWidth <= 900;
-
-  let renderer;
-  try {
-    renderer = new THREE.WebGLRenderer({
-      canvas,
-      antialias: !isMobile(),
-      alpha: true,
-      powerPreference: 'high-performance'
-    });
-  } catch (err) {
-    console.warn('[7P WebGL Fallback]:', err);
-    document.documentElement.classList.add('no-webgl');
+  const diag = initialDiag || detectRenderTier();
+  if (diag.tier === 3) {
     return null;
   }
 
+  const reducedMotion = diag.reducedMotion;
+  const isMobile = () => window.innerWidth <= 900;
+  let activeTier = diag.tier;
+
+  let renderer = null;
+  const tryCreate = (opts) => {
+    try {
+      return new THREE.WebGLRenderer({ canvas, alpha: true, failIfMajorPerformanceCaveat: false, ...opts });
+    } catch (err) {
+      return { __err: err };
+    }
+  };
+
+  if (activeTier === 1 && !isMobile()) {
+    const r = tryCreate({ antialias: true, powerPreference: 'high-performance' });
+    if (r && !r.__err) renderer = r;
+    else {
+      activeTier = 2;
+      diag.tier = 2;
+      diag.reason = `tier1_fallback:${r?.__err?.message || 'context_failed'}`;
+    }
+  }
+  if (!renderer) {
+    const r = tryCreate({ antialias: false, powerPreference: 'default' });
+    if (r && !r.__err) renderer = r;
+    else {
+      diag.tier = 3;
+      diag.reason = `context_creation_failed:${r?.__err?.message || 'unknown'}`;
+      window.__7pRenderDiag = diag;
+      console.warn('[7P WebGL Tier-3 Fallback]:', diag.reason);
+      return null;
+    }
+  }
+
+  window.__7pRenderDiag = diag;
+  document.documentElement.classList.remove('no-webgl', 'render-tier-1', 'render-tier-2', 'render-tier-3');
+  document.documentElement.classList.add(activeTier === 1 ? 'render-tier-1' : 'render-tier-2');
+
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.12;
+  renderer.toneMappingExposure = 1.14;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.setClearColor(0x000000, 0);
 
@@ -288,8 +401,8 @@ export function createCinematicStage(canvas) {
   const envMap = createStudioEnvMap(renderer);
   scene.environment = envMap;
 
-  // Commercial studio lighting rig
-  const ambientLight = new THREE.AmbientLight(0xfffaf2, 0.88);
+  // Commercial studio lighting rig (Tier 2 keeps balanced directional clarity)
+  const ambientLight = new THREE.AmbientLight(0xfffaf2, activeTier === 1 ? 0.88 : 0.96);
   scene.add(ambientLight);
 
   const keyLight = new THREE.DirectionalLight(0xfff9ee, 2.35);
@@ -300,7 +413,7 @@ export function createCinematicStage(canvas) {
   fillLight.position.set(-4.8, 3.0, 5.2);
   scene.add(fillLight);
 
-  const rimLight = new THREE.DirectionalLight(0xd9bc90, 1.65);
+  const rimLight = new THREE.DirectionalLight(0xd9bc90, activeTier === 1 ? 1.65 : 1.35);
   rimLight.position.set(-5.2, 3.2, -4.0);
   scene.add(rimLight);
 
@@ -309,14 +422,17 @@ export function createCinematicStage(canvas) {
   scene.add(emeraldBounce);
 
   const textureLoader = new THREE.TextureLoader();
+  textureLoader.setCrossOrigin('anonymous');
+  const maxAniso = Math.min(activeTier === 1 ? 8 : 4, renderer.capabilities.getMaxAnisotropy?.() || 1);
   const shadowTex = createShadowTexture();
   const sheenTex = createGlassSheenTexture();
 
   // =========================================================================
   // SIGNATURE 3D CHAMPAGNE SPHERE (Fast MeshStandardMaterial, zero clearcoat tax!)
   // =========================================================================
+  const sphereSeg = activeTier === 1 ? 36 : 24;
   const orbitSphere = new THREE.Mesh(
-    new THREE.SphereGeometry(0.115, 32, 32),
+    new THREE.SphereGeometry(0.115, sphereSeg, sphereSeg),
     new THREE.MeshStandardMaterial({
       color: new THREE.Color('#E3C79B'),
       metalness: 0.86,
@@ -362,8 +478,8 @@ export function createCinematicStage(canvas) {
 
   const LOGO_SIZE = 2.68;
   const logoPlaneGeo = new THREE.PlaneGeometry(LOGO_SIZE, LOGO_SIZE);
-  const SLICES = 5;
-  const DEPTH_TOTAL = 0.14;
+  const SLICES = activeTier === 1 ? 9 : 5;
+  const DEPTH_TOTAL = activeTier === 1 ? 0.16 : 0.14;
   const heroMaterials = [];
 
   for (let i = 0; i < SLICES; i++) {
@@ -388,7 +504,7 @@ export function createCinematicStage(canvas) {
 
   textureLoader.load('/brand/monogram-orbit-ivory.png?v=6', (tex) => {
     tex.colorSpace = THREE.SRGBColorSpace;
-    tex.anisotropy = 8;
+    tex.anisotropy = maxAniso;
     heroMaterials.forEach((m) => {
       m.map = tex;
       m.needsUpdate = true;
@@ -397,8 +513,9 @@ export function createCinematicStage(canvas) {
   });
 
   // Elliptical metallic champagne orbit ring passing cleanly behind & across front
+  const orbitSeg = activeTier === 1 ? 140 : 88;
   const heroOrbitMain = new THREE.Mesh(
-    new THREE.TorusGeometry(1.48, 0.0085, 16, 160),
+    new THREE.TorusGeometry(1.48, 0.0085, 12, orbitSeg),
     new THREE.MeshStandardMaterial({
       color: 0xd9bc90,
       metalness: 0.92,
@@ -748,10 +865,10 @@ export function createCinematicStage(canvas) {
   phBezel.position.z = PH_D / 2 + 0.023;
   phoneGroup.add(phBezel);
 
-  // Exact 19.5:9 screen area with rounded corners & normalized UVs
-  const PH_SCR_W = PH_W - 0.11;
+  // Exact screen area with gentler rounded corners & normalized UVs (zero edge cropping!)
+  const PH_SCR_W = PH_W - 0.10;
   const PH_SCR_H = PH_H - 0.12;
-  const phScrGeo = new THREE.ShapeGeometry(roundedRectShape(PH_SCR_W, PH_SCR_H, 0.185), 20);
+  const phScrGeo = new THREE.ShapeGeometry(roundedRectShape(PH_SCR_W, PH_SCR_H, 0.155), 20);
   const uv = phScrGeo.attributes.uv;
   const pos = phScrGeo.attributes.position;
   for (let i = 0; i < pos.count; i++) {
@@ -802,28 +919,28 @@ export function createCinematicStage(canvas) {
   // Subtle glass reflection sheen over smartphone display
   const phSheen = new THREE.Mesh(
     phScrGeo,
-    new THREE.MeshBasicMaterial({ map: sheenTex, transparent: true, opacity: 0.25, depthWrite: false })
+    new THREE.MeshBasicMaterial({ map: sheenTex, transparent: true, opacity: 0.22, depthWrite: false })
   );
   phSheen.position.z = PH_D / 2 + 0.026;
   phoneGroup.add(phSheen);
 
-  // Dynamic Island capsule
+  // Slim elevated Dynamic Island capsule (clears Arabic header text completely!)
   const island = new THREE.Mesh(
-    new THREE.ShapeGeometry(roundedRectShape(0.36, 0.088, 0.044)),
+    new THREE.ShapeGeometry(roundedRectShape(0.32, 0.076, 0.038)),
     new THREE.MeshBasicMaterial({ color: 0x050605 })
   );
-  island.position.set(0, PH_H / 2 - 0.145, PH_D / 2 + 0.0275);
+  island.position.set(0, PH_H / 2 - 0.125, PH_D / 2 + 0.0275);
   phoneGroup.add(island);
 
-  // Load CLEAN RAW edge-to-edge Wazakkir screenshots with subtle corner/island safe inset (ZERO phone-inside-phone!)
+  // Load CLEAN RAW edge-to-edge Wazakkir screenshots with generous safe-area inset (ZERO cropping!)
   const phAspect = PH_SCR_W / PH_SCR_H;
   textureLoader.load('/projects/raw/wazakkir-home-raw.png?v=1', (tex) => {
-    phoneScreenMat.uniforms.uTexA.value = makePhoneScreenTexture(tex.image, phAspect, '#E5DFD7', 0.014, 0.044, 0.006);
+    phoneScreenMat.uniforms.uTexA.value = makePhoneScreenTexture(tex.image, phAspect, '#E5DFD7', 0.024, 0.068, 0.018);
     phoneScreenMat.needsUpdate = true;
     markDirty();
   });
   textureLoader.load('/projects/raw/wazakkir-quran-raw.png?v=1', (tex) => {
-    phoneScreenMat.uniforms.uTexB.value = makePhoneScreenTexture(tex.image, phAspect, '#F2EBD8', 0.004, 0.036, 0.004);
+    phoneScreenMat.uniforms.uTexB.value = makePhoneScreenTexture(tex.image, phAspect, '#F2EBD8', 0.014, 0.062, 0.016);
     phoneScreenMat.needsUpdate = true;
     markDirty();
   });
@@ -875,7 +992,8 @@ export function createCinematicStage(canvas) {
     if (state.disposed) return;
     const w = window.innerWidth;
     const h = window.innerHeight;
-    const dpr = Math.min(window.devicePixelRatio || 1, isMobile() ? 1.2 : 1.4);
+    const maxDpr = activeTier === 1 ? 1.5 : (isMobile() ? 1.15 : 1.25);
+    const dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
     renderer.setPixelRatio(dpr);
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
@@ -1002,20 +1120,20 @@ export function createCinematicStage(canvas) {
       const effectiveOpen = openT * (1 - closeBack);
       lidPivot.rotation.x = lerp(LID_CLOSED_X, LID_OPEN_X, effectiveOpen);
 
-      const sideX = mobile ? 0 : -1.10;
-      const baseLy = mobile ? 0.68 : -0.74;
+      const sideX = mobile ? 0 : -0.96;
+      const baseLy = mobile ? 0.68 : -0.70;
       const lx = lerp(lerp(hubX, sideX, sideT), hubX, flipT);
       const ly = lerp(lerp(hubY, baseLy, bloomT) + lerp(0, mobile ? 0.16 : 0.0, sideT), hubY + 0.06, flipT);
       const lz = lerp(lerp(hubZ, 0.25, bloomT), hubZ + 0.12, flipT);
       laptopGroup.position.set(lx, ly, lz);
 
-      const lsBase = (mobile ? 0.50 : 0.85) * lerp(0.18, 1.0, bloomT) * lerp(1.0, 0.92, sideT);
+      const lsBase = (mobile ? 0.50 : 0.84) * lerp(0.18, 1.0, bloomT) * lerp(1.0, 0.92, sideT);
       const flipScale = lerp(1.0, 0.44, flipT);
       laptopGroup.scale.setScalar(lsBase * flipScale);
 
       laptopGroup.rotation.set(
-        lerp(lerp(0.28, 0.13, effectiveOpen) + lerp(0, -0.02, sideT), 0.30, flipT) + (reducedMotion ? 0 : -state.curY * 0.03 * (1 - flipT)),
-        lerp(lerp(-0.24, 0.30, sideT), isRtl ? Math.PI * 0.50 : -Math.PI * 0.50, flipT) + (reducedMotion ? 0 : state.curX * 0.05 * (1 - flipT)),
+        lerp(lerp(0.32, 0.18, effectiveOpen) + lerp(0, -0.02, sideT), 0.30, flipT) + (reducedMotion ? 0 : -state.curY * 0.03 * (1 - flipT)),
+        lerp(lerp(-0.22, 0.28, sideT), isRtl ? Math.PI * 0.50 : -Math.PI * 0.50, flipT) + (reducedMotion ? 0 : state.curX * 0.05 * (1 - flipT)),
         0
       );
 
@@ -1036,12 +1154,9 @@ export function createCinematicStage(canvas) {
       camZ = mobile ? 9.4 : lerp(7.3, 6.9, sideT);
     }
 
-    // ---- SCENE 3: WAZAKKIR EXACT 19.5:9 3D SMARTPHONE (snaps crisp & ready immediately!) ----
+    // ---- SCENE 3: WAZAKKIR 3D SMARTPHONE (balanced optical framing + orbiting champagne sphere!) ----
     phoneGroup.visible = showWaz;
     if (showWaz) {
-      // No floating ball covering the screen — crisp emerald halo ellipse orbits softly behind!
-      orbitSphere.visible = false;
-
       const p = clamp(wp < 0 ? 0.04 : wp, 0, 1);
       // Fast snap-in (completes by wp=0.22, right as #scene-wazakkir starts!)
       const flipInT = easeOutCubic(clamp(p / 0.22));
@@ -1051,22 +1166,34 @@ export function createCinematicStage(canvas) {
 
       emeraldBounce.intensity = 2.0 * flipInT * (1 - exitT);
 
-      const targetX = mobile ? 0 : (isRtl ? -1.56 : 1.56);
-      const targetY = mobile ? 1.28 : -0.14;
+      const targetX = mobile ? 0 : (isRtl ? -1.28 : 1.28);
+      const targetY = mobile ? 1.24 : -0.10;
       const px = lerp(hubX, targetX, settleT) + lerp(0, isRtl ? -2.2 : 2.2, exitT);
       const py = lerp(hubY + 0.06, targetY, flipInT) + lerp(0, 0.65, exitT);
       const pz = lerp(hubZ + 0.12, 0.30, flipInT) + lerp(0, -1.2, exitT);
       phoneGroup.position.set(px, py, pz);
 
-      const psTarget = mobile ? 0.44 : 0.85;
+      const psTarget = mobile ? 0.43 : 0.83;
       const ps = lerp(psTarget * 0.62, psTarget, flipInT);
       phoneGroup.scale.setScalar(ps);
 
       phoneGroup.rotation.set(
         lerp(0.16, -0.04, settleT) + (reducedMotion ? 0 : -state.curY * 0.04),
-        lerp(isRtl ? -Math.PI * 0.42 : Math.PI * 0.42, isRtl ? 0.26 : -0.26, flipInT) + lerp(0, isRtl ? -0.35 : 0.35, exitT) + (reducedMotion ? 0 : state.curX * 0.07),
+        lerp(isRtl ? -Math.PI * 0.42 : Math.PI * 0.42, isRtl ? 0.24 : -0.24, flipInT) + lerp(0, isRtl ? -0.35 : 0.35, exitT) + (reducedMotion ? 0 : state.curX * 0.07),
         lerp(-0.06, 0.02, settleT)
       );
+
+      // Keep signature champagne sphere gliding around the OUTER edge of the phone orbit (never blocking screen text!)
+      const spAng = -0.35 + p * Math.PI * 1.45;
+      const spR = 2.02 * ps;
+      orbitSphere.position.set(
+        px + Math.cos(spAng) * spR,
+        py + Math.sin(spAng) * spR * 0.36,
+        pz - Math.abs(Math.cos(spAng)) * 0.38 - 0.25
+      );
+      orbitSphere.scale.setScalar(mobile ? 0.56 : 0.78);
+      orbitSphere.visible = flipInT > 0.3 && exitT < 0.85;
+      if (sphereHalo?.material) sphereHalo.material.opacity = 0.72 * flipInT * (1 - exitT);
 
       phoneScreenMat.uniforms.uWipe.value = wipeT;
 
@@ -1112,12 +1239,25 @@ export function createCinematicStage(canvas) {
   };
   const onLost = (e) => {
     e.preventDefault();
-    document.documentElement.classList.add('no-webgl');
+    diag.tier = 3;
+    diag.reason = 'webglcontextlost';
+    window.__7pRenderDiag = diag;
+    document.documentElement.classList.remove('render-tier-1', 'render-tier-2');
+    document.documentElement.classList.add('render-tier-3', 'no-webgl');
+  };
+  const onRestored = () => {
+    diag.tier = activeTier;
+    diag.reason = 'webglcontextrestored';
+    window.__7pRenderDiag = diag;
+    document.documentElement.classList.remove('render-tier-3', 'no-webgl');
+    document.documentElement.classList.add(activeTier === 1 ? 'render-tier-1' : 'render-tier-2');
+    markDirty();
   };
 
   window.addEventListener('resize', resize, { passive: true });
   window.addEventListener('pointermove', onPtr, { passive: true });
   canvas.addEventListener('webglcontextlost', onLost, false);
+  canvas.addEventListener('webglcontextrestored', onRestored, false);
 
   // Pre-compile ALL scene shaders up front so scrolling into Laptop/Phone NEVER stalls!
   resize();
@@ -1160,6 +1300,7 @@ export function createCinematicStage(canvas) {
       window.removeEventListener('resize', resize);
       window.removeEventListener('pointermove', onPtr);
       canvas.removeEventListener('webglcontextlost', onLost);
+      canvas.removeEventListener('webglcontextrestored', onRestored);
       envMap?.dispose?.();
       brushedTex?.dispose?.();
       shadowTex?.dispose?.();

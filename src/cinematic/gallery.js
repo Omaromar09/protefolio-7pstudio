@@ -231,18 +231,50 @@ export function initCinematicGallery({ getLenis } = {}) {
       return;
     }
 
-    const perSlidePx = isCompactMobile() ? 220 : 290;
-    const totalScroll = Math.max(480, (n - 1) * perSlidePx);
+    const perSlidePx = isCompactMobile() ? 280 : 390;
+    const totalScroll = Math.max(560, (n - 1) * perSlidePx);
     workTrack.style.height = `${window.innerHeight + totalScroll}px`;
     cacheTrackBounds();
     applyCarouselTransforms(galleryProgress);
   }
 
+  let settleTimer = null;
+  let userInteracting = false;
+  const cancelSettle = () => {
+    if (settleTimer) {
+      clearTimeout(settleTimer);
+      settleTimer = null;
+    }
+  };
+  window.addEventListener('wheel', cancelSettle, { passive: true });
+  window.addEventListener('touchstart', () => { userInteracting = true; cancelSettle(); }, { passive: true });
+  window.addEventListener('touchend', () => { userInteracting = false; }, { passive: true });
+  window.addEventListener('pointerdown', cancelSettle, { passive: true });
+
   function onScroll(scrollY) {
     if (filtered.length <= 1 || isReduced() || !workTrack) return;
-    if (scrollY < trackTop - window.innerHeight * 0.5 || scrollY > trackTop + trackLen + window.innerHeight * 0.5) return;
+    if (scrollY < trackTop - window.innerHeight * 0.5 || scrollY > trackTop + trackLen + window.innerHeight * 0.5) {
+      cancelSettle();
+      return;
+    }
     const p = clamp((scrollY - trackTop) / trackLen, 0, 1);
     applyCarouselTransforms(p);
+
+    // Gentle non-trapping settle toward nearest slide only when scrolling completely stops mid-card
+    cancelSettle();
+    if (!userInteracting && scrollY >= trackTop + 8 && scrollY <= trackTop + trackLen - 8) {
+      const floatIdx = p * (filtered.length - 1);
+      const nearest = Math.round(floatIdx);
+      const delta = Math.abs(floatIdx - nearest);
+      if (delta > 0.08 && delta < 0.44) {
+        settleTimer = setTimeout(() => {
+          const targetY = Math.round(trackTop + (nearest / (filtered.length - 1)) * trackLen);
+          if (Math.abs(window.scrollY - targetY) > 6) {
+            window.scrollTo({ top: targetY, behavior: 'smooth' });
+          }
+        }, 280);
+      }
+    }
   }
 
   function jumpToIndex(targetIdx) {

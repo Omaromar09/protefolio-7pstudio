@@ -59,14 +59,13 @@
     <meta name="twitter:description" content="استوديو مستقل لتصميم وتطوير المواقع والمتاجر الإلكترونية والتجارب التفاعلية." />
     <meta name="twitter:image" content="https://7pstudio.tech/og-image.jpg?v=5" />
 
-    <!-- Preload self-hosted Arabic font & official logo texture -->
-    <link rel="preload" href="/fonts/Qw3NZRtWPQCuHme67tEYUIx3Kh0PHR9N6YPO_-CRXMR5Kw.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/brand/monogram-orbit-ivory.png?v=6" as="image" />
-    <link rel="preload" href="/projects/elara-preview.jpg" as="image" />
-
-    <!-- Self-hosted Arabic/Latin/Mono fonts bundled in public/fonts/ (zero CORS errors!) -->
-    <link rel="preload" href="/projects/raw/wazakkir-home-raw.png?v=1" as="image" />
-    <link rel="preload" href="/projects/raw/wazakkir-quran-raw.png?v=1" as="image" />
+    <!-- Preload self-hosted Arabic font & official assets (uniform crossorigin="anonymous" for both <img> & Three TextureLoader) -->
+    <link rel="preload" href="/fonts/Qw3NZRtWPQCuHme67tEYUIx3Kh0PHR9N6YPO_-CRXMR5Kw.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
+    <link rel="preload" href="/brand/monogram-orbit-ivory.png?v=6" as="image" crossorigin="anonymous" />
+    <link rel="preload" href="/brand/monogram-7p-ivory.png?v=6" as="image" crossorigin="anonymous" />
+    <link rel="preload" href="/projects/elara-preview.jpg" as="image" crossorigin="anonymous" />
+    <link rel="preload" href="/projects/raw/wazakkir-home-raw.png?v=1" as="image" crossorigin="anonymous" />
+    <link rel="preload" href="/projects/raw/wazakkir-quran-raw.png?v=1" as="image" crossorigin="anonymous" />
 
     <!-- FontAwesome 6 -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
@@ -226,10 +225,18 @@
       <section id="scene-hero" class="cine-scene cine-hero">
         <div id="cine-stage-backdrop" class="cine-stage-backdrop" aria-hidden="true"></div>
 
-        <!-- Fallback emblem for no-WebGL / prefers-reduced-motion -->
-        <div class="cine-hero-fallback" aria-hidden="true">
-          <div class="cine-fallback-orbit">
-            <img src="/brand/emblem-full-dark.png?v=6" alt="" />
+        <!-- Tier-3 Premium Non-WebGL / Reduced-Motion Orbital Hero -->
+        <div class="cine-hero-fallback" id="cine-hero-fallback" aria-hidden="true">
+          <div class="cine-fb-orbit-stage" id="cine-fb-orbit-stage">
+            <svg class="cine-fb-orbit-svg is-back" viewBox="0 0 400 400" fill="none">
+              <ellipse cx="200" cy="200" rx="166" ry="86" transform="rotate(-14 200 200)" stroke="rgba(217,188,144,0.42)" stroke-width="1.2" />
+              <ellipse cx="200" cy="200" rx="188" ry="118" transform="rotate(22 200 200)" stroke="rgba(200,187,167,0.18)" stroke-width="1" />
+            </svg>
+            <img src="/brand/monogram-7p-ivory.png?v=6" alt="" class="cine-fb-monogram" crossorigin="anonymous" />
+            <span class="cine-fb-hero-sphere" id="cine-fb-hero-sphere"></span>
+            <svg class="cine-fb-orbit-svg is-front" viewBox="0 0 400 400" fill="none">
+              <path d="M 42 241 A 166 86 -14 0 0 361 162" stroke="rgba(217,188,144,0.58)" stroke-width="1.4" stroke-linecap="round" />
+            </svg>
           </div>
         </div>
 
@@ -265,13 +272,36 @@
            ================================================================ -->
       <section id="scene-elara" class="cine-scene cine-elara">
         <div class="cine-elara-inner">
-          <!-- High-craft Fallback satin aluminum hinged laptop (no-WebGL / reduced motion) -->
+          <!-- Tier-3 Multi-Layer Hinged Satin Aluminum Laptop (CSS 3D + keyboard & trackpad) -->
           <div class="cine-elara-fallback" aria-hidden="true">
-            <div class="cine-fb-laptop">
-              <div class="cine-fb-lid" id="cine-fallback-lid">
-                <img src="/projects/elara-preview.jpg" alt="ÉLARA Atelier" />
+            <div class="cine-fb-laptop" id="cine-fb-laptop">
+              <div class="cine-fb-lid-wrap">
+                <div class="cine-fb-lid" id="cine-fallback-lid">
+                  <div class="cine-fb-lid-front">
+                    <span class="cine-fb-cam"></span>
+                    <div class="cine-fb-screen">
+                      <img src="/projects/elara-preview.jpg" alt="ÉLARA Atelier" crossorigin="anonymous" />
+                      <span class="cine-fb-screen-glare"></span>
+                    </div>
+                  </div>
+                  <div class="cine-fb-lid-back">
+                    <img src="/brand/monogram-orbit-black.png?v=6" alt="" />
+                  </div>
+                </div>
               </div>
-              <div class="cine-fb-base"><span class="cine-fb-trackpad"></span></div>
+              <div class="cine-fb-hinge"></div>
+              <div class="cine-fb-deck">
+                <div class="cine-fb-deck-surface">
+                  <div class="cine-fb-speakers is-l"></div>
+                  <div class="cine-fb-keybed">
+                    <span></span><span></span><span></span><span></span><span></span>
+                  </div>
+                  <div class="cine-fb-speakers is-r"></div>
+                  <div class="cine-fb-trackpad-pad"></div>
+                </div>
+                <div class="cine-fb-front-lip"><span class="cine-fb-notch"></span></div>
+              </div>
+              <div class="cine-fb-laptop-shadow"></div>
             </div>
           </div>
 
@@ -296,16 +326,34 @@
 
       <!-- ================================================================
            SCENE 3 — WAZAKKIR 3D MOBILE (Deep Emerald #071E18)
-           Exact 19.5:9 titanium smartphone with clean raw edge-to-edge screens.
+           Exact proportions with clean uncropped raw edge-to-edge screens.
            ================================================================ -->
       <section id="scene-wazakkir" class="cine-scene cine-wazakkir">
         <div class="cine-waz-inner">
-          <!-- High-craft Fallback exact 19.5:9 smartphone mockup with RAW app screens -->
+          <!-- Tier-3 Metallic Titanium Smartphone with Uncropped Safe-Area RAW Screens + Orbit -->
           <div class="cine-waz-fallback" aria-hidden="true">
-            <div class="cine-fb-phone">
-              <span class="cine-fb-island"></span>
-              <img src="/projects/raw/wazakkir-home-raw.png?v=1" alt="Wazakkir Home Screen" id="cine-fallback-ph-home" />
-              <img src="/projects/raw/wazakkir-quran-raw.png?v=1" alt="Wazakkir Quran Screen" id="cine-fallback-ph-quran" />
+            <div class="cine-fb-phone-stage" id="cine-fb-phone-stage">
+              <svg class="cine-fb-ph-orbit" viewBox="0 0 420 420" fill="none">
+                <ellipse cx="210" cy="210" rx="196" ry="74" transform="rotate(-18 210 210)" stroke="rgba(217,188,144,0.45)" stroke-width="1.2" />
+              </svg>
+              <span class="cine-fb-ph-sphere" id="cine-fb-ph-sphere"></span>
+              <div class="cine-fb-phone" id="cine-fb-phone">
+                <span class="cine-fb-btn-pwr"></span>
+                <span class="cine-fb-btn-vol1"></span>
+                <span class="cine-fb-btn-vol2"></span>
+                <div class="cine-fb-phone-inner">
+                  <span class="cine-fb-island"></span>
+                  <div class="cine-fb-ph-screen is-home" id="cine-fallback-ph-home">
+                    <img src="/projects/raw/wazakkir-home-raw.png?v=1" alt="Wazakkir Home Screen" crossorigin="anonymous" />
+                  </div>
+                  <div class="cine-fb-ph-screen is-quran" id="cine-fallback-ph-quran">
+                    <img src="/projects/raw/wazakkir-quran-raw.png?v=1" alt="Wazakkir Quran Screen" crossorigin="anonymous" />
+                  </div>
+                  <span class="cine-fb-wipe-line" id="cine-fb-wipe-line"></span>
+                  <span class="cine-fb-ph-glare"></span>
+                </div>
+              </div>
+              <div class="cine-fb-phone-shadow"></div>
             </div>
           </div>
 

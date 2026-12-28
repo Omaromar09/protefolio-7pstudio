@@ -20,7 +20,7 @@ import { fireSuccessConfetti } from '../utils/confetti.js';
 import { initProjectEstimator } from '../motion/estimator.js';
 
 import { CINE_COPY, SCENE_META } from './config.js';
-import { createCinematicStage } from './webglStage.js';
+import { detectRenderTier, createCinematicStage } from './webglStage.js';
 import { initCinematicGallery } from './gallery.js';
 import { initCinematicSections } from './sections.js';
 
@@ -102,9 +102,19 @@ function initScrollScenes({ onScrollTick } = {}) {
   const heroOverlay = document.getElementById('cine-hero-ui');
   const elaraCopy = document.getElementById('cine-elara-copy');
   const wazCopy = document.getElementById('cine-wazakkir-copy');
+  const fallbackHeroStage = document.getElementById('cine-fb-orbit-stage');
+  const fallbackHeroSphere = document.getElementById('cine-fb-hero-sphere');
+  const fallbackLaptop = document.getElementById('cine-fb-laptop');
   const fallbackLaptopLid = document.getElementById('cine-fallback-lid');
+  const fallbackPhoneStage = document.getElementById('cine-fb-phone-stage');
+  const fallbackPhone = document.getElementById('cine-fb-phone');
+  const fallbackPhoneSphere = document.getElementById('cine-fb-ph-sphere');
   const fallbackPhoneHome = document.getElementById('cine-fallback-ph-home');
   const fallbackPhoneQuran = document.getElementById('cine-fallback-ph-quran');
+  const fallbackWipeLine = document.getElementById('cine-fb-wipe-line');
+  const sceneHero = document.getElementById('scene-hero');
+  const sceneElara = document.getElementById('scene-elara');
+  const sceneWaz = document.getElementById('scene-wazakkir');
 
   const stageProgress = { heroP: 0, elaraP: -1, wazakkirP: -1 };
   const LIGHT_SECTIONS = new Set(['scene-elara', 'scene-process', 'scene-proof', 'scene-contact']);
@@ -185,6 +195,22 @@ function initScrollScenes({ onScrollTick } = {}) {
     }
   };
 
+  // Subtle pointer parallax for Tier-3 orbital hero (desktop only)
+  if (!reduced && fallbackHeroStage && window.innerWidth > 900) {
+    window.addEventListener('pointermove', (e) => {
+      if (!document.documentElement.classList.contains('no-webgl')) return;
+      const px = (e.clientX / window.innerWidth) * 2 - 1;
+      const py = (e.clientY / window.innerHeight) * 2 - 1;
+      fallbackHeroStage.style.setProperty('--ptr-x', px.toFixed(3));
+      fallbackHeroStage.style.setProperty('--ptr-y', py.toFixed(3));
+    }, { passive: true });
+  }
+
+  const smoothstep = (x) => {
+    const c = Math.max(0, Math.min(1, x));
+    return c * c * (3 - 2 * c);
+  };
+
   const updateFrame = () => {
     const scrollY = window.scrollY;
     header?.classList.toggle('is-scrolled', scrollY > 36);
@@ -193,34 +219,128 @@ function initScrollScenes({ onScrollTick } = {}) {
       progressBar.style.transform = `scaleX(${pct.toFixed(4)})`;
     }
 
+    const isTier3 = !webglStage;
     let activeId = 'scene-hero';
     if (!reduced && stageTrack) {
       const rawT = (scrollY - cachedStage.top) / cachedStage.len;
       const t = Math.max(0, Math.min(1, rawT));
 
       if (rawT <= 1.02) {
-        // Unified zero-gap timeline across Hero (0..0.28), ÉLARA (0.26..0.64), Wazakkir (0.62..1.00)
+        // Unified zero-gap timeline across Hero (0..0.28), ÉLARA (0.20..0.64), Wazakkir (0.60..1.00)
         const heroP = Math.max(0, Math.min(1, t / 0.28));
         const elaraP = t < 0.20 ? -1 : Math.max(0, Math.min(1.06, (t - 0.20) / 0.44));
         const wazakkirP = t < 0.60 ? -1 : Math.max(0, Math.min(1.06, (t - 0.60) / 0.40));
 
-        stageProgress.heroP = heroP;
-        stageProgress.elaraP = elaraP;
-        stageProgress.wazakkirP = wazakkirP;
-        webglStage?.setProgress?.(stageProgress);
+        if (!isTier3) {
+          stageProgress.heroP = heroP;
+          stageProgress.elaraP = elaraP;
+          stageProgress.wazakkirP = wazakkirP;
+          webglStage?.setProgress?.(stageProgress);
+        } else {
+          // TIER 3 — Premium CSS 3D & SVG Orbital Scroll Choreography (zero hard cuts!)
+          if (sceneHero) {
+            const hVis = heroP < 0.70;
+            sceneHero.style.opacity = hVis ? (1 - smoothstep((heroP - 0.24) / 0.36)).toFixed(3) : '0';
+            sceneHero.style.visibility = hVis ? 'visible' : 'hidden';
+          }
+          if (fallbackHeroStage) {
+            const s = 1 + smoothstep(heroP) * 0.44;
+            fallbackHeroStage.style.transform = `translate3d(calc(var(--ptr-x, 0) * 10px), calc(var(--ptr-y, 0) * 8px), 0) scale(${s.toFixed(3)})`;
+          }
+          if (fallbackHeroSphere) {
+            const dive = smoothstep((heroP - 0.24) / 0.50);
+            if (dive > 0.01) {
+              fallbackHeroSphere.style.animationPlayState = 'paused';
+              fallbackHeroSphere.style.transform = `translate3d(-50%, -50%, 0) scale(${(1 + dive * 2.2).toFixed(3)})`;
+              fallbackHeroSphere.style.opacity = (1 - smoothstep((heroP - 0.52) / 0.22)).toFixed(3);
+            } else {
+              fallbackHeroSphere.style.animationPlayState = 'running';
+              fallbackHeroSphere.style.opacity = '1';
+              fallbackHeroSphere.style.transform = '';
+            }
+          }
+
+          // ÉLARA CSS 3D hinged laptop (0% closed -> 100% open with real keyboard & trackpad!)
+          if (sceneElara) {
+            const ep = elaraP < 0 ? 0 : Math.min(1, elaraP);
+            const enterE = smoothstep((t - 0.16) / 0.065);
+            const exitE = smoothstep((t - 0.51) / 0.06);
+            const opE = enterE * (1 - exitE);
+            sceneElara.style.opacity = opE.toFixed(3);
+            sceneElara.style.visibility = opE > 0.01 ? 'visible' : 'hidden';
+
+            const openT = smoothstep((ep - 0.05) / 0.36);
+            const closeBack = smoothstep((ep - 0.72) / 0.14);
+            const effOpen = openT * (1 - closeBack);
+            window.__7pLaptopOpen = Number(effOpen.toFixed(3));
+
+            if (fallbackLaptop) {
+              const lapScale = 0.88 + enterE * 0.12 - exitE * 0.24;
+              const lapY = (1 - enterE) * 26 - exitE * 28;
+              fallbackLaptop.style.transform = `translate3d(0, ${lapY.toFixed(1)}px, 0) scale(${lapScale.toFixed(3)})`;
+            }
+            if (fallbackLaptopLid) {
+              const deg = -98 * (1 - effOpen);
+              fallbackLaptopLid.style.transform = `rotateX(${deg.toFixed(1)}deg)`;
+            }
+          }
+
+          // Wazakkir CSS 3D uncropped phone + outer elliptical sphere + directional wipe
+          if (sceneWaz) {
+            const wp = wazakkirP < 0 ? 0 : Math.min(1, wazakkirP);
+            const enterW = smoothstep((t - 0.59) / 0.08);
+            const exitW = smoothstep((t - 0.94) / 0.06);
+            const opW = enterW * (1 - exitW);
+            sceneWaz.style.opacity = opW.toFixed(3);
+            sceneWaz.style.visibility = opW > 0.01 ? 'visible' : 'hidden';
+
+            const wipeT = smoothstep((wp - 0.36) / 0.28);
+            window.__7pPhoneSwap = Number(wipeT.toFixed(3));
+
+            if (fallbackPhone) {
+              const rotY = -22 + enterW * 14 - exitW * 14;
+              const py = (1 - enterW) * 36 - exitW * 24;
+              fallbackPhone.style.transform = `perspective(1200px) translate3d(0, ${py.toFixed(1)}px, 0) rotateY(${rotY.toFixed(1)}deg) rotateX(2deg)`;
+            }
+            if (fallbackPhoneQuran) {
+              const topInset = ((1 - wipeT) * 100).toFixed(2);
+              fallbackPhoneQuran.style.clipPath = `inset(${topInset}% 0 0 0)`;
+            }
+            if (fallbackWipeLine) {
+              const showLine = wipeT > 0.03 && wipeT < 0.97;
+              fallbackWipeLine.style.opacity = showLine ? '1' : '0';
+              fallbackWipeLine.style.top = `${((1 - wipeT) * 100).toFixed(2)}%`;
+            }
+            if (fallbackPhoneSphere) {
+              // Elliptical orbit responsive radius: goes BEHIND phone body across center (zIndex 1), gleams only on outer orbit wings!
+              const mob = window.innerWidth <= 900;
+              const rX = mob ? 128 : 196;
+              const rY = mob ? 48 : 74;
+              const safeX = mob ? 92 : 148;
+              const ang = -0.35 + wp * Math.PI * 1.45;
+              const ex = Math.cos(ang) * rX;
+              const ey = Math.sin(ang) * rY;
+              const rx = ex * 0.951 + ey * 0.309;
+              const ry = -ex * 0.309 + ey * 0.951;
+              fallbackPhoneSphere.style.zIndex = Math.abs(rx) > safeX ? '5' : '1';
+              fallbackPhoneSphere.style.opacity = opW > 0.3 ? '1' : '0';
+              fallbackPhoneSphere.style.transform = `translate3d(calc(-50% + ${rx.toFixed(1)}px), calc(-50% + ${ry.toFixed(1)}px), 0)`;
+            }
+          }
+        }
 
         // Hero UI fade
         if (heroOverlay) {
-          const hFade = 1 - Math.min(1, heroP / 0.42);
+          const hFade = 1 - Math.min(1, heroP / 0.40);
           heroOverlay.style.opacity = hFade.toFixed(3);
           heroOverlay.style.transform = `translate3d(0, ${(-heroP * 44).toFixed(1)}px, 0)`;
           heroOverlay.style.pointerEvents = hFade > 0.25 ? 'auto' : 'none';
         }
 
-        // ÉLARA copy (crisp & visible through heart of laptop stage!)
+        // ÉLARA copy (exits cleanly BEFORE dark emerald wipe sweeps across!)
         if (elaraCopy) {
-          const eRev = Math.max(0, Math.min(1, (t - 0.30) / 0.08));
-          const eExit = Math.max(0, Math.min(1, (t - 0.54) / 0.06));
+          const eRev = Math.max(0, Math.min(1, (t - 0.26) / 0.07));
+          const eExit = Math.max(0, Math.min(1, (t - 0.50) / 0.055));
           const eOp = eRev * (1 - eExit);
           elaraCopy.style.opacity = eOp.toFixed(3);
           elaraCopy.style.transform = `translate3d(0, ${((1 - eRev) * 16 - eExit * 14).toFixed(1)}px, 0)`;
@@ -229,7 +349,7 @@ function initScrollScenes({ onScrollTick } = {}) {
 
         // Wazakkir copy (instant crisp entry right as phone lands!)
         if (wazCopy) {
-          const wRev = Math.max(0, Math.min(1, (t - 0.65) / 0.06));
+          const wRev = Math.max(0, Math.min(1, (t - 0.63) / 0.06));
           const wExit = Math.max(0, Math.min(1, (t - 0.94) / 0.06));
           const wOp = wRev * (1 - wExit);
           wazCopy.style.opacity = wOp.toFixed(3);
@@ -237,30 +357,30 @@ function initScrollScenes({ onScrollTick } = {}) {
           wazCopy.style.pointerEvents = wOp > 0.35 ? 'auto' : 'none';
         }
 
-        // Pure GPU circular wipes (zero clip-path rasterization!)
-        const ivoryF = Math.max(0, Math.min(1, (t - 0.12) / 0.14));
-        const emeraldF = Math.max(0, Math.min(1, (t - 0.55) / 0.10));
-        setGlobalBg(t > 0.94 ? '#0C0C0C' : '#0C0C0C');
+        // Pure GPU circular expanding wipes (zero clip-path rasterization!)
+        const ivoryF = Math.max(0, Math.min(1, (t - 0.08) / 0.13));
+        const emeraldF = Math.max(0, Math.min(1, (t - 0.55) / 0.095));
+        setGlobalBg('#0C0C0C');
         setIvoryWipe(t > 0.68 ? 0 : ivoryF);
         setEmeraldWipe(t > 0.92 ? 1 - (t - 0.92) / 0.08 : emeraldF);
 
-        if (t < 0.25) activeId = 'scene-hero';
-        else if (t < 0.62) activeId = 'scene-elara';
+        if (t < 0.22) activeId = 'scene-hero';
+        else if (t < 0.59) activeId = 'scene-elara';
         else activeId = 'scene-wazakkir';
 
-        const polarity = (t >= 0.20 && t < 0.59) ? 'light' : 'dark';
+        const polarity = (t >= 0.19 && t < 0.57) ? 'light' : 'dark';
         applyActiveNav(activeId, polarity);
       } else {
         // Past opening sticky stage -> hide WebGL canvas cleanly!
-        if (stageProgress.wazakkirP !== 1.12) {
+        if (!isTier3 && stageProgress.wazakkirP !== 1.12) {
           stageProgress.heroP = 1;
           stageProgress.elaraP = 1.1;
           stageProgress.wazakkirP = 1.12;
           webglStage?.setProgress?.(stageProgress);
-          setIvoryWipe(0);
-          setEmeraldWipe(0);
-          setGlobalBg('#0C0C0C');
         }
+        setIvoryWipe(0);
+        setEmeraldWipe(0);
+        setGlobalBg('#0C0C0C');
         const probe = scrollY + 64;
         for (let i = cachedBounds.length - 1; i >= 0; i--) {
           if (probe >= cachedBounds[i].top) {
@@ -271,12 +391,16 @@ function initScrollScenes({ onScrollTick } = {}) {
         applyActiveNav(activeId, LIGHT_SECTIONS.has(activeId) ? 'light' : 'dark');
       }
     } else {
-      // Fallback / reduced-motion static reveal
-      if (elaraCopy) { elaraCopy.style.opacity = '1'; elaraCopy.style.transform = 'none'; }
-      if (wazCopy) { wazCopy.style.opacity = '1'; wazCopy.style.transform = 'none'; }
-      if (fallbackLaptopLid) fallbackLaptopLid.style.transform = 'none';
-      if (fallbackPhoneQuran) { fallbackPhoneQuran.style.opacity = '1'; fallbackPhoneQuran.style.clipPath = 'inset(0 0 0 0)'; }
-      if (fallbackPhoneHome) fallbackPhoneHome.style.opacity = '1';
+      // Reduced-motion accessible static reveal (full copy visible, crisp open devices!)
+      if (sceneHero) { sceneHero.style.opacity = '1'; sceneHero.style.visibility = 'visible'; }
+      if (sceneElara) { sceneElara.style.opacity = '1'; sceneElara.style.visibility = 'visible'; }
+      if (sceneWaz) { sceneWaz.style.opacity = '1'; sceneWaz.style.visibility = 'visible'; }
+      if (elaraCopy) { elaraCopy.style.opacity = '1'; elaraCopy.style.transform = 'none'; elaraCopy.style.pointerEvents = 'auto'; }
+      if (wazCopy) { wazCopy.style.opacity = '1'; wazCopy.style.transform = 'none'; wazCopy.style.pointerEvents = 'auto'; }
+      if (fallbackLaptopLid) fallbackLaptopLid.style.transform = 'rotateX(0deg)';
+      if (fallbackPhoneQuran) { fallbackPhoneQuran.style.clipPath = 'inset(100% 0 0 0)'; }
+      if (fallbackPhoneHome) { fallbackPhoneHome.style.opacity = '1'; }
+      if (fallbackWipeLine) { fallbackWipeLine.style.opacity = '0'; }
       const probe = scrollY + 64;
       for (let i = cachedBounds.length - 1; i >= 0; i--) {
         if (probe >= cachedBounds[i].top) {
@@ -644,14 +768,15 @@ document.addEventListener('DOMContentLoaded', () => {
     applyTheme(currentTheme === 'dark' ? 'light' : 'dark', true);
   });
 
-  // Respect prefers-reduced-motion cleanly
+  // Respect prefers-reduced-motion INDEPENDENTLY from WebGL hardware capability!
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (reduced) document.documentElement.classList.add('reduced-motion');
 
-  // Initialize shared WebGL stage (Hero + ÉLARA 3D Laptop + Wazakkir 3D Phone)
+  const diag = detectRenderTier();
   const canvas = document.getElementById('cinematic-webgl-canvas');
-  if (!reduced && canvas) {
-    webglStage = createCinematicStage(canvas);
+
+  if (!reduced && canvas && diag.tier !== 3) {
+    webglStage = createCinematicStage(canvas, diag);
     if (webglStage) {
       // Smooth opening reveal of official 7P monogram immediately on load (no blocking splash!)
       const revealObj = { v: 0 };
@@ -661,9 +786,17 @@ document.addEventListener('DOMContentLoaded', () => {
         ease: 'power3.out',
         onUpdate: () => webglStage?.setIntroReveal(revealObj.v)
       });
+    } else {
+      document.documentElement.classList.remove('render-tier-1', 'render-tier-2');
+      document.documentElement.classList.add('render-tier-3', 'no-webgl');
     }
+  } else if (diag.tier === 3) {
+    document.documentElement.classList.remove('render-tier-1', 'render-tier-2');
+    document.documentElement.classList.add('render-tier-3', 'no-webgl');
   } else {
-    document.documentElement.classList.add('no-webgl');
+    // Hardware IS WebGL-capable, user just requested reduced motion -> do NOT falsely label no-webgl!
+    document.documentElement.classList.remove('no-webgl');
+    document.documentElement.classList.add(diag.tier === 1 ? 'render-tier-1' : 'render-tier-2');
   }
 
   initRealTracker();
