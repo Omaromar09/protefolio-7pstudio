@@ -1,0 +1,849 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('7p_theme');
+          document.documentElement.setAttribute('data-theme', (t === 'light' || t === 'dark') ? t : 'dark');
+          var l = localStorage.getItem('7p_portfolio_lang');
+          var lang = (l === 'ar' || l === 'en') ? l : 'ar';
+          document.documentElement.setAttribute('lang', lang);
+          document.documentElement.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
+        } catch (e) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+          document.documentElement.setAttribute('lang', 'ar');
+          document.documentElement.setAttribute('dir', 'rtl');
+        }
+      })();
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>7P Studio | تصميم وتطوير المواقع والتجارب الرقمية</title>
+    <meta name="description" content="7P Studio — استوديو مستقل في مصر لتصميم وتطوير المواقع والمتاجر الإلكترونية والتجارب التفاعلية ثلاثية الأبعاد بقيادة عمر محمد ومصطفى جاد." />
+    <meta name="keywords" content="7pstudio, 7P Studio, 7pstudio.tech, استوديو 7P, تصميم مواقع, تطوير مواقع, web design egypt, web development" />
+    <meta name="author" content="7P Studio — Omar Mohamed & Mostafa Gad" />
+    <link rel="canonical" href="https://7pstudio.tech/" />
+    <meta name="theme-color" content="#0C0C0C" />
+
+    <!-- Favicon & App Icons (Official New Calligraphic 7P Logo) -->
+    <link rel="icon" href="/protefolio-7pstudio/favicon.ico?v=6" sizes="48x48 32x32 16x16" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/protefolio-7pstudio/favicon-48x48.png?v=6" />
+    <link rel="icon" type="image/png" sizes="96x96" href="/protefolio-7pstudio/favicon-96x96.png?v=6" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/protefolio-7pstudio/favicon-192x192.png?v=6" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/protefolio-7pstudio/favicon-32x32.png?v=6" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/protefolio-7pstudio/favicon-16x16.png?v=6" />
+    <link rel="icon" type="image/svg+xml" href="/protefolio-7pstudio/favicon.svg?v=6" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/protefolio-7pstudio/apple-touch-icon.png?v=6" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="7P Studio" />
+    <meta property="og:locale" content="ar_EG" />
+    <meta property="og:locale:alternate" content="en_US" />
+    <meta property="og:url" content="https://7pstudio.tech/" />
+    <meta property="og:title" content="7P Studio — تصميم وتطوير المواقع والتجارب الرقمية" />
+    <meta property="og:description" content="استوديو مستقل لتصميم وتطوير المواقع والمتاجر الإلكترونية والتجارب التفاعلية ثلاثية الأبعاد مع ربط واتساب مباشر." />
+    <meta property="og:image" content="https://7pstudio.tech/og-image.jpg?v=5" />
+    <meta property="og:image:secure_url" content="https://7pstudio.tech/og-image.jpg?v=5" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="7P Studio — Independent Web Design & Development Studio" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@7p__studio" />
+    <meta name="twitter:creator" content="@7p__studio" />
+    <meta name="twitter:title" content="7P Studio — تصميم وتطوير المواقع والتجارب الرقمية" />
+    <meta name="twitter:description" content="استوديو مستقل لتصميم وتطوير المواقع والمتاجر الإلكترونية والتجارب التفاعلية." />
+    <meta name="twitter:image" content="https://7pstudio.tech/og-image.jpg?v=5" />
+
+    <!-- Preload self-hosted Arabic font & official logo texture -->
+    <link rel="preload" href="/protefolio-7pstudio/fonts/Qw3NZRtWPQCuHme67tEYUIx3Kh0PHR9N6YPO_-CRXMR5Kw.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/protefolio-7pstudio/brand/monogram-orbit-ivory.png?v=6" as="image" />
+    <link rel="preload" href="/protefolio-7pstudio/projects/elara-preview.jpg" as="image" />
+
+    <!-- Google Fonts: Space Grotesk + Manrope for Latin -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+    <!-- FontAwesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+    <!-- Vercel Web Analytics (Production only) -->
+    <script>
+      if (window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
+        var s = document.createElement('script');
+        s.defer = true;
+        s.src = '/_vercel/insights/script.js';
+        document.head.appendChild(s);
+      }
+    </script>
+
+    <!-- Structured Data (JSON-LD — Strictly factual) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://7pstudio.tech/#website",
+            "url": "https://7pstudio.tech/",
+            "name": "7P Studio",
+            "alternateName": ["7pstudio", "7PSTUDIO", "7pstudio.tech", "ستوديو 7P", "استوديو 7P"],
+            "description": "استوديو مستقل لتصميم وتطوير المواقع والمتاجر الإلكترونية والتجارب التفاعلية",
+            "inLanguage": ["ar-EG", "en-US"]
+          },
+          {
+            "@type": ["Organization", "ProfessionalService"],
+            "@id": "https://7pstudio.tech/#organization",
+            "name": "7P Studio",
+            "url": "https://7pstudio.tech/",
+            "logo": "https://7pstudio.tech/logo-7p.png?v=5",
+            "image": "https://7pstudio.tech/og-image.jpg?v=5",
+            "telephone": "+201515047449",
+            "email": "contact@7pstudio.tech",
+            "address": { "@type": "PostalAddress", "addressCountry": "EG" },
+            "founder": [
+              { "@type": "Person", "name": "Omar Mohamed", "alternateName": "عمر محمد", "url": "https://engomar.tech/" },
+              { "@type": "Person", "name": "Mostafa Gad", "alternateName": "مصطفى جاد" }
+            ],
+            "contactPoint": [
+              {
+                "@type": "ContactPoint",
+                "telephone": "+201515047449",
+                "contactType": "customer service",
+                "contactOption": "WhatsApp",
+                "availableLanguage": ["Arabic", "English"]
+              }
+            ],
+            "sameAs": [
+              "https://www.instagram.com/7p__studio",
+              "https://www.tiktok.com/@7p.studio6",
+              "https://wa.me/201515047449"
+            ]
+          }
+        ]
+      }
+    </script>
+
+    <style>html,body{color:#f2ede4;background:#0c0c0c;margin:0}html[data-theme=light],html[data-theme=light] body{color:#0c0c0c;background:#f2ede4}</style>
+    <script type="module" crossorigin src="/protefolio-7pstudio/assets/main--cTkCEgg.js"></script>
+    <link rel="modulepreload" crossorigin href="/protefolio-7pstudio/assets/realTracker-kYydA_k_.js">
+    <link rel="modulepreload" crossorigin href="/protefolio-7pstudio/assets/gsap-vendor-CoLNslfx.js">
+    <link rel="modulepreload" crossorigin href="/protefolio-7pstudio/assets/three-vendor-UEMl5PS7.js">
+    <link rel="stylesheet" crossorigin href="/protefolio-7pstudio/assets/main-MTXA-4-N.css">
+  </head>
+  <body>
+    <a href="#main-content" class="cine-skip-link" data-ci="skipToContent">انتقل للمحتوى</a>
+    <a href="#scene-work" class="cine-skip-link cine-skip-work" data-ci="skipToWork">تخطي للمشاريع</a>
+
+    <!-- Top hairline scroll progress -->
+    <div class="cine-top-progress" id="cine-top-progress" aria-hidden="true"></div>
+
+    <!-- Global Backdrop behind Shared WebGL Stage (morphs Obsidian → Warm Ivory → Emerald) -->
+    <div id="cine-global-scene-bg" class="cine-global-scene-bg" aria-hidden="true"></div>
+
+    <!-- Single Shared WebGL Stage (Scenes 1, 2, 3) -->
+    <canvas id="cinematic-webgl-canvas" aria-hidden="true"></canvas>
+
+    <!-- Subtle Vertical Scene Progress Rail (Desktop) -->
+    <nav class="cine-scene-rail" aria-label="Scene navigation">
+      <a href="#scene-hero" data-scene-dot="scene-hero" class="is-active" aria-label="البداية" title="البداية"><span></span></a>
+      <a href="#scene-elara" data-scene-dot="scene-elara" aria-label="إيلارا" title="إيلارا"><span></span></a>
+      <a href="#scene-wazakkir" data-scene-dot="scene-wazakkir" aria-label="وَذَكِّرْ" title="وَذَكِّرْ"><span></span></a>
+      <a href="#scene-work" data-scene-dot="scene-work" aria-label="المعرض" title="المعرض"><span></span></a>
+      <a href="#scene-services" data-scene-dot="scene-services" aria-label="الخدمات" title="الخدمات"><span></span></a>
+      <a href="#scene-process" data-scene-dot="scene-process" aria-label="المراحل" title="المراحل"><span></span></a>
+      <a href="#scene-partners" data-scene-dot="scene-partners" aria-label="الشركاء" title="الشركاء"><span></span></a>
+      <a href="#scene-proof" data-scene-dot="scene-proof" aria-label="الآراء" title="الآراء"><span></span></a>
+      <a href="#scene-estimator" data-scene-dot="scene-estimator" aria-label="تقدير المشروع" title="تقدير المشروع"><span></span></a>
+      <a href="#scene-contact" data-scene-dot="scene-contact" aria-label="تواصل" title="تواصل"><span></span></a>
+    </nav>
+
+    <!-- Minimal Persistent Navigation Header -->
+    <header id="cine-header" class="cine-header is-on-dark">
+      <a href="#scene-hero" class="cine-brand" aria-label="7P Studio Home">
+        <span class="cine-header-mark" data-cine-mark data-variant="dark"></span>
+        <span class="cine-header-mark-light" data-cine-mark data-variant="light"></span>
+        <span class="cine-brand-name">7P Studio</span>
+      </a>
+
+      <nav class="cine-nav" aria-label="Primary navigation">
+        <a href="#scene-work" class="cine-nav-link" data-ci="navWork">الأعمال</a>
+        <a href="#scene-services" class="cine-nav-link" data-ci="navServices">الخدمات</a>
+        <a href="#scene-process" class="cine-nav-link" data-ci="navProcess">المراحل</a>
+        <a href="#scene-partners" class="cine-nav-link" data-ci="navPartners">الشركاء</a>
+        <a href="#scene-estimator" class="cine-nav-link" data-ci="navEstimator">تقدير المشروع</a>
+        <a href="#scene-contact" class="cine-nav-link" data-ci="navContact">تواصل</a>
+      </nav>
+
+      <div class="cine-header-actions">
+        <div class="cine-lang-switch" role="group" aria-label="Language">
+          <button type="button" class="cine-lang-btn is-active" data-lang="ar" aria-pressed="true">AR</button>
+          <button type="button" class="cine-lang-btn" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+
+        <button type="button" id="cine-theme-btn" class="cine-icon-btn" aria-label="Toggle theme" title="Toggle theme">
+          <i id="cine-theme-icon" class="fa-solid fa-sun" aria-hidden="true"></i>
+        </button>
+
+        <a href="#scene-contact" class="cine-header-cta" data-ci="navCta">احكيلنا فكرتك</a>
+
+        <button type="button" id="cine-menu-btn" class="cine-menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="cine-menu-overlay">
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Fullscreen Mobile Menu Overlay -->
+    <div id="cine-menu-overlay" class="cine-menu-overlay" aria-hidden="true">
+      <nav class="cine-menu-list" aria-label="Mobile navigation">
+        <a href="#scene-work" data-ci="navWork">الأعمال</a>
+        <a href="#scene-services" data-ci="navServices">الخدمات</a>
+        <a href="#scene-process" data-ci="navProcess">المراحل</a>
+        <a href="#scene-partners" data-ci="navPartners">الشركاء</a>
+        <a href="#scene-estimator" data-ci="navEstimator">تقدير المشروع</a>
+        <a href="#scene-contact" data-ci="navContact">تواصل</a>
+      </nav>
+      <div class="cine-menu-foot">
+        <span data-ci="menuNote">7P Studio — مصر</span>
+        <a href="https://engomar.tech/" target="_blank" rel="noopener noreferrer">Omar Mohamed · Mostafa Gad</a>
+      </div>
+    </div>
+
+    <main id="main-content">
+      <!-- ================================================================
+           SCENE 1 — CINEMATIC HERO (Obsidian Black #0C0C0C)
+           Shared WebGL renders official 7P monogram + orbit + sphere.
+           Fallback SVG/PNG displays cleanly if WebGL or motion disabled.
+           ================================================================ -->
+      <section id="scene-hero" class="cine-scene cine-hero">
+        <div id="cine-stage-backdrop" class="cine-stage-backdrop" aria-hidden="true"></div>
+
+        <!-- Fallback emblem for no-WebGL / prefers-reduced-motion -->
+        <div class="cine-hero-fallback" aria-hidden="true">
+          <div class="cine-fallback-orbit">
+            <img src="/protefolio-7pstudio/brand/emblem-full-dark.png?v=6" alt="" />
+          </div>
+        </div>
+
+        <div class="cine-hero-ui" id="cine-hero-ui">
+          <div class="cine-hero-top-meta">
+            <span class="cine-eyebrow">
+              <i class="cine-dot" aria-hidden="true"></i>
+              <span data-ci="heroEyebrow">استوديو مستقل · مصر</span>
+            </span>
+          </div>
+
+          <div class="cine-hero-bottom">
+            <div class="cine-hero-copy">
+              <h1 class="cine-hero-wordmark">7P Studio</h1>
+              <p class="cine-hero-title" data-ci="heroTitle">نصمم ونطور المواقع والتجارب الرقمية.</p>
+              <p class="cine-hero-sub" data-ci="heroSub">شغل واضح بهوية خاصة لكل مشروع — بقيادة عمر محمد ومصطفى جاد.</p>
+            </div>
+
+            <div class="cine-hero-actions">
+              <a href="#scene-work" class="cine-btn is-champagne">
+                <span data-ci="heroCtaWork">شوف الأعمال</span>
+                <i class="fa-solid fa-arrow-down" aria-hidden="true"></i>
+              </a>
+              <a href="#scene-contact" class="cine-btn is-ghost-light">
+                <span data-ci="heroCtaStart">عندك فكرة مشروع؟</span>
+              </a>
+            </div>
+          </div>
+
+          <a href="#scene-elara" class="cine-scroll-cue">
+            <span data-ci="heroScroll">انزل عشان تشوف</span>
+            <i class="cine-scroll-line" aria-hidden="true"></i>
+          </a>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           SCENE 2 — ÉLARA 3D LAPTOP (Warm Ivory #FDF7EB)
+           Lid opens proportionally 0% → 100% strictly scrubbed to scroll.
+           ================================================================ -->
+      <section id="scene-elara" class="cine-scene cine-elara">
+        <div class="cine-elara-inner">
+          <!-- Fallback 2.5D hinged laptop (no-WebGL / reduced motion) -->
+          <div class="cine-elara-fallback" aria-hidden="true">
+            <div class="cine-fb-laptop">
+              <div class="cine-fb-lid" id="cine-fallback-lid">
+                <img src="/protefolio-7pstudio/projects/elara-preview.jpg" alt="ÉLARA Atelier" />
+              </div>
+              <div class="cine-fb-base"></div>
+            </div>
+          </div>
+
+          <div class="cine-elara-copy" id="cine-elara-copy">
+            <span class="cine-chapter-kicker" data-ci="elaraKicker">01 · عرض تفاعلي مختار</span>
+            <span class="cine-status-chip is-demo" data-ci="elaraStatus">نموذج عرض تفاعلي حي</span>
+            <h2 class="cine-scene-h2" data-ci="elaraTitle">دار إيلارا للأزياء</h2>
+            <p class="cine-scene-desc" data-ci="elaraDesc">تجربة متجر أزياء بأسلوب هادئ وبسيط. فيه مجموعات موسمية، إنترو سينمائي بـ Three.js، تبديل بين العربي والإنجليزي، سلة تسوق، وبحث سريع ⌘K.</p>
+
+            <div class="cine-scene-actions">
+              <a href="https://elara-omardemo.vercel.app/" target="_blank" rel="noopener noreferrer" class="cine-btn is-solid-dark">
+                <span data-ci="elaraLive">افتح الموقع الحي</span>
+                <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+              </a>
+              <button type="button" class="cine-btn is-outline-light" data-cine-case="elara">
+                <span data-ci="elaraDetails">تفاصيل المشروع</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="cine-hinge-meter" aria-hidden="true">
+            <span data-ci="elaraHint">مرّر عشان اللاب توب يفتح</span>
+            <strong id="cine-elara-pct">0%</strong>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           SCENE 3 — WAZAKKIR 3D MOBILE (Deep Emerald #08231C)
+           Genuine Wazakkir screens transition Home → Quran Mushaf on scroll.
+           ================================================================ -->
+      <section id="scene-wazakkir" class="cine-scene cine-wazakkir">
+        <div class="cine-waz-inner">
+          <!-- Fallback realistic phone mockup (no-WebGL / reduced motion) -->
+          <div class="cine-waz-fallback" aria-hidden="true">
+            <div class="cine-fb-phone">
+              <img src="/protefolio-7pstudio/projects/wazakkir-home.png" alt="Wazakkir Home" id="cine-fallback-ph-home" />
+              <img src="/protefolio-7pstudio/projects/wazakkir-quran.png" alt="Wazakkir Quran" id="cine-fallback-ph-quran" />
+            </div>
+          </div>
+
+          <div class="cine-waz-copy" id="cine-wazakkir-copy">
+            <span class="cine-chapter-kicker is-emerald" data-ci="wazakkirKicker">02 · تطبيق مجاني · صدقة جارية</span>
+            <span class="cine-status-chip is-charity" data-ci="wazakkirStatus">متاح للتحميل مجاناً (Android APK)</span>
+            <h2 class="cine-scene-h2 is-light" data-ci="wazakkirTitle">تطبيق وَذَكِّرْ</h2>
+            <p class="cine-scene-desc is-light" data-ci="wazakkirDesc">قرآن كريم، أذكار يومية، مواقيت الصلاة، واتجاه القبلة في مكان واحد هادي وسهل القراءة. عملناه لوجه الله ومجاني تماماً، ونتمنى يكون صدقة جارية لينا ولكل اللي يشاركه.</p>
+            <p class="cine-waz-note">
+              <i class="fa-solid fa-heart" aria-hidden="true"></i>
+              <span data-ci="wazakkirNote">التطبيق عمل خيري مجاني ومفصول عن المشاريع التجارية.</span>
+            </p>
+
+            <div class="cine-scene-actions">
+              <a href="https://www.mediafire.com/file/ztu0vdsbajopyph/Wazakkir.apk/file" target="_blank" rel="noopener noreferrer" class="cine-btn is-emerald">
+                <i class="fa-solid fa-download" aria-hidden="true"></i>
+                <span data-ci="wazakkirDownload">تحميل التطبيق (APK)</span>
+              </a>
+              <button type="button" class="cine-btn is-ghost-light" data-cine-case="wazakkir">
+                <span data-ci="wazakkirDetails">تفاصيل التطبيق</span>
+              </button>
+            </div>
+
+            <div class="cine-waz-screen-tag">
+              <i class="fa-solid fa-mobile-screen" aria-hidden="true"></i>
+              <span id="cine-waz-screen-label">الشاشة الرئيسية والأذكار</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           SCENE 4 — PINNED HORIZONTAL 9-PROJECT GALLERY
+           Vertical scroll drives smooth 3D horizontal carousel (reversible).
+           ================================================================ -->
+      <section id="scene-work" class="cine-scene cine-gallery-section" tabindex="-1">
+        <div class="cine-gal-shell">
+          <div class="cine-gal-head">
+            <div class="cine-gal-head-copy">
+              <span class="cine-chapter-kicker" data-ci="workKicker">03 · المعرض الكامل</span>
+              <h2 class="cine-gal-h2" data-ci="workTitle">كل المشاريع التسعة.</h2>
+            </div>
+
+            <div class="cine-gal-controls-top">
+              <div class="cine-filter-bar" role="group" aria-label="Filter projects">
+                <button type="button" class="cine-filter-btn is-active" data-filter="all" aria-pressed="true" data-ci="filterAll">الكل (9)</button>
+                <button type="button" class="cine-filter-btn" data-filter="web" aria-pressed="false" data-ci="filterWeb">مواقع ومتاجر</button>
+                <button type="button" class="cine-filter-btn" data-filter="3d" aria-pressed="false" data-ci="filter3d">تجارب 3D</button>
+                <button type="button" class="cine-filter-btn" data-filter="app" aria-pressed="false" data-ci="filterApp">تطبيق أندرويد</button>
+                <button type="button" class="cine-filter-btn" data-filter="demo" aria-pressed="false" data-ci="filterDemo">ديمو تفاعلي</button>
+              </div>
+              <div class="cine-gal-counter" id="cine-gallery-counter" dir="ltr"><strong>01</strong> <span>/ 09</span></div>
+            </div>
+          </div>
+
+          <div class="cine-gallery-stage" id="cine-gallery-stage">
+            <div class="cine-gallery-track" id="cine-gallery-track"></div>
+          </div>
+
+          <div class="cine-gal-footer">
+            <div class="cine-gal-active-info">
+              <span id="cine-gal-active-cat" class="cine-gal-active-cat"></span>
+              <strong id="cine-gal-active-title"></strong>
+              <p id="cine-gal-active-desc"></p>
+            </div>
+
+            <div class="cine-gal-rail-wrap">
+              <div class="cine-gal-thumbs" id="cine-gallery-thumbs"></div>
+              <div class="cine-gal-progress-rail" aria-hidden="true">
+                <div class="cine-gal-progress-fill" id="cine-gallery-progress-fill"></div>
+                <span class="cine-gal-orbit-dot" id="cine-gal-orbit-dot"></span>
+              </div>
+            </div>
+
+            <div class="cine-gal-nav-btns">
+              <a href="#" target="_blank" rel="noopener noreferrer" id="cine-gal-active-live" class="cine-btn-mini is-primary">
+                <span>معاينة حية</span>
+                <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+              </a>
+              <button type="button" id="cine-gal-active-details" class="cine-btn-mini" data-ci="galleryDetails">التفاصيل</button>
+              <button type="button" id="cine-gal-prev" class="cine-icon-round is-dark" aria-label="المشروع السابق">
+                <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+              </button>
+              <button type="button" id="cine-gal-next" class="cine-icon-round is-dark" aria-label="المشروع التالي">
+                <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           SCENE 5A — SERVICES (Distinct Visual Interaction Per Service)
+           ================================================================ -->
+      <section id="scene-services" class="cine-band cine-services-band">
+        <div class="cine-wrap">
+          <div class="cine-sec-head is-dark">
+            <div>
+              <span class="cine-chapter-kicker" data-ci="servicesKicker">04 · الخدمات</span>
+              <h2 class="cine-sec-h2" data-ci="servicesTitle">اللي بننفّذه فعلياً.</h2>
+            </div>
+            <p class="cine-sec-sub" data-ci="servicesSub">بنشتغل معاك مباشرة من أول تفهم الفكرة لحد التسليم، بنطاق عمل واضح متفق عليه من البداية.</p>
+          </div>
+
+          <div class="cine-srv-grid">
+            <div class="cine-srv-list" id="cine-srv-list"></div>
+            <div class="cine-srv-stage" id="cine-srv-stage"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           SCENE 5B — 6-STEP WORKING PROCESS (Scroll-Driven Progression)
+           ================================================================ -->
+      <section id="scene-process" class="cine-band cine-process-band">
+        <div class="cine-wrap">
+          <div class="cine-sec-head is-light">
+            <div>
+              <span class="cine-chapter-kicker is-dark-ink" data-ci="processKicker">05 · طريقة الشغل</span>
+              <h2 class="cine-sec-h2 is-dark-ink" data-ci="processTitle">ست خطوات واضحة من الفكرة للتسليم.</h2>
+            </div>
+            <p class="cine-sec-sub is-dark-ink" data-ci="processSub">عشان تبقى عارف مشروعك في أنهي مرحلة طول الوقت من غير مفاجآت.</p>
+          </div>
+
+          <div class="cine-proc-track-wrap">
+            <div class="cine-proc-rail" id="cine-proc-rail"></div>
+            <div class="cine-proc-bar" aria-hidden="true">
+              <div class="cine-proc-fill" id="cine-proc-fill"></div>
+              <span class="cine-proc-orb" id="cine-proc-orb"></span>
+            </div>
+          </div>
+
+          <div class="cine-proc-detail" id="cine-proc-detail"></div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           SCENE 6 — PARTNERS (Equal Split + Orbital Axis)
+           Omar Mohamed (https://engomar.tech/) & Mostafa Gad
+           ================================================================ -->
+      <section id="scene-partners" class="cine-band cine-partners-band">
+        <div class="cine-wrap">
+          <div class="cine-sec-head is-dark is-centered">
+            <span class="cine-chapter-kicker" data-ci="partnersKicker">06 · خلف الاستوديو</span>
+            <h2 class="cine-sec-h2" data-ci="partnersTitle">الشركاء.</h2>
+            <p class="cine-sec-sub" data-ci="partnersSub">شخصين بيشتغلوا معاك بنفسهم — من التصميم والكود لحد المتابعة.</p>
+          </div>
+
+          <div class="cine-partners-stage" id="cine-partners-stage"></div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           SCENE 7 — SOCIAL PROOF (Verified Client Reviews ≠ TikTok Feed)
+           ================================================================ -->
+      <section id="scene-proof" class="cine-band cine-proof-band">
+        <div class="cine-wrap">
+          <div class="cine-sec-head is-light">
+            <div>
+              <span class="cine-chapter-kicker is-dark-ink" data-ci="proofKicker">07 · آراء حقيقية</span>
+              <h2 class="cine-sec-h2 is-dark-ink" data-ci="proofTitle">كلام الناس اللي اشتغلنا معاهم.</h2>
+            </div>
+          </div>
+
+          <div id="cine-client-review-stage" class="cine-rev-stage"></div>
+
+          <div class="cine-tiktok-block">
+            <div class="cine-tiktok-head">
+              <div>
+                <span class="cine-chapter-kicker is-dark-ink" data-ci="socialKicker">تعليقات تيك توك</span>
+                <h3 class="cine-tiktok-h3" data-ci="socialTitle">من متابعي @7p.studio6.</h3>
+                <p class="cine-tiktok-note" data-ci="socialNote">تعليقات حقيقية من مجتمع تيك توك، منفصلة عن تقييمات عملاء المشاريع.</p>
+              </div>
+              <a href="https://www.tiktok.com/@7p.studio6" target="_blank" rel="noopener noreferrer" class="cine-btn is-outline-light">
+                <i class="fa-brands fa-tiktok" aria-hidden="true"></i>
+                <span data-ci="socialCta">تابعنا على تيك توك</span>
+              </a>
+            </div>
+            <div id="cine-tiktok-grid" class="cine-tik-grid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           SCENE 8A — FULL 4-STEP PROJECT ESTIMATOR (Zero Fake Pricing)
+           Re-integrated seamlessly with preserved src/motion/estimator.js
+           ================================================================ -->
+      <section id="scene-estimator" class="cine-band cine-estimator-band">
+        <div class="cine-wrap">
+          <div class="cine-sec-head is-dark">
+            <div>
+              <span class="cine-chapter-kicker" data-ci="estimatorKicker">08 · تقدير المشروع</span>
+              <h2 class="cine-sec-h2" data-ci="estimatorTitle">حدّد مواصفات مشروعك.</h2>
+            </div>
+            <p class="cine-sec-sub" data-ci="estimatorDesc">اختار نوع الموقع، المميزات، والوتيرة المناسبة ليك وهتلاقي ملخص واضح ومدة تقديرية جاهزين للإرسال على واتساب. السعر النهائي بيتحدد بعد ما نراجع التفاصيل معاك.</p>
+          </div>
+
+          <div id="estimator-workbench" class="cine-est-grid">
+            <div class="cine-est-main">
+              <div class="est-stepper" role="tablist" aria-label="Estimator steps">
+                <button type="button" class="est-step-tab is-active" data-step-target="1" role="tab" aria-selected="true">
+                  <span>01</span><b data-ci="estStep1Short">النوع</b>
+                </button>
+                <button type="button" class="est-step-tab" data-step-target="2" role="tab" aria-selected="false">
+                  <span>02</span><b data-ci="estStep2Short">المميزات</b>
+                </button>
+                <button type="button" class="est-step-tab" data-step-target="3" role="tab" aria-selected="false">
+                  <span>03</span><b data-ci="estStep3Short">السرعة</b>
+                </button>
+                <button type="button" class="est-step-tab" data-step-target="4" role="tab" aria-selected="false">
+                  <span>04</span><b data-ci="estStep4Short">المراجعة</b>
+                </button>
+              </div>
+
+              <!-- Step 1: Project Type -->
+              <div class="est-panel is-active" data-step-panel="1">
+                <h3 class="est-panel-title" data-ci="estStep1Title">نوع المشروع إيه؟</h3>
+                <div class="est-options-stack">
+                  <button type="button" class="est-option-row is-active" data-type-id="landing" data-name-ar="صفحة هبوط تسويقية" data-name-en="Marketing Landing Page" aria-pressed="true">
+                    <span class="est-opt-check"></span>
+                    <span class="est-opt-copy"><strong data-ci="estType1Name">صفحة هبوط تسويقية</strong><small data-ci="estType1Desc">عرض مركز لخدمة أو منتج بمسار تواصل واضح</small></span>
+                  </button>
+                  <button type="button" class="est-option-row" data-type-id="ecommerce" data-name-ar="متجر إلكتروني وسلة مبيعات" data-name-en="E-Commerce Store & Cart" aria-pressed="false">
+                    <span class="est-opt-check"></span>
+                    <span class="est-opt-copy"><strong data-ci="estType2Name">متجر إلكتروني وسلة مبيعات</strong><small data-ci="estType2Desc">كتالوج منتجات وفلاتر وطلب مباشر عبر واتساب</small></span>
+                  </button>
+                  <button type="button" class="est-option-row" data-type-id="corporate" data-name-ar="موقع بيزنس أو شركة" data-name-en="Business Website" aria-pressed="false">
+                    <span class="est-opt-check"></span>
+                    <span class="est-opt-copy"><strong data-ci="estType3Name">موقع بيزنس أو شركة</strong><small data-ci="estType3Desc">تعريف واضح بالخدمات والأعمال والتواصل</small></span>
+                  </button>
+                  <button type="button" class="est-option-row" data-type-id="menu" data-name-ar="منيو مطعم أو كافيه (QR)" data-name-en="Restaurant / Cafe QR Menu" aria-pressed="false">
+                    <span class="est-opt-check"></span>
+                    <span class="est-opt-copy"><strong data-ci="estType4Name">منيو مطعم أو كافيه (QR)</strong><small data-ci="estType4Desc">منيو سريعة للموبايل بأصناف وأسعار وطلب واتساب</small></span>
+                  </button>
+                  <button type="button" class="est-option-row" data-type-id="bugfix" data-name-ar="إصلاح وصيانة موقع حالي" data-name-en="Fix & Maintain Existing Site" aria-pressed="false">
+                    <span class="est-opt-check"></span>
+                    <span class="est-opt-copy"><strong data-ci="estType5Name">إصلاح وصيانة موقع حالي</strong><small data-ci="estType5Desc">حل مشاكل العرض والسرعة والأخطاء البرمجية</small></span>
+                  </button>
+                </div>
+                <div class="est-panel-nav">
+                  <span></span>
+                  <button type="button" class="cine-btn is-champagne" data-est-next><span data-ci="estNextBtn">التالي</span></button>
+                </div>
+              </div>
+
+              <!-- Step 2: Features -->
+              <div class="est-panel" data-step-panel="2">
+                <h3 class="est-panel-title" data-ci="estStep2Title">المميزات اللي محتاجها</h3>
+                <div class="est-features-grid">
+                  <button type="button" class="est-feature-toggle is-checked" data-feature-id="whatsapp" data-name-ar="ربط واتساب مباشر للطلبات" data-name-en="Direct WhatsApp Flow" aria-pressed="true">
+                    <span class="est-feat-box"><i class="fa-solid fa-check"></i></span>
+                    <span data-ci="estFeat1">ربط واتساب مباشر للطلبات</span>
+                  </button>
+                  <button type="button" class="est-feature-toggle is-checked" data-feature-id="responsive" data-name-ar="تجاوب دقيق مع شاشات الموبايل" data-name-en="Mobile Responsiveness" aria-pressed="true">
+                    <span class="est-feat-box"><i class="fa-solid fa-check"></i></span>
+                    <span data-ci="estFeat2">تجاوب دقيق مع شاشات الموبايل</span>
+                  </button>
+                  <button type="button" class="est-feature-toggle is-checked" data-feature-id="speed" data-name-ar="تحسين الأداء وسرعة التحميل" data-name-en="Performance Optimization" aria-pressed="true">
+                    <span class="est-feat-box"><i class="fa-solid fa-check"></i></span>
+                    <span data-ci="estFeat3">تحسين الأداء وسرعة التحميل</span>
+                  </button>
+                  <button type="button" class="est-feature-toggle" data-feature-id="three3d" data-name-ar="عناصر ومشاهد 3D (Three.js)" data-name-en="3D WebGL Scenes" aria-pressed="false">
+                    <span class="est-feat-box"><i class="fa-solid fa-check"></i></span>
+                    <span data-ci="estFeat4">عناصر ومشاهد 3D (Three.js)</span>
+                  </button>
+                  <button type="button" class="est-feature-toggle" data-feature-id="hosting" data-name-ar="إعداد الدومين والاستضافة" data-name-en="Domain & Hosting" aria-pressed="false">
+                    <span class="est-feat-box"><i class="fa-solid fa-check"></i></span>
+                    <span data-ci="estFeat5">إعداد الدومين والاستضافة</span>
+                  </button>
+                  <button type="button" class="est-feature-toggle" data-feature-id="seo" data-name-ar="تهيئة أساسية لمحركات البحث (SEO)" data-name-en="Essential SEO" aria-pressed="false">
+                    <span class="est-feat-box"><i class="fa-solid fa-check"></i></span>
+                    <span data-ci="estFeat6">تهيئة أساسية لمحركات البحث (SEO)</span>
+                  </button>
+                </div>
+                <div class="est-panel-nav">
+                  <button type="button" class="cine-btn is-ghost-light" data-est-prev><span data-ci="estPrevBtn">رجوع</span></button>
+                  <button type="button" class="cine-btn is-champagne" data-est-next><span data-ci="estNextBtn">التالي</span></button>
+                </div>
+              </div>
+
+              <!-- Step 3: Delivery Pace -->
+              <div class="est-panel" data-step-panel="3">
+                <h3 class="est-panel-title" data-ci="estStep3Title">الوتيرة اللي تناسبك</h3>
+                <div class="est-options-stack">
+                  <button type="button" class="est-option-row is-active" data-speed="standard" aria-pressed="true">
+                    <span class="est-opt-check"></span>
+                    <span class="est-opt-copy"><strong data-ci="estSpeedStdTitle">تنفيذ قياسي</strong><small data-ci="estSpeedStdDays">جدول متزن بيدي التصميم والاختبار حقهم</small></span>
+                  </button>
+                  <button type="button" class="est-option-row" data-speed="express" aria-pressed="false">
+                    <span class="est-opt-check"></span>
+                    <span class="est-opt-copy"><strong data-ci="estSpeedExpTitle">أولوية عاجلة</strong><small data-ci="estSpeedExpDays">جدول مضغوط حسب التفرغ المتاح</small></span>
+                  </button>
+                </div>
+                <div class="est-panel-nav">
+                  <button type="button" class="cine-btn is-ghost-light" data-est-prev><span data-ci="estPrevBtn">رجوع</span></button>
+                  <button type="button" class="cine-btn is-champagne" data-est-next><span data-ci="estNextBtn">التالي</span></button>
+                </div>
+              </div>
+
+              <!-- Step 4: Review -->
+              <div class="est-panel" data-step-panel="4">
+                <h3 class="est-panel-title" data-ci="estStep4Title">راجع الملخص قبل الإرسال</h3>
+                <dl id="est-review-mount" class="est-review-list"></dl>
+                <div class="est-panel-nav">
+                  <button type="button" class="cine-btn is-ghost-light" data-est-prev><span data-ci="estPrevBtn">رجوع</span></button>
+                  <span></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Live Real-Time Summary Sidebar -->
+            <aside class="cine-est-summary">
+              <div class="cine-sum-head">
+                <strong data-ci="sumHeader">ملخص طلبك</strong>
+                <code id="sum-quote-id">#7P-Q0000</code>
+              </div>
+
+              <dl class="cine-sum-rows">
+                <div><dt data-ci="sumScope">النوع</dt><dd id="sum-val-scope">—</dd></div>
+                <div><dt data-ci="sumDelivery">المدة التقديرية</dt><dd id="sum-val-delivery">—</dd></div>
+                <div><dt data-ci="sumSpeed">الوتيرة</dt><dd id="sum-val-speed">—</dd></div>
+                <div><dt data-ci="sumStack">التقنيات المقترحة</dt><dd id="sum-val-stack" class="mono">—</dd></div>
+              </dl>
+
+              <div class="cine-sum-features">
+                <span data-ci="sumFeatures">المميزات</span>
+                <div id="sum-tags-wrap" class="cine-sum-tags"></div>
+              </div>
+
+              <p class="cine-sum-note" data-ci="sumPricingNote">الأداة دي بتطلع مدة تقديرية وملخص جاهز؛ السعر النهائي بيتفق عليه بعد مراجعة التفاصيل.</p>
+
+              <div class="cine-sum-actions">
+                <a href="https://wa.me/201515047449" target="_blank" rel="noopener noreferrer" id="sum-wa-btn" class="cine-btn is-champagne is-full">
+                  <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
+                  <span data-ci="sumWaBtn">ابعت الملخص على واتساب</span>
+                </a>
+                <div class="cine-sum-sub-actions">
+                  <button type="button" id="sum-copy-btn" class="cine-btn is-ghost-light">
+                    <i class="fa-regular fa-copy" aria-hidden="true"></i>
+                    <span data-ci="sumCopyBtn">نسخ الملخص</span>
+                  </button>
+                  <button type="button" id="sum-save-btn" class="cine-btn is-ghost-light">
+                    <i class="fa-regular fa-file-lines" aria-hidden="true"></i>
+                    <span data-ci="sumSaveBtn">حفظ كملف نصي</span>
+                  </button>
+                </div>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           SCENE 8B — FINAL ORBIT & CONTACT (Warm Ivory #FDF7EB)
+           Signature champagne sphere returns to its resting emblem orbit.
+           ================================================================ -->
+      <section id="scene-contact" class="cine-band cine-contact-band">
+        <div class="cine-wrap">
+          <div class="cine-contact-hero">
+            <div class="cine-final-orbit" aria-hidden="true">
+              <div class="cine-final-orbit-ring" id="cine-final-orbit-ring">
+                <div class="cine-final-orbit-dot-wrap" id="cine-final-orbit-dot">
+                  <span class="cine-final-sphere"></span>
+                </div>
+              </div>
+              <img src="/protefolio-7pstudio/brand/monogram-orbit-black.png?v=6" alt="" class="cine-final-emblem" />
+            </div>
+
+            <div class="cine-contact-headline">
+              <span class="cine-chapter-kicker is-dark-ink" data-ci="contactKicker">09 · البداية من هنا</span>
+              <h2 class="cine-contact-h2" data-ci="contactTitle">عندك فكرة مشروع؟</h2>
+              <p class="cine-sec-sub is-dark-ink" data-ci="contactDesc">ابعتلنا على واتساب مباشرة أو اكتب تفاصيل فكرتك هنا وهنرد عليك بسرعة.</p>
+              <div class="cine-scene-actions">
+                <a href="https://wa.me/201515047449" target="_blank" rel="noopener noreferrer" class="cine-btn is-solid-dark cine-wa-link">
+                  <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
+                  <span data-ci="contactPrimaryBtn">احكيلنا عنها</span>
+                </a>
+                <a href="#scene-estimator" class="cine-btn is-outline-light">
+                  <span data-ci="navEstimator">تقدير المشروع</span>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <div class="cine-contact-grid">
+            <div class="cine-channels">
+              <div class="cine-channel-row">
+                <div>
+                  <span data-ci="cWaLabel">واتساب / هاتف</span>
+                  <a href="https://wa.me/201515047449" target="_blank" rel="noopener noreferrer" class="cine-wa-link" dir="ltr">01515047449</a>
+                </div>
+                <button type="button" class="copy-btn cine-icon-round" data-copy="01515047449" aria-label="Copy WhatsApp number">
+                  <i class="fa-regular fa-copy" aria-hidden="true"></i>
+                </button>
+              </div>
+              <div class="cine-channel-row">
+                <div>
+                  <span data-ci="cEmailLabel">البريد الإلكتروني</span>
+                  <a href="mailto:contact@7pstudio.tech" dir="ltr">contact@7pstudio.tech</a>
+                </div>
+                <button type="button" class="copy-btn cine-icon-round" data-copy="contact@7pstudio.tech" aria-label="Copy email">
+                  <i class="fa-regular fa-copy" aria-hidden="true"></i>
+                </button>
+              </div>
+              <div class="cine-channel-row">
+                <div>
+                  <span data-ci="cInstaLabel">إنستجرام</span>
+                  <a href="https://www.instagram.com/7p__studio" target="_blank" rel="noopener noreferrer" dir="ltr">@7p__studio</a>
+                </div>
+                <a href="https://www.instagram.com/7p__studio" target="_blank" rel="noopener noreferrer" class="cine-icon-round" aria-label="Open Instagram">
+                  <i class="fa-brands fa-instagram" aria-hidden="true"></i>
+                </a>
+              </div>
+              <div class="cine-channel-row">
+                <div>
+                  <span data-ci="cTiktokLabel">تيك توك</span>
+                  <a href="https://www.tiktok.com/@7p.studio6" target="_blank" rel="noopener noreferrer" dir="ltr">@7p.studio6</a>
+                </div>
+                <a href="https://www.tiktok.com/@7p.studio6" target="_blank" rel="noopener noreferrer" class="cine-icon-round" aria-label="Open TikTok">
+                  <i class="fa-brands fa-tiktok" aria-hidden="true"></i>
+                </a>
+              </div>
+            </div>
+
+            <form id="portfolio-contact-form" class="cine-contact-form" novalidate>
+              <div class="cine-field">
+                <label for="form-name" data-ci="formNameLabel">الاسم</label>
+                <input type="text" id="form-name" name="name" data-ci-ph="formNamePh" placeholder="اسمك الكريم" autocomplete="name" required />
+                <span class="cine-field-err" id="err-name" role="alert"></span>
+              </div>
+              <div class="cine-field">
+                <label for="form-contact" data-ci="formContactLabel">رقم واتساب أو البريد الإلكتروني</label>
+                <input type="text" id="form-contact" name="contact" data-ci-ph="formContactPh" placeholder="01XXXXXXXXX أو name@example.com" required />
+                <span class="cine-field-err" id="err-contact" role="alert"></span>
+              </div>
+              <div class="cine-field">
+                <label for="form-message" data-ci="formMsgLabel">تفاصيل المشروع</label>
+                <textarea id="form-message" name="message" rows="4" data-ci-ph="formMsgPh" placeholder="احكيلنا باختصار عن الموقع أو الفكرة..." required></textarea>
+                <span class="cine-field-err" id="err-message" role="alert"></span>
+              </div>
+
+              <div id="form-feedback-banner" class="cine-form-banner" role="status" aria-live="polite"></div>
+
+              <button type="submit" id="form-submit-btn" class="cine-btn is-solid-dark is-full">
+                <span data-ci="formSubmitBtn">ابعت التفاصيل</span>
+              </button>
+
+              <p class="cine-form-note">
+                <span data-ci="formPrivacyNote">البيانات بتستخدم فقط للرد على طلبك.</span>
+                <button type="button" id="open-privacy-btn" class="cine-link-inline" data-ci="privacyLink">سياسة الخصوصية</button>
+              </p>
+            </form>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Editorial Footer -->
+    <footer class="cine-footer">
+      <div class="cine-wrap">
+        <div class="cine-footer-top">
+          <div class="cine-footer-brand">
+            <span class="cine-footer-mark" data-cine-mark data-variant="dark"></span>
+            <div class="cine-footer-wordmark">7P Studio</div>
+            <p data-ci="footerBlurb">استوديو مستقل لتصميم وتطوير المواقع والتجارب الرقمية في مصر.</p>
+          </div>
+
+          <div class="cine-footer-col">
+            <h4 data-ci="footerNavHead">الأقسام</h4>
+            <a href="#scene-work" data-ci="navWork">الأعمال</a>
+            <a href="#scene-services" data-ci="navServices">الخدمات</a>
+            <a href="#scene-process" data-ci="navProcess">المراحل</a>
+            <a href="#scene-estimator" data-ci="navEstimator">تقدير المشروع</a>
+          </div>
+
+          <div class="cine-footer-col">
+            <h4 data-ci="footerSocialHead">التواصل</h4>
+            <a href="https://wa.me/201515047449" target="_blank" rel="noopener noreferrer" class="cine-wa-link">WhatsApp · 01515047449</a>
+            <a href="mailto:contact@7pstudio.tech">contact@7pstudio.tech</a>
+            <a href="https://www.instagram.com/7p__studio" target="_blank" rel="noopener noreferrer">Instagram · @7p__studio</a>
+            <a href="https://www.tiktok.com/@7p.studio6" target="_blank" rel="noopener noreferrer">TikTok · @7p.studio6</a>
+          </div>
+
+          <div class="cine-footer-col">
+            <h4 data-ci="footerPartnersHead">الشركاء</h4>
+            <a href="https://engomar.tech/" target="_blank" rel="noopener noreferrer">عمر محمد — Omar Mohamed ↗</a>
+            <span>مصطفى جاد — Mostafa Gad</span>
+            <button type="button" id="footer-privacy-btn" class="cine-footer-btn-link" data-ci="privacyLink">سياسة الخصوصية</button>
+          </div>
+        </div>
+
+        <div class="cine-footer-bottom">
+          <span data-ci="footerCopy">© 2026 7P Studio — جميع الحقوق محفوظة.</span>
+          <div class="cine-footer-end-actions">
+            <button type="button" id="cine-replay-btn" class="cine-footer-btn-link" data-ci="replayCinematic">ارجع للبداية</button>
+            <button type="button" id="cine-back-top" class="cine-footer-btn-link">
+              <span data-ci="backToTop">للأعلى</span> ↑
+            </button>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Case Study Drawer -->
+    <div id="cine-case-drawer" class="cine-modal-backdrop" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Project Case Study">
+      <div class="cine-drawer-panel">
+        <button type="button" id="cine-case-close" class="cine-drawer-close" aria-label="Close case study">
+          <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+        </button>
+        <div id="cine-case-body" class="cine-case-body"></div>
+      </div>
+    </div>
+
+    <!-- Privacy Modal -->
+    <div id="privacy-modal" class="cine-modal-backdrop" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="privacy-modal-title">
+      <div class="cine-privacy-panel">
+        <button type="button" id="close-privacy-btn" class="cine-drawer-close" aria-label="Close privacy policy">
+          <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+        </button>
+        <h2 id="privacy-modal-title" data-ci="privacyTitle">سياسة الخصوصية واستخدام البيانات</h2>
+        <p data-ci="privacyP1">نوضح لك بشفافية كيف تُعالج بياناتك عند استخدام موقع 7P Studio:</p>
+        <ul>
+          <li data-ci="privacyItem1"><strong>بيانات نموذج التواصل:</strong> عند إرسال طلبك من النموذج، تُرسل البيانات (الاسم، وسيلة التواصل، والتفاصيل) إلى واجهة الاستوديو الخاصة (/api/contact وقاعدة بيانات Supabase الخاصة بـ 7P Studio) حتى يتمكن الفريق من الرد عليك.</li>
+          <li data-ci="privacyItem2"><strong>التواصل عبر واتساب:</strong> عند اختيار زر واتساب أو إرسال ملخص الحاسبة، يتم نقلك إلى تطبيق واتساب برسالة جاهزة لا تُرسل إلا بموافقتك.</li>
+          <li data-ci="privacyItem3"><strong>التخزين المحلي والإحصاءات:</strong> نستخدم LocalStorage لحفظ تفضيل اللغة والمظهر وتسجيل عدادات استخدام أساسية لتحسين العرض. لا نستخدم كوكيز إعلانية ولا نبيع بياناتك لأي طرف ثالث.</li>
+        </ul>
+        <button type="button" id="confirm-privacy-btn" class="cine-btn is-solid-dark" data-ci="privacyClose">إغلاق</button>
+      </div>
+    </div>
+
+  </body>
+</html>
