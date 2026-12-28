@@ -111,3 +111,40 @@ Removed the previous orange/amber/liquid-glass identity completely and built a m
 | `admin/` | `199.58 kB` JS / `35.38 kB` CSS | unchanged |
 
 *(Note: Lighthouse CLI score was not run in this environment; no fabricated Lighthouse numbers are reported.)*
+
+
+---
+
+## 7. Critical Design Recovery (`redesign/recovery-concept` — Approved Full Build)
+
+Following the visual review of the initial v2.0 layout, a complete visual and experiential recovery was executed on the isolated branch `redesign/recovery-concept` while preserving **100% of business data, integrations, `/admin/`, and backups** (`v1-baseline` / `backup/v1-baseline` at `437553f`, `main` at `79eca6f`).
+
+### Creative Direction & Key Recovery Changes
+- **Agency Benchmarking:** Studied **Dogstudio**, **Obys**, **Studio Freight**, **++hellohello**, and **Blackbook** — shifting from a flat document layout to an image-led, kinetic, compact Black (`#0C0C0C`) × Charcoal (`#222222`) × Warm Sand (`#C8BBA7`) × Soft Ivory (`#F2EDE4`) experience.
+- **Refined Typography:** Switched Arabic display headlines from heavy `Alexandria 700` to balanced `IBM Plex Sans Arabic 500–600`, paired with `Space Grotesk` / `Manrope` for Latin and `JetBrains Mono` for indices/technical metadata.
+- **Continuous Intro → Hero:** Skippable ~2.0s session-based brand sequence (`src/recovery/conceptIntro.js`) assembling the folded-ribbon mark, `7P STUDIO` wordmark, and 4 real project plates straight into the layered Hero centerpiece (`src/recovery/conceptHero.js`) with pointer parallax and scroll-linked depth.
+- **Floating Capsule Navigation:** Translucent pill header with scrolled top fade scrim, active section indicator via `IntersectionObserver`, `AR | EN` switcher, Dark/Light toggle, primary CTA, and fullscreen mobile menu drawer.
+- **Full 9-Project Pinned Showcase (`src/recovery/conceptShowcase.js`):** Viewport-pinned `clip-path` mask deck on desktop (snappy dynamic track height recalculated per filter), clean non-overlapping filter bar (`All 9`, `Web & Stores`, `3D`, `Android App`, `Demo`), instant 9-item thumbnail jump bar (horizontal scroll on mobile), swipe support, unobstructed project screenshots, serene dual-phone framing for **Wazakkir** (kept explicitly free / Sadaqah Jariyah with no commercial pitch), honest demo badge for **XO PS**, and complete Case Study drawer preserving secondary screenshots (`aya.jpg`, `festival.jpg`, `elveranda.jpg`, `flowers-mobile.jpg`).
+- **Complete Remaining Sections (`src/recovery/recoverySections.js`):**
+  - Concise Studio Introduction split with dual parallax project plates (`Aya` + `Jardin Vivant` mobile).
+  - Interactive two-part Services showcase (`SERVICES_DATA`, 6 services including Android Apps) with sticky live preview on desktop and accessible accordion on mobile.
+  - Compact Warm Sand 6-stage interactive Process (`Discovery` → `Support`) with progress rail and stage visuals.
+  - Refined typographic Partners plates preserving **Omar Mohamed — عمر محمد** (`https://engomar.tech/`) and **Mostafa Gad — مصطفى جاد** (no fabricated URL, portrait, or bio).
+  - Single-featured Client Testimonials carousel (`VERIFIED_CLIENT_REVIEWS`) strictly separated from the compact 8-comment TikTok community strip (`TIKTOK_SOCIAL_FEEDBACK`) — **zero fake stars**.
+  - Refined 4-step Project Estimator (`src/motion/estimator.js`) with live quote ID, dynamic summary, suggested stack, WhatsApp message builder, Copy, `.txt` export, and **zero fake pricing**.
+  - Closing Contact experience preserving 3-field validation, `/api/contact`, Supabase REST (`leads`), `localStorage('7p_studio_leads_list')`, `BroadcastChannel('7p_studio_sync_channel')`, copy buttons, and Privacy Policy modal.
+  - Architectural Footer with monumental `7P STUDIO` wordmark, Replay Intro, Back to Top, Privacy Policy, and partner links.
+- **Floating Dock:** Fades in cleanly only after scrolling past the Hero fold so first-impression scroll hints remain unobstructed; mobile footer adds bottom clearance.
+
+### Visual QA Fixes Applied & Verified
+1. Fixed `.cx-band-contrast` missing `--c-bg`, `--c-bg-soft`, `--c-pill-bg`, `--c-pill-border` overrides that caused dark-on-dark active testimonial tabs and arrow buttons.
+2. Removed corner overlay badges covering real screenshots (`ÉLARA` navbar / `Wazakkir` frame).
+3. Fixed mobile CSS Grid `1fr` blowout on `.cx-work-stage` (`minmax(0, 1fr)` + `min-width: 0`) caused by the nowrap 9-thumbnail strip, restoring both Wazakkir phones side-by-side and crisp `350px` canvas width on `390px` viewports.
+4. Verified LTR bidi visual X ordering on numeric counters (`01 / 09`: `x01=710.1`, `x09=751.5`).
+5. Verified floating dock clears hero scroll hint and mobile footer cleanly.
+
+### Production Build & Full Regression QA
+- **Build:** `npm run build` passed in **1.08s** (`dist/index.html` `51.37 kB` / `10.96 kB` gzip, `main.css` `67.57 kB` / `11.06 kB` gzip, `main.js` `145.73 kB` / `47.12 kB` gzip, `gsap-vendor.js` `112.82 kB` / `44.35 kB` gzip, `/admin/` built cleanly).
+- **Headless Chrome Suite (`qa_full_recovery.mjs`):** **17/17 checks PASSED**, **0 JS/console errors**, **0 broken images**, **0px horizontal overflow** across `360`, `390`, `430`, `768`, `1024`, `1440`, and `1920px`.
+- **Canonical URLs:** All 9 original project URLs verified in production JS bundle (`wazakkir`, `aya`, `rawnaq`, `elara`, `flowers-pi-two.vercel.app`, `festival-fivestar.vercel.app`, `kayan`, `elvaranda`, `demoplaystaion`).
+- **Backups:** `v1-baseline` / `backup/v1-baseline` (`437553f`) and `main` (`79eca6f` / `7pstudio.tech`) preserved untouched.
