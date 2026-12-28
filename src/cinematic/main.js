@@ -175,10 +175,10 @@ function initScrollScenes() {
 
   if (fineDesktop && !reduced) {
     lenisInstance = new Lenis({
-      duration: 0.90,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      duration: 0.36,
+      easing: (t) => 1 - Math.pow(1 - t, 3),
       smoothWheel: true,
-      wheelMultiplier: 0.98,
+      wheelMultiplier: 1.12,
       touchMultiplier: 0
     });
     window.__cineLenis = lenisInstance;
@@ -202,45 +202,45 @@ function initScrollScenes() {
       e.preventDefault();
       if (history.pushState) history.pushState(null, '', href);
       const scrollDest = target.parentElement?.classList?.contains('pin-spacer') ? target.parentElement : target;
-      if (lenisInstance) lenisInstance.scrollTo(scrollDest, { offset: 0, duration: 0.85 });
+      if (lenisInstance) lenisInstance.scrollTo(scrollDest, { offset: 0, duration: 0.55 });
       else scrollDest.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
     }
   });
 
   // -------------------------------------------------------------------------
-  // SCENE 1 — SCULPTURAL 3D HERO (radial ivory iris handoff into ÉLARA)
+  // SCENE 1 — SCULPTURAL 3D HERO (fast burst: Sphere → Laptop, then disappears!)
   // -------------------------------------------------------------------------
   const heroSec = document.getElementById('scene-hero');
   if (heroSec && !reduced) {
-    const heroScrollLen = window.innerWidth <= 860 ? '+=82%' : '+=96%';
+    const heroScrollLen = window.innerWidth <= 860 ? '+=54%' : '+=62%';
     ScrollTrigger.create({
       trigger: heroSec,
       start: 'top top',
       end: heroScrollLen,
       pin: true,
-      scrub: 0.3,
+      scrub: 0.08,
       anticipatePin: 1,
       onUpdate: (self) => {
         const p = self.progress;
         stageProgress.heroP = p;
-        // Zero-gap handoff: laptop blooms right inside the expanded sphere!
-        stageProgress.elaraP = p > 0.78 ? ((p - 0.78) / 0.22) * 0.10 : -1;
+        // Sphere bursts directly into laptop by p=0.68..1.0 (ZERO dead pause!)
+        stageProgress.elaraP = p > 0.68 ? ((p - 0.68) / 0.32) * 0.14 : -1;
         pushStage();
 
         if (heroOverlay) {
-          const fade = 1 - Math.min(1, p / 0.36);
+          const fade = 1 - Math.min(1, p / 0.34);
           heroOverlay.style.opacity = String(fade.toFixed(3));
-          heroOverlay.style.transform = `translate3d(0, ${(-p * 54).toFixed(1)}px, 0)`;
+          heroOverlay.style.transform = `translate3d(0, ${(-p * 48).toFixed(1)}px, 0)`;
           heroOverlay.style.pointerEvents = fade > 0.25 ? 'auto' : 'none';
         }
         setEmeraldWipe(0);
         setGlobalBg('#0C0C0C');
-        setIvoryWipe(Math.max(0, Math.min(1, (p - 0.42) / 0.46)));
+        setIvoryWipe(Math.max(0, Math.min(1, (p - 0.32) / 0.44)));
         syncHeaderAndDots();
       },
       onLeave: () => {
         stageProgress.heroP = 1;
-        stageProgress.elaraP = 0.10;
+        stageProgress.elaraP = 0.14;
         pushStage();
         setIvoryWipe(1);
         setGlobalBg('#FDF7EB');
@@ -256,18 +256,18 @@ function initScrollScenes() {
   }
 
   // -------------------------------------------------------------------------
-  // SCENE 2 — ÉLARA COMMERCIAL 3D LAPTOP (tight scroll, radial emerald wipe)
+  // SCENE 2 — ÉLARA 3D LAPTOP (opens immediately, snaps straight into Phone!)
   // -------------------------------------------------------------------------
   const elaraSec = document.getElementById('scene-elara');
   if (elaraSec) {
     if (!reduced) {
-      const elaraLen = window.innerWidth <= 860 ? '+=125%' : '+=148%';
+      const elaraLen = window.innerWidth <= 860 ? '+=76%' : '+=88%';
       ScrollTrigger.create({
         trigger: elaraSec,
         start: 'top top',
         end: elaraLen,
         pin: true,
-        scrub: 0.28,
+        scrub: 0.08,
         anticipatePin: 1,
         onEnter: () => { setIvoryWipe(1); setGlobalBg('#FDF7EB'); setHeaderPolarity('light'); },
         onEnterBack: () => {
@@ -278,39 +278,38 @@ function initScrollScenes() {
         },
         onUpdate: (self) => {
           const p = self.progress;
-          // Start from 0.08 so leaving Hero immediately picks up smoothly!
-          stageProgress.elaraP = 0.08 + p * 0.92;
-          if (p > 0.02) stageProgress.heroP = 1;
-          // Phone begins unfolding directly out of laptop's center during final 14%
-          stageProgress.wazakkirP = p > 0.86 ? ((p - 0.86) / 0.14) * 0.12 : -1;
+          // Immediate continuity: laptop starts already full & opening at p=0!
+          stageProgress.elaraP = 0.14 + p * 0.86;
+          if (p > 0.01) stageProgress.heroP = 1;
+          // Instant snap-morph into phone on the final flick (p > 0.84)
+          stageProgress.wazakkirP = p > 0.84 ? ((p - 0.84) / 0.16) * 0.22 : -1;
           pushStage();
 
-          // Reveal project copy cleanly alongside settling laptop (shared optical midline)
+          // Reveal project copy fast (by p=0.22) and clear fast on exit!
           if (elaraCopy) {
-            const reveal = Math.max(0, Math.min(1, (p - 0.36) / 0.16));
-            const exit = Math.max(0, Math.min(1, (p - 0.72) / 0.09));
+            const reveal = Math.max(0, Math.min(1, (p - 0.10) / 0.16));
+            const exit = Math.max(0, Math.min(1, (p - 0.72) / 0.10));
             const op = reveal * (1 - exit);
             elaraCopy.style.opacity = op.toFixed(3);
-            elaraCopy.style.transform = `translate3d(0, ${((1 - reveal) * 22 - exit * 18).toFixed(1)}px, 0)`;
+            elaraCopy.style.transform = `translate3d(0, ${((1 - reveal) * 18 - exit * 14).toFixed(1)}px, 0)`;
             elaraCopy.style.pointerEvents = op > 0.35 ? 'auto' : 'none';
           }
 
           if (fallbackLaptopLid) {
-            const openRatio = Math.max(0, Math.min(1, (p - 0.08) / 0.50));
+            const openRatio = Math.max(0, Math.min(1, p / 0.35));
             const deg = (1 - openRatio) * 76;
             fallbackLaptopLid.style.transform = `perspective(1100px) rotateX(${deg.toFixed(1)}deg)`;
           }
 
-          // Smooth radial emerald iris wipe (zero straight horizontal seam!)
           setIvoryWipe(1);
           setGlobalBg('#FDF7EB');
-          const wipeFrac = Math.max(0, Math.min(1, (p - 0.80) / 0.19));
+          const wipeFrac = Math.max(0, Math.min(1, (p - 0.78) / 0.20));
           setEmeraldWipe(wipeFrac);
           syncHeaderAndDots();
         },
         onLeave: () => {
           stageProgress.elaraP = 1.04;
-          stageProgress.wazakkirP = 0.12;
+          stageProgress.wazakkirP = 0.22;
           pushStage();
           setIvoryWipe(0);
           setEmeraldWipe(1);
@@ -332,39 +331,39 @@ function initScrollScenes() {
   }
 
   // -------------------------------------------------------------------------
-  // SCENE 3 — WAZAKKIR EXACT 19.5:9 3D SMARTPHONE (GLSL clean directional wipe)
+  // SCENE 3 — WAZAKKIR 19.5:9 SMARTPHONE (immediately crisp, direct into Gallery!)
   // -------------------------------------------------------------------------
   const wazSec = document.getElementById('scene-wazakkir');
   if (wazSec) {
-    const wazLen = window.innerWidth <= 860 ? '+=116%' : '+=128%';
+    const wazLen = window.innerWidth <= 860 ? '+=72%' : '+=82%';
     if (!reduced) {
       ScrollTrigger.create({
         trigger: wazSec,
         start: 'top top',
         end: wazLen,
         pin: true,
-        scrub: 0.28,
+        scrub: 0.08,
         anticipatePin: 1,
         onEnter: () => { setIvoryWipe(0); setEmeraldWipe(1); setGlobalBg('#071E18'); setHeaderPolarity('dark'); },
         onEnterBack: () => { setIvoryWipe(0); setEmeraldWipe(1); setGlobalBg('#071E18'); setHeaderPolarity('dark'); },
         onUpdate: (self) => {
           const p = self.progress;
-          // Picks up seamlessly at 0.12 where Laptop→Phone morph landed!
-          stageProgress.wazakkirP = 0.12 + p * 0.88;
-          if (p > 0.04) stageProgress.elaraP = 1.1;
+          // Phone starts ALREADY settled & facing viewer at p=0 (zero dead waiting!)
+          stageProgress.wazakkirP = 0.22 + p * 0.78;
+          if (p > 0.01) stageProgress.elaraP = 1.1;
           pushStage();
 
           if (wazCopy) {
-            const rev = Math.max(0, Math.min(1, (p - 0.14) / 0.20));
-            const exit = Math.max(0, Math.min(1, (p - 0.87) / 0.13));
+            const rev = Math.max(0, Math.min(1, (p + 0.06) / 0.12));
+            const exit = Math.max(0, Math.min(1, (p - 0.86) / 0.14));
             const op = rev * (1 - exit);
             wazCopy.style.opacity = op.toFixed(3);
-            wazCopy.style.transform = `translate3d(0, ${((1 - rev) * 22 - exit * 16).toFixed(1)}px, 0)`;
+            wazCopy.style.transform = `translate3d(0, ${((1 - rev) * 10 - exit * 14).toFixed(1)}px, 0)`;
             wazCopy.style.pointerEvents = op > 0.35 ? 'auto' : 'none';
           }
 
           // Clean clip-path fallback wipe matching WebGL GLSL wipe
-          const swap = Math.max(0, Math.min(1, (p - 0.54) / 0.22));
+          const swap = Math.max(0, Math.min(1, (p - 0.34) / 0.28));
           if (fallbackPhoneQuran) {
             fallbackPhoneQuran.style.opacity = '1';
             fallbackPhoneQuran.style.clipPath = `inset(${((1 - swap) * 100).toFixed(1)}% 0 0 0)`;

@@ -225,16 +225,16 @@ export function initCinematicGallery({ getLenis } = {}) {
       return;
     }
 
-    // Compact, comfortable scroll distance (~440px per step desktop, ~300px mobile)
-    const perSlidePx = isCompactMobile() ? 310 : 450;
-    const totalScroll = Math.max(600, (n - 1) * perSlidePx);
+    // Snappy, fun scroll distance (~300px per step desktop, ~220px mobile)
+    const perSlidePx = isCompactMobile() ? 220 : 300;
+    const totalScroll = Math.max(480, (n - 1) * perSlidePx);
 
     scrollTriggerInst = ScrollTrigger.create({
       trigger: section,
       start: 'top top',
       end: `+=${totalScroll}`,
       pin: true,
-      scrub: 0.45,
+      scrub: 0.10,
       anticipatePin: 1,
       invalidateOnRefresh: true,
       refreshPriority: -1,

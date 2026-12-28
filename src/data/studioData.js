@@ -97,7 +97,7 @@ export const SERVICES_DATA = [
   {
     id: 'android-apps',
     index: '06',
-    previewImg: '/projects/wazakkir-home.png',
+    previewImg: '/projects/raw/wazakkir-home-raw.png?v=2',
     previewLabel: { ar: 'مثال: تطبيق وَذَكِّرْ', en: 'Ref: Wazakkir App' },
     title: {
       ar: 'تطبيقات الأندرويد (حسب نطاق المشروع)',

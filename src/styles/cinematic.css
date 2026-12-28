@@ -99,7 +99,6 @@ ul { list-style: none; padding: 0; }
   z-index: 1;
   pointer-events: none;
   background: var(--global-bg, #0C0C0C);
-  transition: background 0.14s linear;
 }
 
 /* Smooth Radial Ivory Iris Wipe from Hero monogram into ÉLARA studio */

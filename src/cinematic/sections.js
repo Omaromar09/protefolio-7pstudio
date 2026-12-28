@@ -74,7 +74,7 @@ function getServiceSchematic(srv, isAr) {
       return `
         <div class="srv-viz srv-viz-app">
           <div class="srv-app-phone srv-app-back" aria-hidden="true">
-            <img src="/projects/wazakkir-quran.png" alt="" loading="lazy" />
+            <img src="/projects/raw/wazakkir-quran-raw.png?v=2" alt="" loading="lazy" />
           </div>
           <div class="srv-app-phone srv-app-front">
             <img src="${srv.previewImg}" alt="${isAr ? srv.title.ar : srv.title.en}" loading="lazy" />
@@ -240,10 +240,14 @@ export function initCinematicSections() {
       if (descEl) descEl.textContent = isAr ? st.desc.ar : st.desc.en;
       if (outEl) outEl.textContent = stageOutputs[activeProcessIdx];
 
-      if (animate && copyEl) {
-        copyEl.classList.remove('is-stage-enter');
-        void copyEl.offsetWidth;
-        copyEl.classList.add('is-stage-enter');
+      if (animate && copyEl && copyEl.animate) {
+        copyEl.animate(
+          [
+            { opacity: 0.35, transform: 'translate3d(0, 10px, 0)' },
+            { opacity: 1, transform: 'translate3d(0, 0, 0)' }
+          ],
+          { duration: 240, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+        );
       }
     };
 
@@ -254,7 +258,7 @@ export function initCinematicSections() {
           const targetP = idx / Math.max(1, PROCESS_STAGES.length - 1);
           const y = procTrigger.start + targetP * (procTrigger.end - procTrigger.start);
           const lenis = window.__cineLenis;
-          if (lenis) lenis.scrollTo(y, { duration: 0.55 });
+          if (lenis) lenis.scrollTo(y, { duration: 0.42 });
           else window.scrollTo({ top: y, behavior: 'smooth' });
         } else {
           applyActive(idx);
@@ -266,19 +270,19 @@ export function initCinematicSections() {
     applyActive(activeProcessIdx, false);
     updateProgressRail(activeProcessIdx / Math.max(1, PROCESS_STAGES.length - 1));
 
-    // Pinned scroll-stepped sequence: scroll naturally steps 01 → 02 → 03 → 04 → 05 → 06 → Partners!
+    // Snappy pinned scroll-stepped sequence: every gentle scroll steps 01 → 06 → Partners!
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (sec && !reduced) {
       const prev = ScrollTrigger.getById('cine-process-pin');
       if (prev) prev.kill();
-      const scrollLen = window.innerWidth <= 860 ? '+=185%' : '+=240%';
+      const scrollLen = window.innerWidth <= 860 ? '+=135%' : '+=160%';
       procTrigger = ScrollTrigger.create({
         id: 'cine-process-pin',
         trigger: sec,
         start: 'top top',
         end: scrollLen,
         pin: true,
-        scrub: 0.25,
+        scrub: 0.06,
         anticipatePin: 1,
         invalidateOnRefresh: true,
         refreshPriority: -2,
