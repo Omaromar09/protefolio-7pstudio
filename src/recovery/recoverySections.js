@@ -1,27 +1,17 @@
 // ==========================================================================
-// 7P STUDIO 2.0 — RECOVERY SECTIONS CONTROLLER
+// 7P STUDIO — RECOVERY SECTIONS CONTROLLER
 // Handles:
-// - Interactive 2-part Services preview (with mobile accordion)
-// - Compact interactive 6-stage Process sequence
-// - Refined typographic Partners (Omar Mohamed & Mostafa Gad — zero fake data)
+// - Interactive 2-part Liquid Glass Services preview (with mobile accordion)
+// - Refined Liquid Glass Partners (Omar Mohamed & Mostafa Gad — zero fake data)
 // - Single-featured authentic Client Testimonials carousel (zero fake stars)
 // - Separated compact TikTok Community feedback strip (zero fake stars)
+// (Process 6-stage section removed per user request.)
 // ==========================================================================
 
-import { SERVICES_DATA, PROCESS_STAGES, PARTNERS_DATA } from '../data/studioData.js';
+import { SERVICES_DATA, PARTNERS_DATA } from '../data/studioData.js';
 import { VERIFIED_CLIENT_REVIEWS, TIKTOK_SOCIAL_FEEDBACK } from '../utils/testimonials.js';
 
-const PROCESS_VISUALS = [
-  { img: '/projects/elvaranda-full-preview.jpg', label: { ar: 'تحديد النطاق والأهداف', en: 'Scoping & Objectives' } },
-  { img: '/projects/elara-preview.jpg', label: { ar: 'الهوية البصرية والتكوين', en: 'Visual Direction' } },
-  { img: '/projects/kayan-preview.jpg', label: { ar: 'تطوير الواجهة والكود', en: 'Frontend & Code' } },
-  { img: '/projects/festival-preview.jpg', label: { ar: 'اختبار الموبايل والأداء', en: 'Mobile & QA Testing' } },
-  { img: '/projects/flowers-preview.jpg', label: { ar: 'النشر وربط الدومين', en: 'Live Deployment' } },
-  { img: '/projects/aya-preview.jpg', label: { ar: 'المتابعة والدعم', en: 'Ongoing Support' } }
-];
-
 let activeServiceIdx = 0;
-let activeProcessIdx = 0;
 let activeReviewIdx = 0;
 
 function renderServices(lang) {
@@ -103,7 +93,6 @@ function renderServices(lang) {
     });
   });
 
-  // Initial sync
   const initSrv = SERVICES_DATA[activeServiceIdx] || SERVICES_DATA[0];
   if (previewImg) {
     previewImg.src = initSrv.previewImg;
@@ -111,87 +100,6 @@ function renderServices(lang) {
   }
   if (previewCaption) previewCaption.textContent = isAr ? initSrv.previewLabel.ar : initSrv.previewLabel.en;
   if (previewIdx) previewIdx.textContent = `${initSrv.index} / ${String(SERVICES_DATA.length).padStart(2, '0')}`;
-}
-
-function renderProcess(lang) {
-  const tabsMount = document.getElementById('cx-process-tabs');
-  const stageMount = document.getElementById('cx-process-stage');
-  const fillEl = document.getElementById('cx-process-fill');
-  if (!tabsMount || !stageMount) return;
-
-  const isAr = lang === 'ar';
-  const total = PROCESS_STAGES.length;
-
-  const paintStage = () => {
-    const st = PROCESS_STAGES[activeProcessIdx] || PROCESS_STAGES[0];
-    const vis = PROCESS_VISUALS[activeProcessIdx] || PROCESS_VISUALS[0];
-
-    tabsMount.querySelectorAll('.cx-proc-tab').forEach((btn, i) => {
-      const active = i === activeProcessIdx;
-      btn.classList.toggle('is-active', active);
-      btn.classList.toggle('is-done', i < activeProcessIdx);
-      btn.setAttribute('aria-selected', active ? 'true' : 'false');
-    });
-
-    if (fillEl) {
-      fillEl.style.width = `${((activeProcessIdx + 1) / total) * 100}%`;
-    }
-
-    stageMount.classList.add('is-swapping');
-    setTimeout(() => {
-      stageMount.innerHTML = `
-        <div class="cx-proc-copy">
-          <span class="cx-proc-counter" dir="ltr">${st.num} / ${String(total).padStart(2, '0')}</span>
-          <h3 class="cx-proc-title">${isAr ? st.title.ar : st.title.en}</h3>
-          <p class="cx-proc-desc">${isAr ? st.desc.ar : st.desc.en}</p>
-          <div class="cx-proc-nav">
-            <button type="button" class="cx-icon-btn" id="cx-proc-prev" aria-label="${isAr ? 'المرحلة السابقة' : 'Previous stage'}">
-              <i class="fa-solid ${isAr ? 'fa-arrow-right' : 'fa-arrow-left'}"></i>
-            </button>
-            <button type="button" class="cx-icon-btn" id="cx-proc-next" aria-label="${isAr ? 'المرحلة التالية' : 'Next stage'}">
-              <i class="fa-solid ${isAr ? 'fa-arrow-left' : 'fa-arrow-right'}"></i>
-            </button>
-          </div>
-        </div>
-        <div class="cx-proc-media">
-          <img src="${vis.img}" alt="${isAr ? vis.label.ar : vis.label.en}" loading="lazy" decoding="async" />
-          <span class="cx-proc-media-cap">${isAr ? vis.label.ar : vis.label.en}</span>
-        </div>
-      `;
-      stageMount.classList.remove('is-swapping');
-
-      const prevBtn = document.getElementById('cx-proc-prev');
-      const nextBtn = document.getElementById('cx-proc-next');
-      if (prevBtn) prevBtn.addEventListener('click', () => {
-        activeProcessIdx = (activeProcessIdx - 1 + total) % total;
-        paintStage();
-      });
-      if (nextBtn) nextBtn.addEventListener('click', () => {
-        activeProcessIdx = (activeProcessIdx + 1) % total;
-        paintStage();
-      });
-    }, 120);
-  };
-
-  tabsMount.innerHTML = PROCESS_STAGES.map((st, idx) => `
-    <button type="button"
-            class="cx-proc-tab ${idx === activeProcessIdx ? 'is-active' : ''}"
-            data-proc-idx="${idx}"
-            role="tab"
-            aria-selected="${idx === activeProcessIdx ? 'true' : 'false'}">
-      <span class="cx-proc-tab-num">${st.num}</span>
-      <span class="cx-proc-tab-label">${isAr ? st.title.ar : st.title.en}</span>
-    </button>
-  `).join('');
-
-  tabsMount.querySelectorAll('.cx-proc-tab').forEach(btn => {
-    btn.addEventListener('click', () => {
-      activeProcessIdx = Number(btn.getAttribute('data-proc-idx'));
-      paintStage();
-    });
-  });
-
-  paintStage();
 }
 
 function renderPartners(lang) {
@@ -203,14 +111,14 @@ function renderPartners(lang) {
     const primaryName = isAr ? p.nameAr : p.nameEn;
     const secondaryName = isAr ? p.nameEn : p.nameAr;
     const actionHTML = p.portfolioUrl
-      ? `<a href="${p.portfolioUrl}" target="_blank" rel="noopener noreferrer" class="cx-btn cx-btn-ghost cx-partner-link">
+      ? `<a href="${p.portfolioUrl}" target="_blank" rel="noopener noreferrer" class="cx-btn cx-btn-ghost cx-glass-pill cx-partner-link">
            <span class="cx-btn-label"><span>${isAr ? p.portfolioLabel.ar : p.portfolioLabel.en}</span><span>${isAr ? p.portfolioLabel.ar : p.portfolioLabel.en}</span></span>
            <i class="fa-solid fa-arrow-up-right-from-square cx-arr-out" aria-hidden="true"></i>
          </a>`
-      : `<span class="cx-partner-status">${isAr ? 'شريك مؤسّس · 7P Studio' : 'Partner · 7P Studio'}</span>`;
+      : `<span class="cx-partner-status">${isAr ? 'شريك · 7P Studio' : 'Partner · 7P Studio'}</span>`;
 
     return `
-      <article class="cx-partner-card" data-partner="${p.id}">
+      <article class="cx-partner-card cx-glass-card" data-partner="${p.id}">
         <div class="cx-partner-top">
           <span class="cx-partner-idx">0${i + 1}</span>
           <span class="cx-partner-role">${isAr ? p.role.ar : p.role.en}</span>
@@ -247,7 +155,7 @@ function renderTestimonials(lang) {
       <div class="cx-rev-tabs" role="tablist" aria-label="${isAr ? 'اختر رأي عميل' : 'Select client testimonial'}">
         ${VERIFIED_CLIENT_REVIEWS.map((item, idx) => `
           <button type="button"
-                  class="cx-rev-tab ${idx === activeReviewIdx ? 'is-active' : ''}"
+                  class="cx-rev-tab cx-glass-pill ${idx === activeReviewIdx ? 'is-active' : ''}"
                   data-rev-idx="${idx}"
                   role="tab"
                   aria-selected="${idx === activeReviewIdx ? 'true' : 'false'}">
@@ -273,7 +181,7 @@ function renderTestimonials(lang) {
 
       <div class="cx-rev-controls">
         ${r.link ? `
-          <a href="${r.link}" target="_blank" rel="noopener noreferrer" class="cx-btn cx-btn-ghost cx-btn-sm">
+          <a href="${r.link}" target="_blank" rel="noopener noreferrer" class="cx-btn cx-btn-ghost cx-glass-pill cx-btn-sm">
             <span>${isAr ? 'معاينة المشروع' : 'View Project'}</span>
             <i class="fa-solid fa-arrow-up-right-from-square cx-arr-out" aria-hidden="true"></i>
           </a>
@@ -297,13 +205,11 @@ function renderTestimonials(lang) {
     });
   });
 
-  const prev = document.getElementById('cx-rev-prev');
-  const next = document.getElementById('cx-rev-next');
-  if (prev) prev.addEventListener('click', () => {
+  document.getElementById('cx-rev-prev')?.addEventListener('click', () => {
     activeReviewIdx = (activeReviewIdx - 1 + total) % total;
     renderTestimonials(lang);
   });
-  if (next) next.addEventListener('click', () => {
+  document.getElementById('cx-rev-next')?.addEventListener('click', () => {
     activeReviewIdx = (activeReviewIdx + 1) % total;
     renderTestimonials(lang);
   });
@@ -315,7 +221,7 @@ function renderSocialFeedback(lang) {
   const isAr = lang === 'ar';
 
   grid.innerHTML = TIKTOK_SOCIAL_FEEDBACK.map(item => `
-    <a href="${item.link}" target="_blank" rel="noopener noreferrer" class="cx-social-card">
+    <a href="${item.link}" target="_blank" rel="noopener noreferrer" class="cx-social-card cx-glass-card">
       <p class="cx-social-quote">“${isAr ? item.quote_ar : item.quote_en}”</p>
       <div class="cx-social-author">
         <img src="${item.avatar}" alt="${isAr ? item.name_ar : item.name_en}" loading="lazy" decoding="async" />
@@ -330,7 +236,6 @@ function renderSocialFeedback(lang) {
 
 export function initRecoverySections(initialLang = 'ar') {
   renderServices(initialLang);
-  renderProcess(initialLang);
   renderPartners(initialLang);
   renderTestimonials(initialLang);
   renderSocialFeedback(initialLang);
@@ -338,7 +243,6 @@ export function initRecoverySections(initialLang = 'ar') {
   window.addEventListener('languagechange', (e) => {
     const lang = e.detail?.lang || 'ar';
     renderServices(lang);
-    renderProcess(lang);
     renderPartners(lang);
     renderTestimonials(lang);
     renderSocialFeedback(lang);

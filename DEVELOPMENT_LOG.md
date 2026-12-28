@@ -148,3 +148,15 @@ Following the visual review of the initial v2.0 layout, a complete visual and ex
 - **Headless Chrome Suite (`qa_full_recovery.mjs`):** **17/17 checks PASSED**, **0 JS/console errors**, **0 broken images**, **0px horizontal overflow** across `360`, `390`, `430`, `768`, `1024`, `1440`, and `1920px`.
 - **Canonical URLs:** All 9 original project URLs verified in production JS bundle (`wazakkir`, `aya`, `rawnaq`, `elara`, `flowers-pi-two.vercel.app`, `festival-fivestar.vercel.app`, `kayan`, `elvaranda`, `demoplaystaion`).
 - **Backups:** `v1-baseline` / `backup/v1-baseline` (`437553f`) and `main` (`79eca6f` / `7pstudio.tech`) preserved untouched.
+
+
+---
+
+## 8. Liquid Glass (iOS 26), Sticky Stacked Deck & Official Brand Logo Rollout
+
+- **Official Brand Logo Everywhere:** Processed the owner's uploaded official calligraphic & orbital logo (`شعار_7P_Studio__أناقة_الخط_والمدار.png`) into transparent anti-aliased dark/light variants (`public/brand-mark-dark.png`, `public/brand-mark-light.png`, `public/brand-logo-full-dark.png`, `public/brand-logo-full-light.png`) preserving the signature `#D2B183` champagne orbital dot. Updated `logo-7p.png`, `src/assets/logo-7p.png`, all favicons (`16–512`, `.ico`, `.svg`), `apple-touch-icon.png`, `og-image.jpg`, `admin/index.html`, and `src/components/brandLogo.js` (`?v=5`).
+- **engomar.tech Sticky Stacked Projects Deck:** Rebuilt `src/recovery/conceptShowcase.js` into a vertical sticky stacked-card deck across all 9 canonical projects with alternating 2-column spreads (`is-reversed`), clamped top rim fan offsets, GSAP `ScrollTrigger` scale/opacity recession, pointer-tracked per-project spotlight (`--mx`, `--my`), magnetic pill CTAs, non-overlapping category filters, Wazakkir serene dual-phone framing, and full Case Study drawer.
+- **iOS 26 Liquid Glass Material System:** Added ambient drifting Black × Warm Sand depth orbs, specular top-left bevel rims, `backdrop-filter: blur(26px) saturate(185%)`, translucent pills/nav/dock/inputs/drawers/modals, and pointer-tracked sheen across partner cards, social notes, services preview, and contact form — using solid smoked obsidian / frosted alabaster bases inside stacked cards so preceding cards never bleed through front typography.
+- **Removed Sections:** Removed `#cx-process` (6 stages) and `#cx-estimator` (project estimator) per owner request; updated all nav links and CTAs directly to `#cx-contact`.
+- **Elevated Opening Intro:** Orbital halo framing the new official calligraphic `7P` logo mark, blur-to-sharp reveal, `DESIGN · DEVELOPMENT · DIGITAL EXPERIENCES` subtitle, and real project plate sweep.
+- **Verification:** `npm run build` passed in **1.03s** (`index.html` `35.23 kB` / `8.17 kB` gzip, `main.css` `61.86 kB` / `10.64 kB` gzip, `main.js` `126.84 kB` / `41.23 kB` gzip). Chrome QA: **8/8 PASS**, **0 errors**, **0 broken images**, **0px overflow across `360–1920px`**, `/admin/` OK, all 9 canonical URLs present.

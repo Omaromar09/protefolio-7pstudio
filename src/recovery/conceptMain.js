@@ -1,10 +1,11 @@
 // ==========================================================================
-// 7P STUDIO 2.0 — RECOVERY APPLICATION BOOTSTRAP (COMPLETE EXPERIENCE)
-// Wires: Intro, Floating Nav, Layered Hero, Full 9-Project Pinned Showcase,
-// Studio Intro, Interactive Services, 6-Stage Process, Partners, Testimonials,
-// Separated TikTok Feedback, 4-Step Estimator, Contact Form (API + Supabase +
-// LocalStorage + BroadcastChannel), Privacy Policy, AR/EN, Dark/Light,
-// and Real Analytics.
+// 7P STUDIO — APPLICATION BOOTSTRAP (LIQUID GLASS + STACKED DECK)
+// Wires: Orbital Official-Logo Intro, Liquid Glass Floating Nav, Hero,
+// engomar.tech-style Sticky Stacked 9-Project Deck, Studio Intro,
+// Interactive Services, Partners, Testimonials, TikTok Social Strip,
+// Contact Form (API + Supabase + LocalStorage + BroadcastChannel),
+// Privacy Policy, AR/EN, Dark/Light, Real Analytics & Glass Sheen Tracking.
+// (6-stage Process & Project Estimator removed per owner instruction.)
 // ==========================================================================
 
 import '../styles/fonts.css';
@@ -15,7 +16,6 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { getBrandMarkSVG } from '../components/brandLogo.js';
 import { setLanguage, getLanguage } from '../utils/i18n.js';
 import { initRealTracker } from '../utils/realTracker.js';
-import { initProjectEstimator } from '../motion/estimator.js';
 import { showToast } from '../utils/toast.js';
 import { fireSuccessConfetti } from '../utils/confetti.js';
 import { initConceptIntro } from './conceptIntro.js';
@@ -35,12 +35,13 @@ const RECOVERY_COPY = {
     navAbout: 'الاستوديو',
     navServices: 'الخدمات',
     navPartners: 'الشركاء',
-    navEstimator: 'تقدير المشروع',
+    navReviews: 'الآراء',
     navContact: 'تواصل',
     navCta: 'ابدأ مشروعك',
     menuNote: '7P Studio — مصر',
+    heroEyebrow: 'استوديو تصميم وتطوير رقمي مستقل · مصر',
     heroHeadline: 'نصمم ونطور المواقع والتجارب الرقمية.',
-    heroSub: 'استوديو مستقل · عمر محمد & مصطفى جاد',
+    heroSub: 'بقيادة عمر محمد & مصطفى جاد',
     ctaWork: 'استعرض الأعمال',
     ctaStart: 'ابدأ مشروعك',
     scrollHint: 'مرّر للاستكشاف',
@@ -48,6 +49,7 @@ const RECOVERY_COPY = {
     // Work
     workKicker: 'أعمال مختارة',
     workTitle: 'تسع تجارب ومشاريع حقيقية.',
+    workSub: 'مرّر لتتصفح البطاقات المتتابعة، أو صفِّ حسب نوع المشروع.',
     filterAll: 'الكل (9)',
     filterWeb: 'مواقع ومتاجر',
     filter3d: 'تجارب 3D',
@@ -59,17 +61,12 @@ const RECOVERY_COPY = {
     aboutTitle: 'نصنع مواقع واضحة، لكل مشروع شخصيته.',
     aboutDesc: 'نعمل مباشرة مع أصحاب المشاريع من الفكرة والتصميم حتى الإطلاق والمتابعة، باستخدام تقنيات ويب حديثة مثل HTML وCSS وJavaScript وVite وGSAP وThree.js عندما تضيف قيمة فعلية للتجربة.',
     aboutCtaServices: 'الخدمات',
-    aboutCtaEstimate: 'قدّر مشروعك',
+    aboutCtaContact: 'تواصل معنا',
 
     // Services
     servicesKicker: 'الخدمات',
     servicesTitle: 'ما نقدّمه فعلياً.',
     servicesNote: 'نلتزم بنطاق عمل متفق عليه مسبقاً، وتواصل مباشر طوال فترة التنفيذ.',
-
-    // Process
-    processKicker: 'كيف نعمل',
-    processTitle: 'ست مراحل واضحة.',
-    processDesc: 'اختر أي مرحلة للاطلاع على تفاصيل التنفيذ.',
 
     // Partners
     partnersKicker: 'خلف الاستوديو',
@@ -85,51 +82,6 @@ const RECOVERY_COPY = {
     socialTitle: 'تعليقات من تيك توك.',
     socialNote: 'تعليقات حقيقية من متابعي @7p.studio6، منفصلة عن تقييمات العملاء.',
     socialCta: 'تابعنا على تيك توك',
-
-    // Estimator
-    estKicker: 'تقدير المشروع',
-    estTitle: 'حدّد مواصفات مشروعك.',
-    estDesc: 'أربع خطوات لتكوين ملخص مشروعك ومعرفة المدة التقديرية وتجهيز رسالة واتساب جاهزة. التكلفة النهائية تُحدَّد بعد مراجعة التفاصيل.',
-    estStep1Short: 'النوع',
-    estStep2Short: 'الميزات',
-    estStep3Short: 'السرعة',
-    estStep4Short: 'المراجعة',
-    estStep1Title: 'ما نوع المشروع الذي تحتاجه؟',
-    estType1Name: 'صفحة هبوط تسويقية',
-    estType1Desc: 'عرض مركز لخدمة أو منتج مع مسار تواصل واضح',
-    estType2Name: 'متجر إلكتروني وسلة مبيعات',
-    estType2Desc: 'كتالوج منتجات، فلاتر، وسلة طلب مرتبطة بواتساب',
-    estType3Name: 'موقع بيزنس أو شركة',
-    estType3Desc: 'تعريف منظم بالخدمات، الأعمال، ووسائل التواصل',
-    estType4Name: 'منيو مطعم أو كافيه (QR)',
-    estType4Desc: 'قائمة أصناف وأسعار سريعة على الموبايل مع طلب واتساب',
-    estType5Name: 'إصلاح وصيانة موقع حالي',
-    estType5Desc: 'معالجة الأخطاء، ضبط التجاوب، وتحسين أداء التصفح',
-    estStep2Title: 'اختر الميزات المطلوبة',
-    estFeat1: 'ربط واتساب مباشر لطلبات العملاء',
-    estFeat2: 'تجاوب دقيق مع الموبايل والشاشات الصغيرة',
-    estFeat3: 'تحسين الأداء وسرعة تحميل الصفحات والصور',
-    estFeat4: 'عناصر وحركات ثلاثية الأبعاد (Three.js)',
-    estFeat5: 'إعداد الدومين والاستضافة السحابية',
-    estFeat6: 'تهيئة أساسية لمحركات البحث (SEO & Meta)',
-    estStep3Title: 'الوتيرة المفضلة للتنفيذ',
-    estSpeedStdTitle: 'تنفيذ قياسي',
-    estSpeedStdDesc: 'جدول عمل متزن يمنح التصميم والاختبار حقهما',
-    estSpeedExpTitle: 'أولوية عاجلة',
-    estSpeedExpDesc: 'جدول مكثف للمواعيد القريبة (حسب التفرغ)',
-    estStep4Title: 'راجع اختياراتك قبل الإرسال',
-    estNextBtn: 'التالي',
-    estPrevBtn: 'رجوع',
-    sumHeader: 'ملخص المواصفات',
-    sumScope: 'نوع المشروع',
-    sumDelivery: 'المدة التقديرية',
-    sumSpeed: 'الوتيرة',
-    sumFeatures: 'الميزات',
-    sumStack: 'التقنيات المقترحة',
-    sumPricingNote: 'لا تعرض الأداة سعراً تلقائياً؛ تُحدَّد التكلفة النهائية بعد مراجعة التفاصيل.',
-    sumWaBtn: 'إرسال الملخص عبر واتساب',
-    sumCopyBtn: 'نسخ',
-    sumSaveBtn: 'حفظ .txt',
 
     // Contact
     contactKicker: 'تواصل معنا',
@@ -153,7 +105,7 @@ const RECOVERY_COPY = {
     privacyTitle: 'سياسة الخصوصية واستخدام البيانات',
     privacyP1: 'نوضح لك بشفافية كيف تُعالج بياناتك عند استخدام موقع 7P Studio:',
     privacyItem1: '<strong>بيانات نموذج التواصل:</strong> عند إرسال طلبك من النموذج، تُرسل البيانات (الاسم، وسيلة التواصل، والتفاصيل) إلى واجهة الاستوديو الخاصة (/api/contact وقاعدة بيانات Supabase الخاصة بـ 7P Studio) حتى يتمكن الفريق من الرد عليك.',
-    privacyItem2: '<strong>التواصل عبر واتساب:</strong> عند اختيار زر واتساب أو إرسال ملخص أداة تقدير المشروع، يتم نقلك مباشرةً إلى تطبيق واتساب برسالة جاهزة لا تُرسل إلا بموافقتك.',
+    privacyItem2: '<strong>التواصل عبر واتساب:</strong> عند اختيار زر واتساب، يتم نقلك مباشرةً إلى تطبيق واتساب برسالة جاهزة لا تُرسل إلا بموافقتك.',
     privacyItem3: '<strong>التخزين المحلي والإحصاءات:</strong> نستخدم LocalStorage لحفظ تفضيل اللغة والمظهر وتسجيل عدادات استخدام أساسية لتحسين العرض. لا نستخدم كوكيز إعلانية ولا نبيع بياناتك لأي طرف ثالث.',
     privacyClose: 'إغلاق',
 
@@ -164,9 +116,7 @@ const RECOVERY_COPY = {
     footerPartnersHead: 'الشركاء',
     footerCopy: '© 2026 7P Studio — جميع الحقوق محفوظة.',
     replayIntro: 'إعادة الإنترو',
-    backToTop: 'للأعلى',
-    prevAria: 'المشروع السابق',
-    nextAria: 'المشروع التالي'
+    backToTop: 'للأعلى'
   },
   en: {
     pageTitle: '7P Studio | Web Design & Digital Experiences',
@@ -177,18 +127,20 @@ const RECOVERY_COPY = {
     navAbout: 'Studio',
     navServices: 'Services',
     navPartners: 'Partners',
-    navEstimator: 'Estimator',
+    navReviews: 'Reviews',
     navContact: 'Contact',
     navCta: 'Start a Project',
     menuNote: '7P Studio — Egypt',
+    heroEyebrow: 'Independent Digital Studio · Egypt',
     heroHeadline: 'Independent digital design & development studio.',
-    heroSub: 'Omar Mohamed & Mostafa Gad · Egypt',
+    heroSub: 'Led by Omar Mohamed & Mostafa Gad',
     ctaWork: 'Explore Work',
     ctaStart: 'Start a Project',
     scrollHint: 'Scroll to explore',
 
     workKicker: 'Selected Work',
     workTitle: 'Nine real builds & experiments.',
+    workSub: 'Scroll through the stacked deck or filter by discipline.',
     filterAll: 'All (9)',
     filterWeb: 'Web & Stores',
     filter3d: '3D',
@@ -199,15 +151,11 @@ const RECOVERY_COPY = {
     aboutTitle: 'Clear websites. Every project keeps its identity.',
     aboutDesc: 'We work directly with clients from scope and visual direction to launch and ongoing support, using modern tools like HTML, CSS, JavaScript, Vite, GSAP, and Three.js when they add real value.',
     aboutCtaServices: 'Services',
-    aboutCtaEstimate: 'Estimate Project',
+    aboutCtaContact: 'Get in Touch',
 
     servicesKicker: 'Services',
     servicesTitle: 'What we actually build.',
     servicesNote: 'Agreed scope upfront, direct communication throughout delivery.',
-
-    processKicker: 'Process',
-    processTitle: 'Six clear stages.',
-    processDesc: 'Select any stage to see how we move from idea to launch.',
 
     partnersKicker: 'Behind the Studio',
     partnersTitle: 'Partners.',
@@ -220,50 +168,6 @@ const RECOVERY_COPY = {
     socialTitle: 'Comments from TikTok.',
     socialNote: 'Real comments from @7p.studio6 followers, kept separate from client project reviews.',
     socialCta: 'Follow on TikTok',
-
-    estKicker: 'Estimator',
-    estTitle: 'Scope your project.',
-    estDesc: 'Four quick steps to build a clear summary, check estimated timeline, and prepare a WhatsApp message. Final pricing is confirmed after reviewing details.',
-    estStep1Short: 'Type',
-    estStep2Short: 'Features',
-    estStep3Short: 'Pace',
-    estStep4Short: 'Review',
-    estStep1Title: 'What kind of project do you need?',
-    estType1Name: 'Marketing Landing Page',
-    estType1Desc: 'Focused showcase for a product or service with clear contact flow',
-    estType2Name: 'E-Commerce Store & Cart',
-    estType2Desc: 'Product catalog, filters, and WhatsApp order cart',
-    estType3Name: 'Business / Company Website',
-    estType3Desc: 'Structured overview of services, work, and contact channels',
-    estType4Name: 'Restaurant / Cafe QR Menu',
-    estType4Desc: 'Fast mobile catalog & pricing with direct WhatsApp ordering',
-    estType5Name: 'Fix & Maintain Existing Site',
-    estType5Desc: 'Bug fixes, responsive repair, and performance tuning',
-    estStep2Title: 'Select required features',
-    estFeat1: 'Direct WhatsApp order integration',
-    estFeat2: 'Mobile-first responsiveness',
-    estFeat3: 'Performance & image optimization',
-    estFeat4: 'Interactive 3D elements (Three.js)',
-    estFeat5: 'Domain & cloud hosting setup',
-    estFeat6: 'Essential SEO & metadata',
-    estStep3Title: 'Preferred turnaround pace',
-    estSpeedStdTitle: 'Standard Pace',
-    estSpeedStdDesc: 'Balanced timeline giving design and QA proper room',
-    estSpeedExpTitle: 'Priority Turnaround',
-    estSpeedExpDesc: 'Accelerated schedule for tight deadlines (subject to availability)',
-    estStep4Title: 'Review your selections',
-    estNextBtn: 'Next',
-    estPrevBtn: 'Back',
-    sumHeader: 'Project Summary',
-    sumScope: 'Project Type',
-    sumDelivery: 'Estimated Timeline',
-    sumSpeed: 'Pace',
-    sumFeatures: 'Features',
-    sumStack: 'Suggested Stack',
-    sumPricingNote: 'No automated price is shown; final cost is agreed after reviewing details.',
-    sumWaBtn: 'Send Summary via WhatsApp',
-    sumCopyBtn: 'Copy',
-    sumSaveBtn: 'Save .txt',
 
     contactKicker: 'Contact',
     contactTitle: 'Have a project? Let’s talk.',
@@ -285,7 +189,7 @@ const RECOVERY_COPY = {
     privacyTitle: 'Privacy Policy & Data Usage',
     privacyP1: 'Here is how your data is handled when using 7P Studio:',
     privacyItem1: '<strong>Contact Form Data:</strong> When submitting the form, your name, contact info, and project brief are sent to our private endpoints (/api/contact and the 7P Studio Supabase database) so our team can respond.',
-    privacyItem2: '<strong>WhatsApp Links:</strong> Clicking WhatsApp or sending an estimator summary opens WhatsApp with a prepared draft that is only sent with your confirmation.',
+    privacyItem2: '<strong>WhatsApp Links:</strong> Clicking WhatsApp opens a prepared draft that is only sent with your confirmation.',
     privacyItem3: '<strong>Local Storage & Analytics:</strong> LocalStorage saves your language/theme preferences and basic usage counters to improve the experience. We do not use ad cookies or sell your data.',
     privacyClose: 'Close',
 
@@ -295,9 +199,7 @@ const RECOVERY_COPY = {
     footerPartnersHead: 'Partners',
     footerCopy: '© 2026 7P Studio — All rights reserved.',
     replayIntro: 'Replay Intro',
-    backToTop: 'Back to top',
-    prevAria: 'Previous project',
-    nextAria: 'Next project'
+    backToTop: 'Back to top'
   }
 };
 
@@ -337,22 +239,6 @@ function applyRecoveryCopy(lang) {
   document.querySelectorAll('.cx-wa-link').forEach(a => {
     a.href = `https://wa.me/201515047449?text=${encodeURIComponent(waMsg)}`;
   });
-
-  const prevBtn = document.getElementById('cx-prev-btn');
-  const nextBtn = document.getElementById('cx-next-btn');
-  if (prevBtn) {
-    prevBtn.setAttribute('aria-label', dict.prevAria);
-    prevBtn.innerHTML = `<i class="fa-solid ${lang === 'ar' ? 'fa-arrow-right' : 'fa-arrow-left'}"></i>`;
-  }
-  if (nextBtn) {
-    nextBtn.setAttribute('aria-label', dict.nextAria);
-    nextBtn.innerHTML = `<i class="fa-solid ${lang === 'ar' ? 'fa-arrow-left' : 'fa-arrow-right'}"></i>`;
-  }
-
-  // Sync estimator step arrow direction
-  document.querySelectorAll('[data-est-next] i').forEach(i => {
-    i.className = `fa-solid ${lang === 'ar' ? 'fa-arrow-left' : 'fa-arrow-right'}`;
-  });
 }
 
 function applyTheme(theme, persist = true) {
@@ -372,17 +258,36 @@ function scrollToTop() {
   else window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
+function initGlassSheenSystem() {
+  // Pause drifting ambient orbs when tab is hidden
+  document.addEventListener('visibilitychange', () => {
+    document.documentElement.classList.toggle('cx-pause-orbs', document.hidden);
+  });
+
+  if (!window.matchMedia('(pointer: fine)').matches) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  // Lightweight delegated sheen tracking for non-stack glass cards
+  document.addEventListener('pointermove', (e) => {
+    const card = e.target.closest('.cx-partner-card, .cx-social-card, .cx-contact-form, .cx-srv-preview-frame');
+    if (!card) return;
+    const r = card.getBoundingClientRect();
+    card.style.setProperty('--mx', `${(((e.clientX - r.left) / r.width) * 100).toFixed(1)}%`);
+    card.style.setProperty('--my', `${(((e.clientY - r.top) / r.height) * 100).toFixed(1)}%`);
+  }, { passive: true });
+}
+
 function initScrollAndNav() {
   const header = document.getElementById('cx-header');
   const progress = document.getElementById('cx-progress');
   const backTop = document.getElementById('floating-back-top');
+  const dock = document.querySelector('.cx-float-dock');
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const fineDesktop = window.matchMedia('(pointer: fine)').matches && window.innerWidth > 1024;
 
   const updateChrome = (scrollY) => {
     if (header) header.classList.toggle('is-scrolled', scrollY > 40);
     if (backTop) backTop.classList.toggle('is-visible', scrollY > 550);
-    const dock = document.querySelector('.cx-float-dock');
     if (dock) dock.classList.toggle('is-dock-shown', scrollY > 220);
     if (progress) {
       const max = document.documentElement.scrollHeight - window.innerHeight;
@@ -408,7 +313,6 @@ function initScrollAndNav() {
     window.addEventListener('scroll', () => updateChrome(window.scrollY), { passive: true });
   }
 
-  // Smooth anchor scrolling with header offset
   document.addEventListener('click', (e) => {
     const a = e.target.closest('a[href^="#"]');
     if (!a) return;
@@ -422,7 +326,7 @@ function initScrollAndNav() {
     }
   });
 
-  // Active nav indicator via IntersectionObserver
+  // Active nav spy
   const navLinks = [...document.querySelectorAll('.cx-nav-link[href^="#"]')];
   const sections = navLinks.map(l => document.querySelector(l.getAttribute('href'))).filter(Boolean);
   if (sections.length && 'IntersectionObserver' in window) {
@@ -433,11 +337,11 @@ function initScrollAndNav() {
           navLinks.forEach(l => l.classList.toggle('is-active', l.getAttribute('href') === targetHref));
         }
       });
-    }, { rootMargin: '-38% 0px -52% 0px' });
+    }, { rootMargin: '-36% 0px -54% 0px' });
     sections.forEach(s => io.observe(s));
   }
 
-  // Menu drawer
+  // Mobile menu drawer
   const menuBtn = document.getElementById('cx-menu-btn');
   const menuOverlay = document.getElementById('cx-menu-overlay');
   if (menuBtn && menuOverlay) {
@@ -469,7 +373,6 @@ function initScrollAndNav() {
 function initSectionChoreography() {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-  // About dual-image gentle depth scrub
   const about = document.getElementById('cx-about');
   if (about) {
     const imgA = about.querySelector('.cx-about-img-a');
@@ -490,20 +393,19 @@ function initSectionChoreography() {
     }
   }
 
-  // Partners subtle horizontal drift on scroll
   const partners = document.getElementById('cx-partners');
   if (partners) {
     const cards = partners.querySelectorAll('.cx-partner-card');
     gsap.fromTo(cards,
-      { y: 24, opacity: 0.01 },
+      { y: 26, opacity: 0.01 },
       {
         y: 0,
         opacity: 1,
-        duration: 0.75,
+        duration: 0.78,
         stagger: 0.14,
         ease: 'power3.out',
         clearProps: 'opacity,transform',
-        scrollTrigger: { trigger: partners, start: 'top 78%', once: true }
+        scrollTrigger: { trigger: partners, start: 'top 80%', once: true }
       }
     );
   }
@@ -639,7 +541,6 @@ function setupContactForm() {
       console.warn('[Supabase Direct Post Error]:', err);
     }
 
-    // Preserve local admin dashboard sync
     try {
       const stored = JSON.parse(localStorage.getItem('7p_studio_leads_list') || '[]');
       const localLead = {
@@ -727,7 +628,7 @@ function setupPrivacyModal() {
 
 document.addEventListener('DOMContentLoaded', () => {
   document.querySelectorAll('[data-cx-mark]').forEach(slot => {
-    slot.innerHTML = getBrandMarkSVG({ strokeWidth: 2 });
+    slot.innerHTML = getBrandMarkSVG({ alt: '7P Studio' });
   });
 
   let savedLang = 'ar';
@@ -741,10 +642,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   applyTheme(savedTheme, false);
 
-  // Sync canonical i18n module (so estimator.js & listeners share exact language)
   window.addEventListener('languagechange', (e) => {
     applyRecoveryCopy(e.detail.lang);
-    setTimeout(() => ScrollTrigger.refresh(), 100);
+    setTimeout(() => ScrollTrigger.refresh(), 120);
   });
   setLanguage(savedLang, false);
 
@@ -755,20 +655,19 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  const themeBtn = document.getElementById('cx-theme-btn');
-  if (themeBtn) {
-    themeBtn.addEventListener('click', () => applyTheme(currentTheme === 'dark' ? 'light' : 'dark', true));
-  }
+  document.getElementById('cx-theme-btn')?.addEventListener('click', () => {
+    applyTheme(currentTheme === 'dark' ? 'light' : 'dark', true);
+  });
 
   initRealTracker();
   const showcaseApi = initConceptShowcase();
   initRecoverySections(savedLang);
-  initProjectEstimator();
 
   initConceptHero({
     onSelectProject: (id) => showcaseApi?.jumpToId(id)
   });
 
+  initGlassSheenSystem();
   setupCopyButtons();
   setupContactForm();
   setupPrivacyModal();
