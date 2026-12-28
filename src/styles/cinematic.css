@@ -101,28 +101,36 @@ ul { list-style: none; padding: 0; }
   background: var(--global-bg, #0C0C0C);
 }
 
-/* Smooth Radial Ivory Iris Wipe from Hero monogram into ÉLARA studio */
+/* Pure GPU-composited Circular Ivory Wipe (zero clip-path / gradient repaints!) */
 .cine-ivory-wipe {
   position: fixed;
-  inset: 0;
+  top: 44%;
+  left: 50%;
+  width: 112vmax;
+  height: 112vmax;
+  border-radius: 50%;
   z-index: 2;
   pointer-events: none;
   opacity: 0;
-  background: radial-gradient(circle at 50% 44%, #FDF7EB 0%, #F7EFE0 64%, #EDE4D4 100%);
-  clip-path: circle(0% at 50% 44%);
-  will-change: clip-path, opacity;
+  background: #FAF3E6;
+  transform: translate3d(-50%, -50%, 0) scale(0);
+  will-change: transform, opacity;
 }
 
-/* Smooth Radial Emerald Iris Wipe between ÉLARA and Wazakkir (zero hard seam!) */
+/* Pure GPU-composited Circular Emerald Wipe (zero clip-path / gradient repaints!) */
 .cine-emerald-wipe {
   position: fixed;
-  inset: 0;
+  top: 52%;
+  left: 38%;
+  width: 122vmax;
+  height: 122vmax;
+  border-radius: 50%;
   z-index: 2;
   pointer-events: none;
   opacity: 0;
-  background: radial-gradient(circle at 38% 50%, #0d3a2f 0%, #071e18 58%, #041410 100%);
-  clip-path: circle(0% at 36% 52%);
-  will-change: clip-path, opacity;
+  background: #07221B;
+  transform: translate3d(-50%, -50%, 0) scale(0);
+  will-change: transform, opacity;
 }
 
 /* Shared WebGL Canvas */
@@ -133,7 +141,6 @@ ul { list-style: none; padding: 0; }
   height: 100%;
   pointer-events: none;
   z-index: 3;
-  transition: opacity 0.35s ease;
 }
 html.no-webgl #cinematic-webgl-canvas,
 html.reduced-motion #cinematic-webgl-canvas {
@@ -152,6 +159,7 @@ html.reduced-motion #cinematic-webgl-canvas {
   transform: scaleX(0);
   z-index: 520;
   pointer-events: none;
+  will-change: transform;
 }
 html[dir="rtl"] .cine-top-progress { transform-origin: right center; }
 
@@ -163,7 +171,7 @@ html[data-theme="light"] .cine-mark-for-dark { display: none; }
 html[data-theme="light"] .cine-mark-for-light { display: block; }
 
 /* ==========================================================================
-   HEADER — Minimal Persistent Polarity-Aware Bar
+   HEADER — Minimal Persistent Polarity-Aware Bar (Zero WebGL blur tax!)
    ========================================================================== */
 .cine-header {
   position: fixed;
@@ -178,13 +186,11 @@ html[data-theme="light"] .cine-mark-for-light { display: block; }
   gap: 16px;
   z-index: 480;
   color: var(--c-white);
-  transition: background 0.2s var(--ease-cine), border-color 0.2s var(--ease-cine), color 0.12s ease;
+  transition: background-color 0.12s ease, border-color 0.12s ease;
   border-bottom: 1px solid transparent;
 }
 .cine-header.is-scrolled.is-on-dark {
-  background: rgba(12, 12, 12, 0.88);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background: rgba(12, 12, 12, 0.93);
   border-bottom-color: rgba(242, 237, 228, 0.08);
   color: #F2EDE4;
 }
@@ -192,9 +198,7 @@ html[data-theme="light"] .cine-mark-for-light { display: block; }
   color: #0C0C0C;
 }
 .cine-header.is-scrolled.is-on-light {
-  background: rgba(253, 247, 235, 0.94);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background: rgba(253, 247, 235, 0.96);
   border-bottom-color: rgba(12, 12, 12, 0.10);
   color: #0C0C0C;
 }
@@ -233,7 +237,7 @@ html[data-theme="light"] .cine-mark-for-light { display: block; }
   font-size: 0.86rem;
   font-weight: 500;
   opacity: 0.72;
-  transition: opacity 0.2s ease, color 0.2s ease;
+  transition: opacity 0.2s ease;
   position: relative;
   padding-block: 6px;
   white-space: nowrap;
@@ -531,6 +535,82 @@ html[lang="ar"] .cine-chapter-kicker { font-family: var(--font-ar); letter-spaci
 /* ==========================================================================
    SCENE 1 — CINEMATIC HERO (Obsidian #0C0C0C)
    ========================================================================== */
+/* UNIFIED ZERO-LAG NATIVE STICKY STAGE (Hero → Burst → Laptop → Phone) */
+.cine-stage-track {
+  position: relative;
+  height: 310vh;
+  width: 100%;
+  z-index: 5;
+}
+.cine-stage-sticky {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  width: 100%;
+  overflow: hidden;
+}
+.cine-stage-sticky > .cine-scene {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  min-height: 100%;
+  pointer-events: none;
+}
+html.no-webgl .cine-stage-track,
+html.reduced-motion .cine-stage-track {
+  height: auto;
+}
+html.no-webgl .cine-stage-sticky,
+html.reduced-motion .cine-stage-sticky {
+  position: static;
+  height: auto;
+  overflow: visible;
+}
+html.no-webgl .cine-stage-sticky > .cine-scene,
+html.reduced-motion .cine-stage-sticky > .cine-scene {
+  position: relative;
+  inset: auto;
+  min-height: 100svh;
+  pointer-events: auto;
+}
+
+/* NATIVE STICKY TRACKS FOR GALLERY & 6-STAGE PROCESS (Zero ScrollTrigger pin-spacers!) */
+.cine-work-track {
+  position: relative;
+  width: 100%;
+  z-index: 8;
+}
+.cine-work-track > #scene-work {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+}
+.cine-proc-track-outer {
+  position: relative;
+  width: 100%;
+  height: 225vh;
+  z-index: 9;
+}
+.cine-proc-track-outer > #scene-process {
+  position: sticky;
+  top: 0;
+  min-height: 100svh;
+  overflow: hidden;
+}
+@media (max-width: 900px) {
+  .cine-stage-track { height: 270vh; }
+  .cine-proc-track-outer { height: 195vh; }
+}
+html.reduced-motion .cine-work-track > #scene-work,
+html.reduced-motion .cine-proc-track-outer > #scene-process {
+  position: relative;
+  height: auto;
+}
+html.reduced-motion .cine-proc-track-outer {
+  height: auto;
+}
+
 .cine-scene {
   position: relative;
   min-height: 100svh;
@@ -772,10 +852,9 @@ html.reduced-motion .cine-waz-fallback { display: flex; }
    ========================================================================== */
 .cine-gallery-section {
   background: var(--c-obsidian);
-  background-image: radial-gradient(circle at 50% 48%, color-mix(in srgb, var(--gal-accent, #D9BC90) 14%, transparent) 0%, transparent 62%);
+  background-image: radial-gradient(circle at 50% 48%, rgba(217, 188, 144, 0.12) 0%, transparent 58%);
   color: var(--c-white);
   z-index: 8;
-  transition: background-image 0.45s ease;
 }
 .cine-gal-shell {
   width: min(1360px, 100% - clamp(24px, 5vw, 72px));
@@ -865,7 +944,7 @@ html.reduced-motion .cine-waz-fallback { display: flex; }
   overflow: hidden;
   display: block;
   will-change: transform, opacity;
-  box-shadow: 0 36px 84px rgba(0, 0, 0, 0.62);
+  box-shadow: 0 18px 34px rgba(0, 0, 0, 0.38);
   cursor: pointer;
 }
 .cine-gal-slide.is-active {
@@ -1282,7 +1361,6 @@ html[dir="rtl"] .cine-proc-fill { transform-origin: right center; }
   background: radial-gradient(circle at 35% 32%, #fff3dc 0%, var(--c-champagne) 60%, #7f6036 100%);
   box-shadow: 0 0 0 4px rgba(217, 188, 144, 0.22);
   transform: translate(-50%, -50%);
-  will-change: left, right;
 }
 html[dir="rtl"] .cine-proc-orb { transform: translate(50%, -50%); }
 

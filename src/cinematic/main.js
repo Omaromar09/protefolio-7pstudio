@@ -9,7 +9,6 @@
 import '../styles/fonts.css';
 import '../styles/cinematic.css';
 
-import Lenis from 'lenis';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
@@ -27,7 +26,6 @@ import { initCinematicSections } from './sections.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
-let lenisInstance = null;
 let currentTheme = 'dark';
 let webglStage = null;
 
@@ -93,14 +91,14 @@ function setHeaderPolarity(mode) {
   header.classList.toggle('is-on-dark', mode !== 'light');
 }
 
-function initScrollScenes() {
+function initScrollScenes({ onScrollTick } = {}) {
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const fineDesktop = window.matchMedia('(pointer: fine)').matches && window.innerWidth > 1024;
   const header = document.getElementById('cine-header');
   const progressBar = document.getElementById('cine-top-progress');
   const globalBg = document.getElementById('cine-global-scene-bg');
   const ivoryWipe = document.getElementById('cine-ivory-wipe');
   const emeraldWipe = document.getElementById('cine-emerald-wipe');
+  const stageTrack = document.getElementById('cine-stage-track');
   const heroOverlay = document.getElementById('cine-hero-ui');
   const elaraCopy = document.getElementById('cine-elara-copy');
   const wazCopy = document.getElementById('cine-wazakkir-copy');
@@ -109,292 +107,240 @@ function initScrollScenes() {
   const fallbackPhoneQuran = document.getElementById('cine-fallback-ph-quran');
 
   const stageProgress = { heroP: 0, elaraP: -1, wazakkirP: -1 };
-  const pushStage = () => webglStage?.setProgress?.(stageProgress);
-
   const LIGHT_SECTIONS = new Set(['scene-elara', 'scene-process', 'scene-proof', 'scene-contact']);
   const sceneDots = [...document.querySelectorAll('[data-scene-dot]')];
   const navLinks = [...document.querySelectorAll('.cine-nav-link[href^="#"]')];
 
-  const syncHeaderAndDots = () => {
-    const probeY = 48;
-    let activeId = 'scene-hero';
-    for (const meta of SCENE_META) {
-      const el = document.getElementById(meta.id);
-      if (!el) continue;
-      const target = el.parentElement?.classList?.contains('pin-spacer') ? el.parentElement : el;
-      const r = target.getBoundingClientRect();
-      if (r.top <= probeY && r.bottom > probeY) {
-        activeId = meta.id;
-        break;
-      }
-    }
-    let polarity = LIGHT_SECTIONS.has(activeId) ? 'light' : 'dark';
-    if (activeId === 'scene-hero' && stageProgress.heroP > 0.72) polarity = 'light';
-    if (activeId === 'scene-elara' && stageProgress.elaraP > 0.89) polarity = 'dark';
-    setHeaderPolarity(polarity);
+  // Cached layout bounds (ZERO getBoundingClientRect() calls inside scroll ticks!)
+  let cachedMaxScroll = 1;
+  let cachedStage = { top: 0, len: 1 };
+  let cachedBounds = [];
+  let lastPolarity = '';
+  let lastActiveId = '';
+  let lastBg = '';
 
-    sceneDots.forEach((d) => d.classList.toggle('is-active', d.getAttribute('data-scene-dot') === activeId));
-    navLinks.forEach((l) => l.classList.toggle('is-active', l.getAttribute('href') === `#${activeId}`));
+  const rebuildCache = () => {
+    const scrollY = window.scrollY;
+    const vh = window.innerHeight;
+    cachedMaxScroll = Math.max(1, document.documentElement.scrollHeight - vh);
+
+    if (stageTrack && !reduced) {
+      const r = stageTrack.getBoundingClientRect();
+      cachedStage = { top: r.top + scrollY, len: Math.max(1, r.height - vh) };
+    } else {
+      cachedStage = { top: 0, len: 1 };
+    }
+
+    cachedBounds = [];
+    for (const meta of SCENE_META) {
+      let target = document.getElementById(meta.id);
+      if (!target) continue;
+      if (meta.id === 'scene-work') target = document.getElementById('cine-work-track') || target;
+      if (meta.id === 'scene-process') target = document.getElementById('cine-proc-track-outer') || target;
+      const r = target.getBoundingClientRect();
+      cachedBounds.push({ id: meta.id, top: r.top + scrollY, bottom: r.bottom + scrollY });
+    }
   };
 
   const setGlobalBg = (color) => {
-    if (globalBg) globalBg.style.setProperty('--global-bg', color);
+    if (globalBg && lastBg !== color) {
+      lastBg = color;
+      globalBg.style.setProperty('--global-bg', color);
+    }
   };
+
   const setIvoryWipe = (frac) => {
     if (!ivoryWipe) return;
     const f = Math.max(0, Math.min(1, frac));
     if (f <= 0.005) {
       ivoryWipe.style.opacity = '0';
-      ivoryWipe.style.clipPath = 'circle(0% at 50% 44%)';
+      ivoryWipe.style.transform = 'translate3d(-50%, -50%, 0) scale(0)';
     } else {
       ivoryWipe.style.opacity = '1';
-      ivoryWipe.style.clipPath = `circle(${(f * 135).toFixed(1)}% at 50% 44%)`;
+      ivoryWipe.style.transform = `translate3d(-50%, -50%, 0) scale(${(f * 1.48).toFixed(4)})`;
     }
   };
+
   const setEmeraldWipe = (frac) => {
     if (!emeraldWipe) return;
     const f = Math.max(0, Math.min(1, frac));
     if (f <= 0.005) {
       emeraldWipe.style.opacity = '0';
-      emeraldWipe.style.clipPath = 'circle(0% at 36% 52%)';
+      emeraldWipe.style.transform = 'translate3d(-50%, -50%, 0) scale(0)';
     } else {
       emeraldWipe.style.opacity = '1';
-      emeraldWipe.style.clipPath = `circle(${(f * 145).toFixed(1)}% at 36% 52%)`;
+      emeraldWipe.style.transform = `translate3d(-50%, -50%, 0) scale(${(f * 1.55).toFixed(4)})`;
     }
   };
 
-  const updateGlobalChrome = (scrollY) => {
+  const applyActiveNav = (activeId, polarity) => {
+    if (polarity !== lastPolarity) {
+      lastPolarity = polarity;
+      setHeaderPolarity(polarity);
+    }
+    if (activeId !== lastActiveId) {
+      lastActiveId = activeId;
+      sceneDots.forEach((d) => d.classList.toggle('is-active', d.getAttribute('data-scene-dot') === activeId));
+      navLinks.forEach((l) => l.classList.toggle('is-active', l.getAttribute('href') === `#${activeId}`));
+    }
+  };
+
+  const updateFrame = () => {
+    const scrollY = window.scrollY;
     header?.classList.toggle('is-scrolled', scrollY > 36);
     if (progressBar) {
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      const pct = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0;
+      const pct = Math.min(1, Math.max(0, scrollY / cachedMaxScroll));
       progressBar.style.transform = `scaleX(${pct.toFixed(4)})`;
     }
-    syncHeaderAndDots();
+
+    let activeId = 'scene-hero';
+    if (!reduced && stageTrack) {
+      const rawT = (scrollY - cachedStage.top) / cachedStage.len;
+      const t = Math.max(0, Math.min(1, rawT));
+
+      if (rawT <= 1.02) {
+        // Unified zero-gap timeline across Hero (0..0.28), ÉLARA (0.26..0.64), Wazakkir (0.62..1.00)
+        const heroP = Math.max(0, Math.min(1, t / 0.28));
+        const elaraP = t < 0.20 ? -1 : Math.max(0, Math.min(1.06, (t - 0.20) / 0.44));
+        const wazakkirP = t < 0.60 ? -1 : Math.max(0, Math.min(1.06, (t - 0.60) / 0.40));
+
+        stageProgress.heroP = heroP;
+        stageProgress.elaraP = elaraP;
+        stageProgress.wazakkirP = wazakkirP;
+        webglStage?.setProgress?.(stageProgress);
+
+        // Hero UI fade
+        if (heroOverlay) {
+          const hFade = 1 - Math.min(1, heroP / 0.42);
+          heroOverlay.style.opacity = hFade.toFixed(3);
+          heroOverlay.style.transform = `translate3d(0, ${(-heroP * 44).toFixed(1)}px, 0)`;
+          heroOverlay.style.pointerEvents = hFade > 0.25 ? 'auto' : 'none';
+        }
+
+        // ÉLARA copy (crisp & visible through heart of laptop stage!)
+        if (elaraCopy) {
+          const eRev = Math.max(0, Math.min(1, (t - 0.30) / 0.08));
+          const eExit = Math.max(0, Math.min(1, (t - 0.54) / 0.06));
+          const eOp = eRev * (1 - eExit);
+          elaraCopy.style.opacity = eOp.toFixed(3);
+          elaraCopy.style.transform = `translate3d(0, ${((1 - eRev) * 16 - eExit * 14).toFixed(1)}px, 0)`;
+          elaraCopy.style.pointerEvents = eOp > 0.35 ? 'auto' : 'none';
+        }
+
+        // Wazakkir copy (instant crisp entry right as phone lands!)
+        if (wazCopy) {
+          const wRev = Math.max(0, Math.min(1, (t - 0.65) / 0.06));
+          const wExit = Math.max(0, Math.min(1, (t - 0.94) / 0.06));
+          const wOp = wRev * (1 - wExit);
+          wazCopy.style.opacity = wOp.toFixed(3);
+          wazCopy.style.transform = `translate3d(0, ${((1 - wRev) * 12 - wExit * 12).toFixed(1)}px, 0)`;
+          wazCopy.style.pointerEvents = wOp > 0.35 ? 'auto' : 'none';
+        }
+
+        // Pure GPU circular wipes (zero clip-path rasterization!)
+        const ivoryF = Math.max(0, Math.min(1, (t - 0.12) / 0.14));
+        const emeraldF = Math.max(0, Math.min(1, (t - 0.55) / 0.10));
+        setGlobalBg(t > 0.94 ? '#0C0C0C' : '#0C0C0C');
+        setIvoryWipe(t > 0.68 ? 0 : ivoryF);
+        setEmeraldWipe(t > 0.92 ? 1 - (t - 0.92) / 0.08 : emeraldF);
+
+        if (t < 0.25) activeId = 'scene-hero';
+        else if (t < 0.62) activeId = 'scene-elara';
+        else activeId = 'scene-wazakkir';
+
+        const polarity = (t >= 0.20 && t < 0.59) ? 'light' : 'dark';
+        applyActiveNav(activeId, polarity);
+      } else {
+        // Past opening sticky stage -> hide WebGL canvas cleanly!
+        if (stageProgress.wazakkirP !== 1.12) {
+          stageProgress.heroP = 1;
+          stageProgress.elaraP = 1.1;
+          stageProgress.wazakkirP = 1.12;
+          webglStage?.setProgress?.(stageProgress);
+          setIvoryWipe(0);
+          setEmeraldWipe(0);
+          setGlobalBg('#0C0C0C');
+        }
+        const probe = scrollY + 64;
+        for (let i = cachedBounds.length - 1; i >= 0; i--) {
+          if (probe >= cachedBounds[i].top) {
+            activeId = cachedBounds[i].id;
+            break;
+          }
+        }
+        applyActiveNav(activeId, LIGHT_SECTIONS.has(activeId) ? 'light' : 'dark');
+      }
+    } else {
+      // Fallback / reduced-motion static reveal
+      if (elaraCopy) { elaraCopy.style.opacity = '1'; elaraCopy.style.transform = 'none'; }
+      if (wazCopy) { wazCopy.style.opacity = '1'; wazCopy.style.transform = 'none'; }
+      if (fallbackLaptopLid) fallbackLaptopLid.style.transform = 'none';
+      if (fallbackPhoneQuran) { fallbackPhoneQuran.style.opacity = '1'; fallbackPhoneQuran.style.clipPath = 'inset(0 0 0 0)'; }
+      if (fallbackPhoneHome) fallbackPhoneHome.style.opacity = '1';
+      const probe = scrollY + 64;
+      for (let i = cachedBounds.length - 1; i >= 0; i--) {
+        if (probe >= cachedBounds[i].top) {
+          activeId = cachedBounds[i].id;
+          break;
+        }
+      }
+      applyActiveNav(activeId, LIGHT_SECTIONS.has(activeId) ? 'light' : 'dark');
+    }
+
+    // Drive native sticky Gallery & Process directly inside this SAME single rAF tick!
+    onScrollTick?.(scrollY);
   };
 
-  if (fineDesktop && !reduced) {
-    lenisInstance = new Lenis({
-      duration: 0.36,
-      easing: (t) => 1 - Math.pow(1 - t, 3),
-      smoothWheel: true,
-      wheelMultiplier: 1.12,
-      touchMultiplier: 0
-    });
-    window.__cineLenis = lenisInstance;
-    lenisInstance.on('scroll', (e) => {
-      ScrollTrigger.update();
-      updateGlobalChrome(e.scroll);
-    });
-    gsap.ticker.add((time) => lenisInstance && lenisInstance.raf(time * 1000));
-    gsap.ticker.lagSmoothing(500, 33);
-  } else {
-    window.addEventListener('scroll', () => updateGlobalChrome(window.scrollY), { passive: true });
-  }
+  let ticking = false;
+  const onScroll = () => {
+    if (!ticking) {
+      ticking = true;
+      requestAnimationFrame(() => {
+        ticking = false;
+        updateFrame();
+      });
+    }
+  };
 
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', () => {
+    window.__cineBeforeLayoutCache?.();
+    rebuildCache();
+    window.__cineProcResize?.();
+    updateFrame();
+  }, { passive: true });
+
+  // Expose helper so Gallery filters refresh cached offsets cleanly
+  window.__cineRefreshLayout = () => {
+    rebuildCache();
+    window.__cineProcResize?.();
+    updateFrame();
+  };
+
+  // Smart anchor navigation (including virtual stops inside unified #cine-stage-track!)
   document.addEventListener('click', (e) => {
     const a = e.target.closest('a[href^="#"]');
     if (!a) return;
     const href = a.getAttribute('href');
     if (!href || href === '#') return;
-    const target = document.querySelector(href);
+    e.preventDefault();
+    if (history.pushState) history.pushState(null, '', href);
+
+    const id = href.slice(1);
+    if (!reduced && stageTrack && (id === 'scene-hero' || id === 'scene-elara' || id === 'scene-wazakkir')) {
+      const frac = id === 'scene-hero' ? 0 : (id === 'scene-elara' ? 0.39 : 0.76);
+      window.scrollTo({ top: Math.round(cachedStage.top + cachedStage.len * frac), behavior: 'smooth' });
+      return;
+    }
+    const target = id === 'scene-work'
+      ? (document.getElementById('cine-work-track') || document.getElementById(id))
+      : id === 'scene-process'
+        ? (document.getElementById('cine-proc-track-outer') || document.getElementById(id))
+        : document.getElementById(id);
     if (target) {
-      e.preventDefault();
-      if (history.pushState) history.pushState(null, '', href);
-      const scrollDest = target.parentElement?.classList?.contains('pin-spacer') ? target.parentElement : target;
-      if (lenisInstance) lenisInstance.scrollTo(scrollDest, { offset: 0, duration: 0.55 });
-      else scrollDest.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
+      target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
     }
   });
-
-  // -------------------------------------------------------------------------
-  // SCENE 1 — SCULPTURAL 3D HERO (fast burst: Sphere → Laptop, then disappears!)
-  // -------------------------------------------------------------------------
-  const heroSec = document.getElementById('scene-hero');
-  if (heroSec && !reduced) {
-    const heroScrollLen = window.innerWidth <= 860 ? '+=54%' : '+=62%';
-    ScrollTrigger.create({
-      trigger: heroSec,
-      start: 'top top',
-      end: heroScrollLen,
-      pin: true,
-      scrub: 0.08,
-      anticipatePin: 1,
-      onUpdate: (self) => {
-        const p = self.progress;
-        stageProgress.heroP = p;
-        // Sphere bursts directly into laptop by p=0.68..1.0 (ZERO dead pause!)
-        stageProgress.elaraP = p > 0.68 ? ((p - 0.68) / 0.32) * 0.14 : -1;
-        pushStage();
-
-        if (heroOverlay) {
-          const fade = 1 - Math.min(1, p / 0.34);
-          heroOverlay.style.opacity = String(fade.toFixed(3));
-          heroOverlay.style.transform = `translate3d(0, ${(-p * 48).toFixed(1)}px, 0)`;
-          heroOverlay.style.pointerEvents = fade > 0.25 ? 'auto' : 'none';
-        }
-        setEmeraldWipe(0);
-        setGlobalBg('#0C0C0C');
-        setIvoryWipe(Math.max(0, Math.min(1, (p - 0.32) / 0.44)));
-        syncHeaderAndDots();
-      },
-      onLeave: () => {
-        stageProgress.heroP = 1;
-        stageProgress.elaraP = 0.14;
-        pushStage();
-        setIvoryWipe(1);
-        setGlobalBg('#FDF7EB');
-        if (heroOverlay) { heroOverlay.style.opacity = '0'; heroOverlay.style.pointerEvents = 'none'; }
-      },
-      onEnterBack: () => {
-        stageProgress.elaraP = -1;
-        setEmeraldWipe(0);
-        setGlobalBg('#0C0C0C');
-        pushStage();
-      }
-    });
-  }
-
-  // -------------------------------------------------------------------------
-  // SCENE 2 — ÉLARA 3D LAPTOP (opens immediately, snaps straight into Phone!)
-  // -------------------------------------------------------------------------
-  const elaraSec = document.getElementById('scene-elara');
-  if (elaraSec) {
-    if (!reduced) {
-      const elaraLen = window.innerWidth <= 860 ? '+=76%' : '+=88%';
-      ScrollTrigger.create({
-        trigger: elaraSec,
-        start: 'top top',
-        end: elaraLen,
-        pin: true,
-        scrub: 0.08,
-        anticipatePin: 1,
-        onEnter: () => { setIvoryWipe(1); setGlobalBg('#FDF7EB'); setHeaderPolarity('light'); },
-        onEnterBack: () => {
-          stageProgress.wazakkirP = -1;
-          setIvoryWipe(1);
-          setGlobalBg('#FDF7EB');
-          setHeaderPolarity('light');
-        },
-        onUpdate: (self) => {
-          const p = self.progress;
-          // Immediate continuity: laptop starts already full & opening at p=0!
-          stageProgress.elaraP = 0.14 + p * 0.86;
-          if (p > 0.01) stageProgress.heroP = 1;
-          // Instant snap-morph into phone on the final flick (p > 0.84)
-          stageProgress.wazakkirP = p > 0.84 ? ((p - 0.84) / 0.16) * 0.22 : -1;
-          pushStage();
-
-          // Reveal project copy fast (by p=0.22) and clear fast on exit!
-          if (elaraCopy) {
-            const reveal = Math.max(0, Math.min(1, (p - 0.10) / 0.16));
-            const exit = Math.max(0, Math.min(1, (p - 0.72) / 0.10));
-            const op = reveal * (1 - exit);
-            elaraCopy.style.opacity = op.toFixed(3);
-            elaraCopy.style.transform = `translate3d(0, ${((1 - reveal) * 18 - exit * 14).toFixed(1)}px, 0)`;
-            elaraCopy.style.pointerEvents = op > 0.35 ? 'auto' : 'none';
-          }
-
-          if (fallbackLaptopLid) {
-            const openRatio = Math.max(0, Math.min(1, p / 0.35));
-            const deg = (1 - openRatio) * 76;
-            fallbackLaptopLid.style.transform = `perspective(1100px) rotateX(${deg.toFixed(1)}deg)`;
-          }
-
-          setIvoryWipe(1);
-          setGlobalBg('#FDF7EB');
-          const wipeFrac = Math.max(0, Math.min(1, (p - 0.78) / 0.20));
-          setEmeraldWipe(wipeFrac);
-          syncHeaderAndDots();
-        },
-        onLeave: () => {
-          stageProgress.elaraP = 1.04;
-          stageProgress.wazakkirP = 0.22;
-          pushStage();
-          setIvoryWipe(0);
-          setEmeraldWipe(1);
-          setGlobalBg('#071E18');
-          setHeaderPolarity('dark');
-        },
-        onLeaveBack: () => {
-          stageProgress.elaraP = -1;
-          setEmeraldWipe(0);
-          setIvoryWipe(0);
-          pushStage();
-          setGlobalBg('#0C0C0C');
-        }
-      });
-    } else {
-      if (elaraCopy) { elaraCopy.style.opacity = '1'; elaraCopy.style.transform = 'none'; }
-      if (fallbackLaptopLid) fallbackLaptopLid.style.transform = 'none';
-    }
-  }
-
-  // -------------------------------------------------------------------------
-  // SCENE 3 — WAZAKKIR 19.5:9 SMARTPHONE (immediately crisp, direct into Gallery!)
-  // -------------------------------------------------------------------------
-  const wazSec = document.getElementById('scene-wazakkir');
-  if (wazSec) {
-    const wazLen = window.innerWidth <= 860 ? '+=72%' : '+=82%';
-    if (!reduced) {
-      ScrollTrigger.create({
-        trigger: wazSec,
-        start: 'top top',
-        end: wazLen,
-        pin: true,
-        scrub: 0.08,
-        anticipatePin: 1,
-        onEnter: () => { setIvoryWipe(0); setEmeraldWipe(1); setGlobalBg('#071E18'); setHeaderPolarity('dark'); },
-        onEnterBack: () => { setIvoryWipe(0); setEmeraldWipe(1); setGlobalBg('#071E18'); setHeaderPolarity('dark'); },
-        onUpdate: (self) => {
-          const p = self.progress;
-          // Phone starts ALREADY settled & facing viewer at p=0 (zero dead waiting!)
-          stageProgress.wazakkirP = 0.22 + p * 0.78;
-          if (p > 0.01) stageProgress.elaraP = 1.1;
-          pushStage();
-
-          if (wazCopy) {
-            const rev = Math.max(0, Math.min(1, (p + 0.06) / 0.12));
-            const exit = Math.max(0, Math.min(1, (p - 0.86) / 0.14));
-            const op = rev * (1 - exit);
-            wazCopy.style.opacity = op.toFixed(3);
-            wazCopy.style.transform = `translate3d(0, ${((1 - rev) * 10 - exit * 14).toFixed(1)}px, 0)`;
-            wazCopy.style.pointerEvents = op > 0.35 ? 'auto' : 'none';
-          }
-
-          // Clean clip-path fallback wipe matching WebGL GLSL wipe
-          const swap = Math.max(0, Math.min(1, (p - 0.34) / 0.28));
-          if (fallbackPhoneQuran) {
-            fallbackPhoneQuran.style.opacity = '1';
-            fallbackPhoneQuran.style.clipPath = `inset(${((1 - swap) * 100).toFixed(1)}% 0 0 0)`;
-          }
-          if (fallbackPhoneHome) fallbackPhoneHome.style.opacity = '1';
-
-          setIvoryWipe(0);
-          setEmeraldWipe(p > 0.90 ? 1 - (p - 0.90) / 0.10 : 1);
-          setGlobalBg(p > 0.88 ? '#0C0C0C' : '#071E18');
-          syncHeaderAndDots();
-        },
-        onLeave: () => {
-          stageProgress.wazakkirP = 1.12;
-          setIvoryWipe(0);
-          setEmeraldWipe(0);
-          pushStage();
-          setGlobalBg('#0C0C0C');
-        },
-        onLeaveBack: () => {
-          stageProgress.wazakkirP = -1;
-          setEmeraldWipe(0);
-          setIvoryWipe(1);
-          pushStage();
-          setGlobalBg('#FDF7EB');
-        }
-      });
-    } else if (wazCopy) {
-      wazCopy.style.opacity = '1';
-      wazCopy.style.transform = 'none';
-    }
-  }
 
   // -------------------------------------------------------------------------
   // SCENE 8 — FINAL ORBIT RETURN ANIMATION
@@ -425,8 +371,7 @@ function initScrollScenes() {
   document.querySelectorAll('#cine-back-top, #cine-replay-btn').forEach((btn) => {
     btn.addEventListener('click', (e) => {
       e.preventDefault();
-      if (lenisInstance) lenisInstance.scrollTo(0, { duration: 1.0 });
-      else window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     });
   });
 
@@ -440,7 +385,6 @@ function initScrollScenes() {
       menuDrawer.classList.toggle('is-open', open);
       menuDrawer.setAttribute('aria-hidden', open ? 'false' : 'true');
       document.body.style.overflow = open ? 'hidden' : '';
-      if (lenisInstance) { if (open) lenisInstance.stop(); else lenisInstance.start(); }
     };
     menuBtn.addEventListener('click', () => toggle(!menuDrawer.classList.contains('is-open')));
     menuDrawer.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => toggle(false)));
@@ -449,7 +393,10 @@ function initScrollScenes() {
     });
   }
 
-  updateGlobalChrome(window.scrollY);
+  // Initial layout cache & render
+  rebuildCache();
+  window.__cineProcResize?.();
+  updateFrame();
 }
 
 function setupCopyButtons() {
@@ -678,7 +625,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
   window.addEventListener('languagechange', (e) => {
     applyCineCopy(e.detail.lang);
-    setTimeout(() => ScrollTrigger.refresh(), 120);
+    setTimeout(() => {
+      window.__cineBeforeLayoutCache?.();
+      window.__cineRefreshLayout?.();
+      ScrollTrigger.refresh();
+    }, 120);
   });
   setLanguage(savedLang, false);
 
@@ -716,23 +667,30 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   initRealTracker();
-  initScrollScenes();
-  initCinematicGallery({ getLenis: () => lenisInstance });
+  const galleryApi = initCinematicGallery();
   initCinematicSections();
   initProjectEstimator();
   setupCopyButtons();
   setupContactForm();
   setupPrivacyModal();
 
-  // Guarantee exact top-to-bottom ScrollTrigger pin order!
-  ScrollTrigger.sort();
-  ScrollTrigger.refresh(true);
+  window.__cineBeforeLayoutCache = () => {
+    galleryApi?.refresh?.();
+  };
 
-  // Refresh ScrollTrigger once webfonts & images settle
+  initScrollScenes({
+    onScrollTick: (scrollY) => {
+      galleryApi?.onScroll?.(scrollY);
+      window.__cineProcScroll?.(scrollY);
+    }
+  });
+
+  // Refresh cached offsets & non-pinning triggers once webfonts & images settle
   window.addEventListener('load', () => {
     setTimeout(() => {
-      ScrollTrigger.sort();
-      ScrollTrigger.refresh(true);
+      galleryApi?.refresh?.();
+      window.__cineRefreshLayout?.();
+      ScrollTrigger.refresh();
     }, 220);
   });
 

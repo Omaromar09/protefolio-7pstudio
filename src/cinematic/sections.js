@@ -214,8 +214,6 @@ export function initCinematicSections() {
     const copyEl = document.getElementById('cine-proc-copy');
     const stepBtns = [...railEl.querySelectorAll('.cine-proc-step')];
 
-    let procTrigger = null;
-
     const updateProgressRail = (progress01) => {
       const clamped = Math.max(0, Math.min(1, progress01));
       if (fillEl) fillEl.style.transform = `scaleX(${Math.max(0.04, clamped).toFixed(4)})`;
@@ -251,49 +249,43 @@ export function initCinematicSections() {
       }
     };
 
+    const procOuter = document.getElementById('cine-proc-track-outer');
+    let pTop = 0;
+    let pLen = 1;
+    const cacheProcBounds = () => {
+      if (!procOuter) return;
+      const r = procOuter.getBoundingClientRect();
+      pTop = r.top + window.scrollY;
+      pLen = Math.max(1, r.height - window.innerHeight);
+    };
+
     stepBtns.forEach((btn) => {
       btn.addEventListener('click', () => {
         const idx = Number(btn.getAttribute('data-proc-idx'));
-        if (procTrigger) {
-          const targetP = idx / Math.max(1, PROCESS_STAGES.length - 1);
-          const y = procTrigger.start + targetP * (procTrigger.end - procTrigger.start);
-          const lenis = window.__cineLenis;
-          if (lenis) lenis.scrollTo(y, { duration: 0.42 });
-          else window.scrollTo({ top: y, behavior: 'smooth' });
+        const targetP = idx / Math.max(1, PROCESS_STAGES.length - 1);
+        if (procOuter && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          cacheProcBounds();
+          window.scrollTo({ top: Math.round(pTop + targetP * pLen), behavior: 'smooth' });
         } else {
           applyActive(idx);
-          updateProgressRail(idx / Math.max(1, PROCESS_STAGES.length - 1));
+          updateProgressRail(targetP);
         }
       });
     });
 
     applyActive(activeProcessIdx, false);
     updateProgressRail(activeProcessIdx / Math.max(1, PROCESS_STAGES.length - 1));
+    cacheProcBounds();
 
-    // Snappy pinned scroll-stepped sequence: every gentle scroll steps 01 → 06 → Partners!
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (sec && !reduced) {
-      const prev = ScrollTrigger.getById('cine-process-pin');
-      if (prev) prev.kill();
-      const scrollLen = window.innerWidth <= 860 ? '+=135%' : '+=160%';
-      procTrigger = ScrollTrigger.create({
-        id: 'cine-process-pin',
-        trigger: sec,
-        start: 'top top',
-        end: scrollLen,
-        pin: true,
-        scrub: 0.06,
-        anticipatePin: 1,
-        invalidateOnRefresh: true,
-        refreshPriority: -2,
-        onUpdate: (self) => {
-          const p = self.progress;
-          updateProgressRail(p);
-          const mapped = Math.min(PROCESS_STAGES.length - 1, Math.floor(p * PROCESS_STAGES.length));
-          if (mapped !== activeProcessIdx) applyActive(mapped, true);
-        }
-      });
-    }
+    window.__cineProcScroll = (scrollY) => {
+      if (!procOuter || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      if (scrollY < pTop - window.innerHeight || scrollY > pTop + pLen + window.innerHeight) return;
+      const p = Math.max(0, Math.min(1, (scrollY - pTop) / pLen));
+      updateProgressRail(p);
+      const mapped = Math.min(PROCESS_STAGES.length - 1, Math.floor(p * PROCESS_STAGES.length));
+      if (mapped !== activeProcessIdx) applyActive(mapped, true);
+    };
+    window.__cineProcResize = cacheProcBounds;
   }
 
   function renderPartners() {
@@ -472,7 +464,10 @@ export function initCinematicSections() {
 
   window.addEventListener('languagechange', () => {
     renderAll();
-    setTimeout(() => ScrollTrigger.refresh(), 100);
+    setTimeout(() => {
+      window.__cineRefreshLayout?.();
+      ScrollTrigger.refresh();
+    }, 100);
   });
 
   renderAll();

@@ -42,19 +42,19 @@ function roundedRectShape(w, h, r) {
 // High-craft studio softbox HDRI-like PMREM environment (warm champagne + ivory highlights)
 function createStudioEnvMap(renderer) {
   const c = document.createElement('canvas');
-  c.width = 1024;
-  c.height = 512;
+  c.width = 512;
+  c.height = 256;
   const ctx = c.getContext('2d');
 
   // Bright warm-neutral studio dome so brushed aluminum gleams luxuriously instead of going black!
-  const bg = ctx.createLinearGradient(0, 0, 0, 512);
+  const bg = ctx.createLinearGradient(0, 0, 0, 256);
   bg.addColorStop(0.0, '#eae3d6');
   bg.addColorStop(0.28, '#bfb5a4');
   bg.addColorStop(0.50, '#5a544c');
   bg.addColorStop(0.68, '#8a8275');
   bg.addColorStop(1.0, '#cec5b5');
   ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, 1024, 512);
+  ctx.fillRect(0, 0, 512, 256);
 
   const softbox = (x, y, rx, ry, col, alpha = 1) => {
     ctx.save();
@@ -71,10 +71,10 @@ function createStudioEnvMap(renderer) {
     ctx.restore();
   };
 
-  softbox(512, 74, 340, 86, '255,252,244', 1.0);    // main overhead ivory softbox
-  softbox(170, 210, 130, 160, '255,238,208', 0.85); // warm champagne key strip
-  softbox(860, 200, 120, 175, '245,244,242', 0.78); // crisp silver rim strip
-  softbox(512, 430, 280, 70, '253,247,235', 0.65);  // floor ivory bounce card
+  softbox(256, 37, 170, 43, '255,252,244', 1.0);
+  softbox(85, 105, 65, 80, '255,238,208', 0.85);
+  softbox(430, 100, 60, 88, '245,244,242', 0.78);
+  softbox(256, 215, 140, 35, '253,247,235', 0.65);
 
   const tex = new THREE.CanvasTexture(c);
   tex.mapping = THREE.EquirectangularReflectionMapping;
@@ -259,11 +259,14 @@ function makePhoneScreenTexture(image, targetAspect, padColor = '#EAE5E1', padX 
 export function createCinematicStage(canvas) {
   if (!canvas) return null;
 
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const isMobile = () => window.innerWidth <= 900;
+
   let renderer;
   try {
     renderer = new THREE.WebGLRenderer({
       canvas,
-      antialias: true,
+      antialias: !isMobile(),
       alpha: true,
       powerPreference: 'high-performance'
     });
@@ -272,9 +275,6 @@ export function createCinematicStage(canvas) {
     document.documentElement.classList.add('no-webgl');
     return null;
   }
-
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const isMobile = () => window.innerWidth <= 900;
 
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.12;
@@ -313,18 +313,16 @@ export function createCinematicStage(canvas) {
   const sheenTex = createGlassSheenTexture();
 
   // =========================================================================
-  // SIGNATURE 3D CHAMPAGNE SPHERE (Elliptical orbit, casts specular highlight)
+  // SIGNATURE 3D CHAMPAGNE SPHERE (Fast MeshStandardMaterial, zero clearcoat tax!)
   // =========================================================================
   const orbitSphere = new THREE.Mesh(
-    new THREE.SphereGeometry(0.115, 48, 48),
-    new THREE.MeshPhysicalMaterial({
+    new THREE.SphereGeometry(0.115, 32, 32),
+    new THREE.MeshStandardMaterial({
       color: new THREE.Color('#E3C79B'),
-      metalness: 0.78,
-      roughness: 0.16,
-      clearcoat: 0.9,
-      clearcoatRoughness: 0.12,
+      metalness: 0.86,
+      roughness: 0.18,
       emissive: new THREE.Color('#7a5b2e'),
-      emissiveIntensity: 0.18
+      emissiveIntensity: 0.20
     })
   );
   scene.add(orbitSphere);
@@ -352,33 +350,32 @@ export function createCinematicStage(canvas) {
     opacity: 0,
     depthWrite: false
   });
-  const burstRing = new THREE.Mesh(new THREE.TorusGeometry(0.45, 0.022, 12, 64), burstRingMat);
+  const burstRing = new THREE.Mesh(new THREE.TorusGeometry(0.45, 0.022, 8, 48), burstRingMat);
   burstRing.visible = false;
   scene.add(burstRing);
 
   // =========================================================================
-  // SCENE 1 — SCULPTURAL 3D EXTRUDED 7P MONOGRAM + ELLIPTICAL ORBIT
-  // 14 precision depth slices with depthWrite:true so orbital sphere genuinely
-  // passes IN FRONT OF and BEHIND the sculptural emblem!
+  // SCENE 1 — SCULPTURAL 3D EXTRUDED 7P MONOGRAM (5 optimized slices: ~65% less overdraw!)
   // =========================================================================
   const heroGroup = new THREE.Group();
   scene.add(heroGroup);
 
   const LOGO_SIZE = 2.68;
   const logoPlaneGeo = new THREE.PlaneGeometry(LOGO_SIZE, LOGO_SIZE);
-  const SLICES = 14;
-  const DEPTH_TOTAL = 0.16;
+  const SLICES = 5;
+  const DEPTH_TOTAL = 0.14;
   const heroMaterials = [];
 
   for (let i = 0; i < SLICES; i++) {
-    const frac = i / (SLICES - 1); // 0 = rear, 1 = front face
+    const frac = i / (SLICES - 1);
     const isFront = i === SLICES - 1;
-    const isBevel = i >= SLICES - 3 && !isFront;
+    const isBevel = i === SLICES - 2;
     const mat = new THREE.MeshStandardMaterial({
       color: isFront ? 0xf5efe4 : (isBevel ? 0xe1c597 : 0x8f7650),
       metalness: isFront ? 0.58 : 0.88,
       roughness: isFront ? 0.24 : 0.28,
-      transparent: false,
+      transparent: true,
+      opacity: 1,
       alphaTest: 0.42,
       depthWrite: true,
       side: THREE.DoubleSide
@@ -566,11 +563,10 @@ export function createCinematicStage(canvas) {
     new THREE.ExtrudeGeometry(roundedRectShape(1.12, 0.64, 0.055), {
       depth: 0.005, bevelEnabled: false
     }).rotateX(Math.PI / 2),
-    new THREE.MeshPhysicalMaterial({
+    new THREE.MeshStandardMaterial({
       color: 0xbeb7ac,
-      metalness: 0.45,
-      roughness: 0.18,
-      clearcoat: 0.6
+      metalness: 0.55,
+      roughness: 0.22
     })
   );
   trackpadCap.position.set(0, BASE_H / 2 + 0.021, 0.64);
@@ -879,7 +875,7 @@ export function createCinematicStage(canvas) {
     if (state.disposed) return;
     const w = window.innerWidth;
     const h = window.innerHeight;
-    const dpr = Math.min(window.devicePixelRatio || 1, isMobile() ? 1.35 : 1.6);
+    const dpr = Math.min(window.devicePixelRatio || 1, isMobile() ? 1.2 : 1.4);
     renderer.setPixelRatio(dpr);
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
@@ -906,6 +902,7 @@ export function createCinematicStage(canvas) {
     const showWaz = inPhonePhase && wp <= 1.08;
     const anyActive = showHero || showElara || showWaz;
     canvas.style.opacity = anyActive ? '1' : '0';
+    canvas.style.visibility = anyActive ? 'visible' : 'hidden';
 
     emeraldBounce.intensity = 0;
     burstRing.visible = false;
@@ -934,17 +931,13 @@ export function createCinematicStage(canvas) {
         lerp(0, -0.04, exitT)
       );
 
-      // Fade monogram swiftly so sphere owns the transform!
+      // Fade monogram smoothly with ZERO mid-scroll shader recompilation!
       const alpha = rev * (1 - smoothstep((hp - 0.28) / 0.26));
       heroGroup.visible = alpha > 0.01;
-      const fading = alpha < 0.99;
+      const writeDepth = alpha > 0.92;
       for (let i = 0; i < heroMaterials.length; i++) {
         const m = heroMaterials[i];
-        if (m.transparent !== fading) {
-          m.transparent = fading;
-          m.depthWrite = !fading;
-          m.needsUpdate = true;
-        }
+        m.depthWrite = writeDepth;
         m.opacity = alpha;
       }
       heroOrbitMain.scale.set(1.12 * lerp(1, 2.4, exitT), 0.84 * lerp(1, 2.4, exitT), 1);
@@ -1009,14 +1002,14 @@ export function createCinematicStage(canvas) {
       const effectiveOpen = openT * (1 - closeBack);
       lidPivot.rotation.x = lerp(LID_CLOSED_X, LID_OPEN_X, effectiveOpen);
 
-      const sideX = mobile ? 0 : -1.36;
-      const baseLy = mobile ? 0.62 : -0.78;
+      const sideX = mobile ? 0 : -1.10;
+      const baseLy = mobile ? 0.68 : -0.74;
       const lx = lerp(lerp(hubX, sideX, sideT), hubX, flipT);
-      const ly = lerp(lerp(hubY, baseLy, bloomT) + lerp(0, mobile ? 0.20 : 0.0, sideT), hubY + 0.06, flipT);
+      const ly = lerp(lerp(hubY, baseLy, bloomT) + lerp(0, mobile ? 0.16 : 0.0, sideT), hubY + 0.06, flipT);
       const lz = lerp(lerp(hubZ, 0.25, bloomT), hubZ + 0.12, flipT);
       laptopGroup.position.set(lx, ly, lz);
 
-      const lsBase = (mobile ? 0.58 : 0.94) * lerp(0.18, 1.0, bloomT) * lerp(1.0, 0.92, sideT);
+      const lsBase = (mobile ? 0.50 : 0.85) * lerp(0.18, 1.0, bloomT) * lerp(1.0, 0.92, sideT);
       const flipScale = lerp(1.0, 0.44, flipT);
       laptopGroup.scale.setScalar(lsBase * flipScale);
 
@@ -1126,7 +1119,24 @@ export function createCinematicStage(canvas) {
   window.addEventListener('pointermove', onPtr, { passive: true });
   canvas.addEventListener('webglcontextlost', onLost, false);
 
+  // Pre-compile ALL scene shaders up front so scrolling into Laptop/Phone NEVER stalls!
   resize();
+  const prevHero = heroGroup.visible;
+  const prevLap = laptopGroup.visible;
+  const prevPh = phoneGroup.visible;
+  const prevBurst = burstRing.visible;
+  const prevOrb = orbitSphere.visible;
+  heroGroup.visible = true;
+  laptopGroup.visible = true;
+  phoneGroup.visible = true;
+  burstRing.visible = true;
+  orbitSphere.visible = true;
+  renderer.compile(scene, camera);
+  heroGroup.visible = prevHero;
+  laptopGroup.visible = prevLap;
+  phoneGroup.visible = prevPh;
+  burstRing.visible = prevBurst;
+  orbitSphere.visible = prevOrb;
   markDirty();
 
   return {

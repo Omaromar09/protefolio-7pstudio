@@ -5,8 +5,6 @@
 // Fully synced: scroll <-> active card <-> thumb rail <-> counter <-> filters.
 // ==========================================================================
 
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { PROJECTS_DATA } from '../data/projects.js';
 import { getLanguage } from '../utils/i18n.js';
 import { CINE_COPY } from './config.js';
@@ -70,7 +68,7 @@ export function initCinematicGallery({ getLenis } = {}) {
                  style="--proj-accent: ${p.accentColor || '#D9BC90'}"
                  aria-label="${title}">
           <div class="cine-gal-media ${imgFit}">
-            <img src="${p.previewImg}" alt="${title}" loading="${idx < 3 ? 'eager' : 'lazy'}" decoding="async" />
+            <img src="${p.previewImg}" alt="${title}" loading="eager" decoding="async" />
             <div class="cine-gal-media-vignette" aria-hidden="true"></div>
             <span class="cine-gal-index-pill">${String(idx + 1).padStart(2, '0')}</span>
             <span class="cine-gal-status ${badgeClass}">${badge}</span>
@@ -87,7 +85,7 @@ export function initCinematicGallery({ getLenis } = {}) {
                 data-thumb-idx="${idx}"
                 aria-label="${isAr ? p.title.ar : p.title.en}"
                 title="${isAr ? p.title.ar : p.title.en}">
-          <img src="${p.previewImg}" alt="" loading="lazy" decoding="async" />
+          <img src="${p.previewImg}" alt="" loading="eager" decoding="async" />
           <span class="cine-gal-thumb-num">${String(idx + 1).padStart(2, '0')}</span>
         </button>
       `).join('');
@@ -212,36 +210,39 @@ export function initCinematicGallery({ getLenis } = {}) {
     }
   }
 
-  function setupScrollTrigger() {
-    if (scrollTriggerInst) {
-      scrollTriggerInst.kill();
-      scrollTriggerInst = null;
-    }
+  const workTrack = document.getElementById('cine-work-track');
+  let trackTop = 0;
+  let trackLen = 1;
 
+  function cacheTrackBounds() {
+    if (!workTrack) return;
+    const r = workTrack.getBoundingClientRect();
+    trackTop = r.top + window.scrollY;
+    trackLen = Math.max(1, r.height - window.innerHeight);
+  }
+
+  function setupScrollTrigger() {
     const n = filtered.length;
+    if (!workTrack) return;
     if (n <= 1 || isReduced()) {
-      section.style.setProperty('--gal-scroll-len', '0px');
+      workTrack.style.height = 'auto';
+      cacheTrackBounds();
       applyCarouselTransforms(0);
       return;
     }
 
-    // Snappy, fun scroll distance (~300px per step desktop, ~220px mobile)
-    const perSlidePx = isCompactMobile() ? 220 : 300;
+    const perSlidePx = isCompactMobile() ? 220 : 290;
     const totalScroll = Math.max(480, (n - 1) * perSlidePx);
+    workTrack.style.height = `${window.innerHeight + totalScroll}px`;
+    cacheTrackBounds();
+    applyCarouselTransforms(galleryProgress);
+  }
 
-    scrollTriggerInst = ScrollTrigger.create({
-      trigger: section,
-      start: 'top top',
-      end: `+=${totalScroll}`,
-      pin: true,
-      scrub: 0.10,
-      anticipatePin: 1,
-      invalidateOnRefresh: true,
-      refreshPriority: -1,
-      onUpdate: (self) => {
-        applyCarouselTransforms(self.progress);
-      }
-    });
+  function onScroll(scrollY) {
+    if (filtered.length <= 1 || isReduced() || !workTrack) return;
+    if (scrollY < trackTop - window.innerHeight * 0.5 || scrollY > trackTop + trackLen + window.innerHeight * 0.5) return;
+    const p = clamp((scrollY - trackTop) / trackLen, 0, 1);
+    applyCarouselTransforms(p);
   }
 
   function jumpToIndex(targetIdx) {
@@ -250,11 +251,10 @@ export function initCinematicGallery({ getLenis } = {}) {
     const idx = Math.max(0, Math.min(n - 1, targetIdx));
     const targetP = n > 1 ? idx / (n - 1) : 0;
 
-    if (scrollTriggerInst) {
-      const targetY = scrollTriggerInst.start + targetP * (scrollTriggerInst.end - scrollTriggerInst.start);
-      const lenis = typeof getLenis === 'function' ? getLenis() : null;
-      if (lenis) lenis.scrollTo(targetY, { duration: 0.65 });
-      else window.scrollTo({ top: targetY, behavior: isReduced() ? 'auto' : 'smooth' });
+    if (workTrack && n > 1 && !isReduced()) {
+      cacheTrackBounds();
+      const targetY = Math.round(trackTop + targetP * trackLen);
+      window.scrollTo({ top: targetY, behavior: 'smooth' });
     } else {
       applyCarouselTransforms(targetP);
       syncActiveReadout(idx);
@@ -262,14 +262,13 @@ export function initCinematicGallery({ getLenis } = {}) {
   }
 
   function jumpToProjectId(id) {
-    // Ensure 'all' filter if project is hidden
     let idx = filtered.findIndex((p) => p.id === id);
     if (idx === -1) {
       setFilter('all');
       idx = filtered.findIndex((p) => p.id === id);
     }
     if (idx !== -1) {
-      setTimeout(() => jumpToIndex(idx), 60);
+      setTimeout(() => jumpToIndex(idx), 40);
     }
   }
 
@@ -287,14 +286,11 @@ export function initCinematicGallery({ getLenis } = {}) {
 
     renderSlides();
     setupScrollTrigger();
-    ScrollTrigger.refresh();
+    window.__cineRefreshLayout?.();
 
-    if (scrollToSection) {
-      const target = section.parentElement?.classList?.contains('pin-spacer') ? section.parentElement : section;
-      const top = Math.round(target.getBoundingClientRect().top + window.scrollY);
-      const lenis = typeof getLenis === 'function' ? getLenis() : null;
-      if (lenis) lenis.scrollTo(top, { immediate: true });
-      else window.scrollTo({ top, behavior: 'instant' });
+    if (scrollToSection && workTrack) {
+      cacheTrackBounds();
+      window.scrollTo({ top: Math.round(trackTop), behavior: 'instant' });
     }
   }
 
@@ -427,8 +423,6 @@ export function initCinematicGallery({ getLenis } = {}) {
     drawer.classList.add('is-open');
     drawer.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
-    const lenis = typeof getLenis === 'function' ? getLenis() : null;
-    if (lenis) lenis.stop();
     document.getElementById('cine-case-close')?.focus();
   }
 
@@ -437,8 +431,6 @@ export function initCinematicGallery({ getLenis } = {}) {
     drawer.classList.remove('is-open');
     drawer.setAttribute('aria-hidden', 'true');
     document.body.style.overflow = '';
-    const lenis = typeof getLenis === 'function' ? getLenis() : null;
-    if (lenis) lenis.start();
     // Restore exact previous gallery scroll position!
     window.scrollTo({ top: savedScrollBeforeDrawer, behavior: 'instant' });
     if (drawerPrevFocus && typeof drawerPrevFocus.focus === 'function') {
@@ -466,21 +458,15 @@ export function initCinematicGallery({ getLenis } = {}) {
   window.addEventListener('languagechange', () => {
     renderSlides();
     setupScrollTrigger();
+    window.__cineRefreshLayout?.();
   });
-
-  let resizeTimer;
-  window.addEventListener('resize', () => {
-    clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(() => {
-      applyCarouselTransforms(galleryProgress);
-      setupScrollTrigger();
-    }, 180);
-  }, { passive: true });
 
   renderSlides();
   setupScrollTrigger();
 
   return {
+    onScroll,
+    cacheTrackBounds,
     jumpToProjectId,
     openCaseStudy,
     refresh: () => setupScrollTrigger()
