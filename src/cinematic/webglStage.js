@@ -889,35 +889,42 @@ export function createCinematicStage(canvas) {
     const wp = state.wazakkirP;
 
     const showHero = hp < 0.99 && ep < 0.14;
-    const showElara = ep >= -0.05 && ep <= 1.08;
-    const showWaz = wp >= -0.05 && wp <= 1.08;
+    // Strict non-intersecting coin-flip handoff at ep = 0.93 / wp = 0.02!
+    const inPhonePhase = wp >= 0.02 || ep >= 0.93;
+    const showElara = !inPhonePhase && ((hp > 0.72 && ep < 0) || (ep >= 0 && ep < 0.93));
+    const showWaz = inPhonePhase && wp <= 1.08;
     const anyActive = showHero || showElara || showWaz;
     canvas.style.opacity = anyActive ? '1' : '0';
 
     emeraldBounce.intensity = 0;
     let camZ = mobile ? 9.4 : 7.6;
 
-    // ---- SCENE 1: HERO SCULPTURAL 3D MONOGRAM ----
+    // Shared optical morph hub
+    const hubX = 0;
+    const hubY = mobile ? 0.56 : -0.32;
+    const hubZ = 0.25;
+
+    // ---- SCENE 1: HERO SCULPTURAL 3D MONOGRAM + SPHERE DIVE ----
     heroGroup.visible = showHero;
+    let heroOwnsSphere = false;
     if (showHero) {
       const rev = easeOutCubic(state.introReveal);
-      const exitT = smoothstep((hp - 0.14) / 0.84);
+      const exitT = smoothstep((hp - 0.12) / 0.80);
       const baseScale = mobile ? 0.62 : 0.90;
-      const s = baseScale * lerp(0.92, 1.0, rev) * lerp(1.0, 1.65, exitT);
+      const s = baseScale * lerp(0.92, 1.0, rev) * lerp(1.0, 1.50, exitT);
       heroGroup.scale.setScalar(s);
-      // Positioned harmoniously so title lockup sits right close below!
-      heroGroup.position.set(0, mobile ? 0.72 : 0.42, lerp(0, 1.85, exitT));
+      heroGroup.position.set(0, mobile ? 0.72 : 0.42, lerp(0, 1.55, exitT));
 
       const px = reducedMotion ? 0 : state.curX * 0.24;
       const py = reducedMotion ? 0 : -state.curY * 0.14;
       heroGroup.rotation.set(
-        lerp(py, -0.22, exitT),
-        lerp(px, 0.42, exitT),
-        lerp(0, -0.06, exitT)
+        lerp(py, -0.16, exitT),
+        lerp(px, 0.34, exitT),
+        lerp(0, -0.04, exitT)
       );
 
-      // Smooth fade-out as ivory iris opens behind the rising laptop!
-      const alpha = rev * (1 - smoothstep((hp - 0.44) / 0.30));
+      // Fade monogram smoothly as sphere dives to center
+      const alpha = rev * (1 - smoothstep((hp - 0.36) / 0.26));
       heroGroup.visible = alpha > 0.01;
       const fading = alpha < 0.99;
       for (let i = 0; i < heroMaterials.length; i++) {
@@ -929,123 +936,167 @@ export function createCinematicStage(canvas) {
         }
         m.opacity = alpha;
       }
-      heroOrbitMain.scale.set(1.12 * lerp(1, 3.2, exitT), 0.84 * lerp(1, 3.2, exitT), 1);
+      heroOrbitMain.scale.set(1.12 * lerp(1, 2.6, exitT), 0.84 * lerp(1, 2.6, exitT), 1);
       heroOrbitMain.rotation.z = -0.14 + hp * Math.PI * 0.65;
-      heroOrbitMain.material.opacity = alpha * 0.48;
+      heroOrbitMain.material.opacity = alpha * 0.46;
       heroOrbitHalo.rotation.z = 0.24 + hp * 1.1;
-      heroOrbitHalo.material.opacity = alpha * 0.20;
-      heroShadowDisc.material.opacity = alpha * 0.32;
+      heroOrbitHalo.material.opacity = alpha * 0.18;
+      heroShadowDisc.material.opacity = alpha * 0.30;
 
-      // Real 3D elliptical orbit passing genuinely BEHIND & IN FRONT of extruded 7P monogram!
+      // Sphere orbits hero, dives straight into hub, swells cleanly, then shrinks into the closed laptop crest!
       const restAngle = -0.34;
-      const angle = restAngle + Math.pow(hp, 1.2) * Math.PI * 2.2 + (hp < 0.02 && !reducedMotion ? now * 0.00028 : 0);
-      const rx = 1.48 * 1.05 * s * lerp(1, 1.25, exitT);
-      const ry = 0.96 * s * lerp(1, 1.2, exitT);
-      const oz = Math.sin(angle + 0.55) * 0.82 * s; // Negative Z dips behind extruded monogram!
-      orbitSphere.position.set(
-        heroGroup.position.x + Math.cos(angle) * rx,
-        heroGroup.position.y + Math.sin(angle) * ry * 0.68,
-        heroGroup.position.z + oz
-      );
-      orbitSphere.scale.setScalar(lerp(mobile ? 0.88 : 1.06, 1.32, exitT));
-      orbitSphere.visible = rev > 0.1;
+      const angle = restAngle + Math.pow(hp, 1.15) * Math.PI * 2.1 + (hp < 0.02 && !reducedMotion ? now * 0.00028 : 0);
+      const rx = 1.48 * 1.05 * s * lerp(1, 1.18, exitT);
+      const ry = 0.96 * s * lerp(1, 1.12, exitT);
+      const oz = Math.sin(angle + 0.55) * 0.82 * s;
+      const ox = heroGroup.position.x + Math.cos(angle) * rx;
+      const oy = heroGroup.position.y + Math.sin(angle) * ry * 0.68;
+      const ozPos = heroGroup.position.z + oz;
 
-      camZ = lerp(mobile ? 9.4 : 7.6, mobile ? 8.4 : 6.0, exitT);
+      const diveT = easeInOutCubic(clamp((hp - 0.44) / 0.28));
+      const swellT = Math.sin(clamp((hp - 0.58) / 0.26) * Math.PI); // peaks cleanly at hp=0.71!
+      const baseSphereS = lerp(mobile ? 0.88 : 1.06, 1.35, diveT) + swellT * 1.85;
+
+      orbitSphere.position.set(
+        lerp(ox, hubX, diveT),
+        lerp(oy, hubY + 0.04, diveT),
+        lerp(ozPos, hubZ + 0.10, diveT)
+      );
+      orbitSphere.scale.setScalar(baseSphereS);
+      orbitSphere.rotation.set(0, 0, 0);
+      orbitSphere.visible = rev > 0.1 && (ep < 0.04);
+      if (sphereHalo?.material) sphereHalo.material.opacity = lerp(0.95, 0.55, swellT);
+      heroOwnsSphere = ep < 0.04;
+      camZ = lerp(mobile ? 9.4 : 7.6, mobile ? 8.6 : 7.0, diveT);
     }
 
-    // ---- SCENE 2: ÉLARA COMMERCIAL 3D LAPTOP ----
+    // ---- SCENE 2: ÉLARA COMMERCIAL 3D LAPTOP (blooms from sphere, coin-flips edge-on into phone!) ----
     laptopGroup.visible = showElara;
     if (showElara) {
-      const p = clamp(ep, 0, 1);
-      const enterT = easeOutCubic(clamp(p / 0.16));
-      const openT = easeInOutCubic(clamp((p - 0.10) / 0.54)); // smooth 0->1 hinge!
-      const sideT = easeInOutCubic(clamp((p - 0.48) / 0.26));
-      const exitT = easeInOutCubic(clamp((p - 0.86) / 0.14));
+      const p = ep < 0 ? clamp((hp - 0.72) / 0.28) * 0.10 : clamp(ep, 0, 0.93);
+      const bloomT = easeOutCubic(clamp(p / 0.20));
+      const openT = easeInOutCubic(clamp((p - 0.14) / 0.44)); // 0° → 108°
+      const sideT = easeInOutCubic(clamp((p - 0.44) / 0.24));
+      // Coin-flip exit: close lid → return to hub → rotate smoothly to edge-on (90°)!
+      const flipT = easeInOutCubic(clamp((p - 0.72) / 0.21));
+      const closeBack = easeInOutCubic(clamp((p - 0.72) / 0.14));
 
-      // True hinge pivot rotation (closed → open ~108°)
-      lidPivot.rotation.x = lerp(LID_CLOSED_X, LID_OPEN_X, openT);
+      const effectiveOpen = openT * (1 - closeBack);
+      lidPivot.rotation.x = lerp(LID_CLOSED_X, LID_OPEN_X, effectiveOpen);
 
-      // Laptop occupies ~54% left on desktop (shared optical midline y=0 with copy!)
       const sideX = mobile ? 0 : -1.36;
-      const lx = lerp(0, sideX, sideT) + lerp(0, -2.6, exitT);
-      const ly = lerp(-1.85, mobile ? 0.62 : -0.78, enterT) + lerp(0, mobile ? 0.28 : 0.0, sideT) + lerp(0, -0.5, exitT);
-      const lz = lerp(-1.4, 0.25, enterT) + lerp(0, -1.0, exitT);
+      const baseLy = mobile ? 0.62 : -0.78;
+      const lx = lerp(lerp(hubX, sideX, sideT), hubX, flipT);
+      const ly = lerp(lerp(hubY, baseLy, bloomT) + lerp(0, mobile ? 0.20 : 0.0, sideT), hubY + 0.06, flipT);
+      const lz = lerp(lerp(hubZ, 0.25, bloomT), hubZ + 0.12, flipT);
       laptopGroup.position.set(lx, ly, lz);
 
-      const ls = (mobile ? 0.58 : 0.94) * lerp(0.86, 1.0, enterT) * lerp(1.0, 0.90, sideT);
-      laptopGroup.scale.setScalar(ls);
+      const lsBase = (mobile ? 0.58 : 0.94) * lerp(0.14, 1.0, bloomT) * lerp(1.0, 0.92, sideT);
+      const flipScale = lerp(1.0, 0.46, flipT);
+      laptopGroup.scale.set(lsBase * flipScale, lsBase * flipScale, lsBase * flipScale);
 
       laptopGroup.rotation.set(
-        lerp(0.32, 0.13, openT) + lerp(0, -0.02, sideT) + (reducedMotion ? 0 : -state.curY * 0.03),
-        lerp(-0.52, 0.30, sideT) + lerp(0, -0.55, exitT) + (reducedMotion ? 0 : state.curX * 0.05),
-        lerp(0.05, 0, enterT)
+        lerp(lerp(0.28, 0.13, effectiveOpen) + lerp(0, -0.02, sideT), 0.35, flipT) + (reducedMotion ? 0 : -state.curY * 0.03 * (1 - flipT)),
+        lerp(lerp(-0.28, 0.30, sideT), isRtl ? Math.PI * 0.52 : -Math.PI * 0.52, flipT) + (reducedMotion ? 0 : state.curX * 0.05 * (1 - flipT)),
+        0
       );
 
-      laptopShadow.material.opacity = lerp(0, 0.52, enterT) * (1 - exitT);
+      laptopShadow.material.opacity = lerp(0, 0.52, bloomT) * (1 - flipT);
 
-      if (!showHero || hp > 0.72) {
-        const sa = lerp(-0.35, 1.95, p);
-        orbitSphere.position.set(
-          lx + (mobile ? 0.2 : 0.48) + Math.cos(sa) * (mobile ? 1.18 : 2.02),
-          ly + 1.18 + Math.sin(sa) * 0.52,
-          lz + Math.sin(sa * 1.1) * 0.72
-        );
-        orbitSphere.scale.setScalar(mobile ? 0.72 : 0.88);
-        orbitSphere.visible = p > 0.02 && exitT < 0.92;
+      // Sphere glides cleanly off the laptop crest to orbit, then dives straight to center for the coin-flip flash!
+      if (!heroOwnsSphere) {
+        const emergeT = easeOutCubic(clamp((p - 0.06) / 0.20));
+        const diveFlipT = easeInOutCubic(clamp((p - 0.74) / 0.18));
+        const sa = lerp(-0.35, 1.80, p);
+        const orbitX = lx + (mobile ? 0.2 : 0.48) + Math.cos(sa) * (mobile ? 1.18 : 2.04);
+        const orbitY = ly + 1.18 + Math.sin(sa) * 0.48;
+        const orbitZ = lz + Math.sin(sa * 1.1) * 0.70;
+        const beadScale = mobile ? 0.72 : 0.88;
+
+        if (emergeT < 1 && p < 0.28) {
+          orbitSphere.position.set(
+            lerp(hubX, orbitX, emergeT),
+            lerp(hubY + 0.08, orbitY, emergeT),
+            lerp(hubZ + 0.24, orbitZ, emergeT)
+          );
+          orbitSphere.scale.setScalar(lerp(1.45, beadScale, emergeT));
+        } else if (diveFlipT > 0) {
+          orbitSphere.position.set(
+            lerp(orbitX, hubX, diveFlipT),
+            lerp(orbitY, hubY + 0.06, diveFlipT),
+            lerp(orbitZ, hubZ + 0.35, diveFlipT)
+          );
+          // Gleaming highlight bead grows gently right at the edge-on coin-flip swap!
+          orbitSphere.scale.setScalar(lerp(beadScale, 1.65, diveFlipT));
+        } else {
+          orbitSphere.position.set(orbitX, orbitY, orbitZ);
+          orbitSphere.scale.setScalar(beadScale);
+        }
+        orbitSphere.rotation.set(0, 0, 0);
+        orbitSphere.visible = true;
+        if (sphereHalo?.material) sphereHalo.material.opacity = 1;
       }
 
       window.__7pLaptopOpen = Number(openT.toFixed(3));
-      camZ = mobile ? 9.4 : lerp(7.4, 7.0, sideT);
+      camZ = mobile ? 9.4 : lerp(7.3, 6.9, sideT);
     }
 
-    // ---- SCENE 3: WAZAKKIR EXACT 19.5:9 3D SMARTPHONE ----
+    // ---- SCENE 3: WAZAKKIR EXACT 19.5:9 3D SMARTPHONE (completes coin-flip cleanly with ZERO clipping!) ----
     phoneGroup.visible = showWaz;
     if (showWaz) {
-      const p = clamp(wp, 0, 1);
-      const enterT = easeOutCubic(clamp(p / 0.22));
-      const settleT = easeInOutCubic(clamp((p - 0.18) / 0.28));
+      const p = clamp(wp < 0 ? 0.02 : wp, 0, 1);
+      const flipInT = easeOutCubic(clamp(p / 0.28));
+      const settleT = easeInOutCubic(clamp((p - 0.14) / 0.30));
       const wipeT = smoothstep(clamp((p - 0.54) / 0.22)); // clean GLSL directional wipe!
       const exitT = easeInOutCubic(clamp((p - 0.89) / 0.11));
 
-      emeraldBounce.intensity = 2.0 * enterT * (1 - exitT);
+      emeraldBounce.intensity = 2.0 * flipInT * (1 - exitT);
 
-      // Shared vertical optical center on desktop with generous clearance below header; cleanly framed on mobile
       const targetX = mobile ? 0 : (isRtl ? -1.56 : 1.56);
       const targetY = mobile ? 1.28 : -0.14;
-      const startX = mobile ? 0 : (isRtl ? -4.2 : 4.2);
-      const px = lerp(startX, targetX, settleT) + lerp(0, isRtl ? -2.2 : 2.2, exitT);
-      const py = lerp(-3.0, targetY, enterT) + lerp(0, 0.65, exitT);
-      const pz = lerp(-1.6, 0.30, enterT) + lerp(0, -1.2, exitT);
+      const px = lerp(hubX, targetX, settleT) + lerp(0, isRtl ? -2.2 : 2.2, exitT);
+      const py = lerp(hubY + 0.06, targetY, flipInT) + lerp(0, 0.65, exitT);
+      const pz = lerp(hubZ + 0.12, 0.30, flipInT) + lerp(0, -1.2, exitT);
       phoneGroup.position.set(px, py, pz);
 
-      const ps = (mobile ? 0.44 : 0.85) * lerp(0.86, 1.0, enterT);
+      const psTarget = mobile ? 0.44 : 0.85;
+      const ps = lerp(psTarget * 0.58, psTarget, flipInT);
       phoneGroup.scale.setScalar(ps);
 
+      // Enters cleanly edge-on (-90°) right where laptop turned (+90°), spinning smoothly toward viewer!
       phoneGroup.rotation.set(
-        lerp(0.30, -0.04, settleT) + (reducedMotion ? 0 : -state.curY * 0.04),
-        lerp(isRtl ? 1.15 : -1.15, isRtl ? 0.26 : -0.26, settleT) + lerp(0, isRtl ? -0.35 : 0.35, exitT) + (reducedMotion ? 0 : state.curX * 0.07),
-        lerp(-0.14, 0.02, settleT)
+        lerp(0.18, -0.04, settleT) + (reducedMotion ? 0 : -state.curY * 0.04),
+        lerp(isRtl ? -Math.PI * 0.48 : Math.PI * 0.48, isRtl ? 0.26 : -0.26, flipInT) + lerp(0, isRtl ? -0.35 : 0.35, exitT) + (reducedMotion ? 0 : state.curX * 0.07),
+        lerp(-0.08, 0.02, settleT)
       );
 
       // Crisp directional wipe: Home → Quran Mushaf (zero muddy double exposure!)
       phoneScreenMat.uniforms.uWipe.value = wipeT;
 
       phOrbit.rotation.z = 0.18 + p * 2.1;
-      phOrbit.material.opacity = 0.44 * enterT * (1 - exitT);
-      phoneShadow.material.opacity = 0.34 * enterT * (1 - exitT);
+      phOrbit.material.opacity = 0.44 * flipInT * (1 - exitT);
+      phoneShadow.material.opacity = 0.34 * flipInT * (1 - exitT);
 
+      // Sphere peels seamlessly OUT of the phone's rim after coin-flip and orbits the app!
+      const peelT = easeOutCubic(clamp((p - 0.06) / 0.24));
       const oa = p * Math.PI * 2.6 - 0.55;
       const or = mobile ? 1.16 : 1.94;
+      const targetOx = px + Math.cos(oa) * or;
+      const targetOy = py + Math.sin(oa) * 0.66;
+      const targetOz = pz + Math.sin(oa) * 0.78;
       orbitSphere.position.set(
-        px + Math.cos(oa) * or,
-        py + Math.sin(oa) * 0.66,
-        pz + Math.sin(oa) * 0.78
+        lerp(hubX, targetOx, peelT),
+        lerp(hubY + 0.06, targetOy, peelT),
+        lerp(hubZ + 0.35, targetOz, peelT)
       );
-      orbitSphere.scale.setScalar(mobile ? 0.74 : 0.88);
-      orbitSphere.visible = enterT > 0.08 && exitT < 0.95;
+      const targetSphereS = mobile ? 0.74 : 0.88;
+      orbitSphere.scale.setScalar(lerp(1.60, targetSphereS, peelT) * (1 - exitT * 0.35));
+      orbitSphere.rotation.set(0, 0, 0);
+      orbitSphere.visible = exitT < 0.96;
+      if (sphereHalo?.material) sphereHalo.material.opacity = 1;
 
       window.__7pPhoneSwap = Number(wipeT.toFixed(3));
-      camZ = mobile ? 9.4 : lerp(7.2, 6.8, settleT);
+      camZ = mobile ? 9.4 : lerp(7.0, 6.8, settleT);
     }
 
     camera.position.set(0, 0.12, camZ);

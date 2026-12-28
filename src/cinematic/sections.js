@@ -148,6 +148,7 @@ export function initCinematicSections() {
     const detailEl = document.getElementById('cine-proc-detail');
     const fillEl = document.getElementById('cine-proc-fill');
     const orbEl = document.getElementById('cine-proc-orb');
+    const sec = document.getElementById('scene-process');
     if (!railEl || !detailEl) return;
 
     const isAr = getLanguage() === 'ar';
@@ -183,56 +184,109 @@ export function initCinematicSections() {
           'Post-launch updates and support as agreed'
         ];
 
-    const applyActive = (idx) => {
+    // Create detail DOM ONCE (zero innerHTML thrashing on scroll!)
+    detailEl.innerHTML = `
+      <div class="cine-proc-visual" aria-hidden="true">
+        <div class="cine-proc-orbit-disc">
+          <span class="cine-proc-ring" id="cine-proc-ring"></span>
+          <span class="cine-proc-big-num" id="cine-proc-big-num"></span>
+          <i id="cine-proc-icon" class="fa-solid fa-compass"></i>
+        </div>
+      </div>
+      <div class="cine-proc-copy" id="cine-proc-copy">
+        <span class="cine-proc-meta" id="cine-proc-meta" dir="ltr"></span>
+        <h3 id="cine-proc-h3"></h3>
+        <p id="cine-proc-desc"></p>
+        <div class="cine-proc-output">
+          <strong>${isAr ? 'ما تستلمه:' : 'What you receive:'}</strong>
+          <span id="cine-proc-out"></span>
+        </div>
+      </div>
+    `;
+
+    const bigNumEl = document.getElementById('cine-proc-big-num');
+    const iconEl = document.getElementById('cine-proc-icon');
+    const metaEl = document.getElementById('cine-proc-meta');
+    const h3El = document.getElementById('cine-proc-h3');
+    const descEl = document.getElementById('cine-proc-desc');
+    const outEl = document.getElementById('cine-proc-out');
+    const ringEl = document.getElementById('cine-proc-ring');
+    const copyEl = document.getElementById('cine-proc-copy');
+    const stepBtns = [...railEl.querySelectorAll('.cine-proc-step')];
+
+    let procTrigger = null;
+
+    const updateProgressRail = (progress01) => {
+      const clamped = Math.max(0, Math.min(1, progress01));
+      if (fillEl) fillEl.style.transform = `scaleX(${Math.max(0.04, clamped).toFixed(4)})`;
+      if (orbEl) orbEl.style.insetInlineStart = `${(clamped * 100).toFixed(2)}%`;
+      if (ringEl) ringEl.style.transform = `rotate(${(clamped * 360).toFixed(1)}deg)`;
+    };
+
+    const applyActive = (idx, animate = true) => {
       activeProcessIdx = Math.max(0, Math.min(PROCESS_STAGES.length - 1, idx));
       const st = PROCESS_STAGES[activeProcessIdx];
-      const frac = activeProcessIdx / Math.max(1, PROCESS_STAGES.length - 1);
 
-      railEl.querySelectorAll('.cine-proc-step').forEach((b, i) => {
+      stepBtns.forEach((b, i) => {
         b.classList.toggle('is-active', i === activeProcessIdx);
         b.classList.toggle('is-done', i < activeProcessIdx);
         b.setAttribute('aria-pressed', i === activeProcessIdx ? 'true' : 'false');
       });
 
-      if (fillEl) fillEl.style.transform = `scaleX(${Math.max(0.05, frac)})`;
-      if (orbEl) orbEl.style.insetInlineStart = `${frac * 100}%`;
+      if (bigNumEl) bigNumEl.textContent = st.num;
+      if (iconEl) iconEl.className = `fa-solid ${stageVisualIcons[activeProcessIdx] || 'fa-circle'}`;
+      if (metaEl) metaEl.textContent = `${st.num} / 06`;
+      if (h3El) h3El.textContent = isAr ? st.title.ar : st.title.en;
+      if (descEl) descEl.textContent = isAr ? st.desc.ar : st.desc.en;
+      if (outEl) outEl.textContent = stageOutputs[activeProcessIdx];
 
-      detailEl.innerHTML = `
-        <div class="cine-proc-visual" aria-hidden="true">
-          <div class="cine-proc-orbit-disc">
-            <span class="cine-proc-big-num">${st.num}</span>
-            <i class="fa-solid ${stageVisualIcons[activeProcessIdx] || 'fa-circle'}"></i>
-          </div>
-        </div>
-        <div class="cine-proc-copy">
-          <span class="cine-proc-meta" dir="ltr">${st.num} / 06</span>
-          <h3>${isAr ? st.title.ar : st.title.en}</h3>
-          <p>${isAr ? st.desc.ar : st.desc.en}</p>
-          <div class="cine-proc-output">
-            <strong>${isAr ? 'ما تستلمه:' : 'What you receive:'}</strong>
-            <span>${stageOutputs[activeProcessIdx]}</span>
-          </div>
-        </div>
-      `;
+      if (animate && copyEl) {
+        copyEl.classList.remove('is-stage-enter');
+        void copyEl.offsetWidth;
+        copyEl.classList.add('is-stage-enter');
+      }
     };
 
-    railEl.querySelectorAll('.cine-proc-step').forEach((btn) => {
-      btn.addEventListener('click', () => applyActive(Number(btn.getAttribute('data-proc-idx'))));
+    stepBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.getAttribute('data-proc-idx'));
+        if (procTrigger) {
+          const targetP = idx / Math.max(1, PROCESS_STAGES.length - 1);
+          const y = procTrigger.start + targetP * (procTrigger.end - procTrigger.start);
+          const lenis = window.__cineLenis;
+          if (lenis) lenis.scrollTo(y, { duration: 0.55 });
+          else window.scrollTo({ top: y, behavior: 'smooth' });
+        } else {
+          applyActive(idx);
+          updateProgressRail(idx / Math.max(1, PROCESS_STAGES.length - 1));
+        }
+      });
     });
 
-    applyActive(activeProcessIdx);
+    applyActive(activeProcessIdx, false);
+    updateProgressRail(activeProcessIdx / Math.max(1, PROCESS_STAGES.length - 1));
 
-    // Scroll-linked subtle advancement when scrolling through #scene-process
-    const sec = document.getElementById('scene-process');
-    if (sec && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      ScrollTrigger.create({
+    // Pinned scroll-stepped sequence: scroll naturally steps 01 → 02 → 03 → 04 → 05 → 06 → Partners!
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (sec && !reduced) {
+      const prev = ScrollTrigger.getById('cine-process-pin');
+      if (prev) prev.kill();
+      const scrollLen = window.innerWidth <= 860 ? '+=185%' : '+=240%';
+      procTrigger = ScrollTrigger.create({
+        id: 'cine-process-pin',
         trigger: sec,
-        start: 'top 62%',
-        end: 'bottom 45%',
-        scrub: true,
+        start: 'top top',
+        end: scrollLen,
+        pin: true,
+        scrub: 0.25,
+        anticipatePin: 1,
+        invalidateOnRefresh: true,
+        refreshPriority: -2,
         onUpdate: (self) => {
-          const mapped = Math.min(PROCESS_STAGES.length - 1, Math.floor(self.progress * PROCESS_STAGES.length));
-          if (mapped !== activeProcessIdx) applyActive(mapped);
+          const p = self.progress;
+          updateProgressRail(p);
+          const mapped = Math.min(PROCESS_STAGES.length - 1, Math.floor(p * PROCESS_STAGES.length));
+          if (mapped !== activeProcessIdx) applyActive(mapped, true);
         }
       });
     }

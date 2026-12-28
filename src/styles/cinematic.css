@@ -1223,9 +1223,16 @@ html[dir="rtl"] .cine-gal-orbit-dot { transform: translate(50%, -50%); }
 html[lang="ar"] .cine-srv-ref { font-family: var(--font-ar); font-size: 0.82rem; font-weight: 500; }
 .cine-srv-caption p { font-size: 0.88rem; color: var(--c-muted-dark); }
 
-/* SCENE 5B — 6-STEP PROCESS */
-.cine-process-band { background: var(--c-ivory); color: var(--c-obsidian); }
-.cine-proc-track-wrap { margin-bottom: 34px; }
+/* SCENE 5B — 6-STEP PROCESS (Pinned Scroll-Stepped Experience) */
+.cine-process-band {
+  background: var(--c-ivory);
+  color: var(--c-obsidian);
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  padding-block: calc(var(--header-h) + 18px) 32px;
+}
+.cine-proc-track-wrap { margin-bottom: clamp(20px, 3vh, 34px); }
 .cine-proc-rail {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -1240,14 +1247,15 @@ html[lang="ar"] .cine-srv-ref { font-family: var(--font-ar); font-size: 0.82rem;
   display: flex;
   flex-direction: column;
   gap: 4px;
-  transition: background 0.25s ease, border-color 0.25s ease;
+  transition: background 0.25s ease, border-color 0.25s ease, transform 0.25s var(--ease-cine);
 }
 .cine-proc-step.is-active {
   background: var(--c-obsidian);
   color: var(--c-ivory);
   border-color: var(--c-obsidian);
+  transform: translateY(-2px);
 }
-.cine-proc-step.is-done { border-color: rgba(123, 99, 66, 0.45); }
+.cine-proc-step.is-done { border-color: rgba(123, 99, 66, 0.48); background: rgba(200, 187, 167, 0.14); }
 .cine-proc-num { font-family: var(--font-mono); font-size: 0.72rem; color: #8B6F46; }
 .cine-proc-step.is-active .cine-proc-num { color: var(--c-champagne); }
 .cine-proc-name { font-size: 0.9rem; font-weight: 600; }
@@ -1263,18 +1271,19 @@ html[lang="ar"] .cine-srv-ref { font-family: var(--font-ar); font-size: 0.82rem;
   background: var(--c-obsidian);
   transform-origin: left center;
   transform: scaleX(0.08);
-  transition: transform 0.35s var(--ease-cine);
+  will-change: transform;
 }
 html[dir="rtl"] .cine-proc-fill { transform-origin: right center; }
 .cine-proc-orb {
   position: absolute;
   top: 50%;
-  width: 12px;
-  height: 12px;
+  width: 14px;
+  height: 14px;
   border-radius: 50%;
   background: radial-gradient(circle at 35% 32%, #fff3dc 0%, var(--c-champagne) 60%, #7f6036 100%);
+  box-shadow: 0 0 0 4px rgba(217, 188, 144, 0.22);
   transform: translate(-50%, -50%);
-  transition: inset-inline-start 0.35s var(--ease-cine);
+  will-change: left, right;
 }
 html[dir="rtl"] .cine-proc-orb { transform: translate(50%, -50%); }
 
@@ -1283,7 +1292,7 @@ html[dir="rtl"] .cine-proc-orb { transform: translate(50%, -50%); }
   grid-template-columns: 160px minmax(0, 1fr);
   align-items: center;
   gap: clamp(24px, 4vw, 48px);
-  padding: clamp(24px, 4vw, 44px);
+  padding: clamp(22px, 3.6vw, 40px);
   border-radius: var(--radius-md);
   background: var(--c-white);
   border: 1px solid var(--c-line-light);
@@ -1292,17 +1301,43 @@ html[dir="rtl"] .cine-proc-orb { transform: translate(50%, -50%); }
   width: 136px;
   height: 136px;
   border-radius: 50%;
-  border: 1px solid rgba(12, 12, 12, 0.16);
+  border: 1px solid rgba(12, 12, 12, 0.14);
+  background: radial-gradient(circle at 35% 30%, rgba(255, 252, 246, 0.8), rgba(200, 187, 167, 0.18));
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 6px;
   color: var(--c-obsidian);
+  position: relative;
+}
+.cine-proc-ring {
+  position: absolute;
+  inset: -1px;
+  border-radius: 50%;
+  will-change: transform;
+  pointer-events: none;
+}
+.cine-proc-ring::before {
+  content: '';
+  position: absolute;
+  top: -5px;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  transform: translateX(-50%);
+  background: radial-gradient(circle at 35% 32%, #fff3dc 0%, var(--c-champagne) 60%, #7f6036 100%);
+  box-shadow: 0 0 0 3px rgba(217, 188, 144, 0.22);
 }
 .cine-proc-big-num { font-family: var(--font-mono); font-size: 1.9rem; font-weight: 600; }
 .cine-proc-orbit-disc i { color: #8B6F46; font-size: 1.15rem; }
 .cine-proc-meta { font-family: var(--font-mono); font-size: 0.78rem; color: #7B6342; }
+.cine-proc-copy.is-stage-enter { animation: procStageIn 0.36s var(--ease-cine) both; }
+@keyframes procStageIn {
+  from { opacity: 0; transform: translate3d(0, 14px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
 .cine-proc-copy h3 { font-size: clamp(1.5rem, 2.8vw, 2.15rem); font-weight: 600; margin: 6px 0 10px; }
 .cine-proc-copy p { font-size: 1.02rem; color: var(--c-muted-light); max-width: 600px; }
 .cine-proc-output {

@@ -223,23 +223,24 @@ function initScrollScenes() {
       onUpdate: (self) => {
         const p = self.progress;
         stageProgress.heroP = p;
-        // Start rising laptop as ivory iris opens behind fading monogram!
-        stageProgress.elaraP = p > 0.72 ? (p - 0.72) / 0.28 * 0.08 : -1;
+        // Zero-gap handoff: laptop blooms right inside the expanded sphere!
+        stageProgress.elaraP = p > 0.78 ? ((p - 0.78) / 0.22) * 0.10 : -1;
         pushStage();
 
         if (heroOverlay) {
-          const fade = 1 - Math.min(1, p / 0.38);
+          const fade = 1 - Math.min(1, p / 0.36);
           heroOverlay.style.opacity = String(fade.toFixed(3));
           heroOverlay.style.transform = `translate3d(0, ${(-p * 54).toFixed(1)}px, 0)`;
           heroOverlay.style.pointerEvents = fade > 0.25 ? 'auto' : 'none';
         }
         setEmeraldWipe(0);
         setGlobalBg('#0C0C0C');
-        setIvoryWipe(Math.max(0, Math.min(1, (p - 0.44) / 0.48)));
+        setIvoryWipe(Math.max(0, Math.min(1, (p - 0.42) / 0.46)));
         syncHeaderAndDots();
       },
       onLeave: () => {
         stageProgress.heroP = 1;
+        stageProgress.elaraP = 0.10;
         pushStage();
         setIvoryWipe(1);
         setGlobalBg('#FDF7EB');
@@ -260,13 +261,13 @@ function initScrollScenes() {
   const elaraSec = document.getElementById('scene-elara');
   if (elaraSec) {
     if (!reduced) {
-      const elaraLen = window.innerWidth <= 860 ? '+=125%' : '+=142%';
+      const elaraLen = window.innerWidth <= 860 ? '+=125%' : '+=148%';
       ScrollTrigger.create({
         trigger: elaraSec,
         start: 'top top',
         end: elaraLen,
         pin: true,
-        scrub: 0.32,
+        scrub: 0.28,
         anticipatePin: 1,
         onEnter: () => { setIvoryWipe(1); setGlobalBg('#FDF7EB'); setHeaderPolarity('light'); },
         onEnterBack: () => {
@@ -277,16 +278,17 @@ function initScrollScenes() {
         },
         onUpdate: (self) => {
           const p = self.progress;
-          stageProgress.elaraP = p;
-          if (p > 0.04) stageProgress.heroP = 1;
-          // Bring Wazakkir phone into frame only after ÉLARA copy has exited cleanly
-          stageProgress.wazakkirP = p > 0.92 ? (p - 0.92) / 0.08 * 0.05 : -1;
+          // Start from 0.08 so leaving Hero immediately picks up smoothly!
+          stageProgress.elaraP = 0.08 + p * 0.92;
+          if (p > 0.02) stageProgress.heroP = 1;
+          // Phone begins unfolding directly out of laptop's center during final 14%
+          stageProgress.wazakkirP = p > 0.86 ? ((p - 0.86) / 0.14) * 0.12 : -1;
           pushStage();
 
           // Reveal project copy cleanly alongside settling laptop (shared optical midline)
           if (elaraCopy) {
-            const reveal = Math.max(0, Math.min(1, (p - 0.42) / 0.16));
-            const exit = Math.max(0, Math.min(1, (p - 0.78) / 0.09));
+            const reveal = Math.max(0, Math.min(1, (p - 0.36) / 0.16));
+            const exit = Math.max(0, Math.min(1, (p - 0.72) / 0.09));
             const op = reveal * (1 - exit);
             elaraCopy.style.opacity = op.toFixed(3);
             elaraCopy.style.transform = `translate3d(0, ${((1 - reveal) * 22 - exit * 18).toFixed(1)}px, 0)`;
@@ -294,7 +296,7 @@ function initScrollScenes() {
           }
 
           if (fallbackLaptopLid) {
-            const openRatio = Math.max(0, Math.min(1, (p - 0.10) / 0.54));
+            const openRatio = Math.max(0, Math.min(1, (p - 0.08) / 0.50));
             const deg = (1 - openRatio) * 76;
             fallbackLaptopLid.style.transform = `perspective(1100px) rotateX(${deg.toFixed(1)}deg)`;
           }
@@ -302,16 +304,18 @@ function initScrollScenes() {
           // Smooth radial emerald iris wipe (zero straight horizontal seam!)
           setIvoryWipe(1);
           setGlobalBg('#FDF7EB');
-          const wipeFrac = Math.max(0, Math.min(1, (p - 0.78) / 0.21));
+          const wipeFrac = Math.max(0, Math.min(1, (p - 0.80) / 0.19));
           setEmeraldWipe(wipeFrac);
           syncHeaderAndDots();
         },
         onLeave: () => {
-          stageProgress.elaraP = 1.1;
+          stageProgress.elaraP = 1.04;
+          stageProgress.wazakkirP = 0.12;
           pushStage();
           setIvoryWipe(0);
           setEmeraldWipe(1);
           setGlobalBg('#071E18');
+          setHeaderPolarity('dark');
         },
         onLeaveBack: () => {
           stageProgress.elaraP = -1;
@@ -339,14 +343,15 @@ function initScrollScenes() {
         start: 'top top',
         end: wazLen,
         pin: true,
-        scrub: 0.32,
+        scrub: 0.28,
         anticipatePin: 1,
-        onEnter: () => { setIvoryWipe(0); setEmeraldWipe(1); setGlobalBg('#071E18'); },
-        onEnterBack: () => { setIvoryWipe(0); setEmeraldWipe(1); setGlobalBg('#071E18'); },
+        onEnter: () => { setIvoryWipe(0); setEmeraldWipe(1); setGlobalBg('#071E18'); setHeaderPolarity('dark'); },
+        onEnterBack: () => { setIvoryWipe(0); setEmeraldWipe(1); setGlobalBg('#071E18'); setHeaderPolarity('dark'); },
         onUpdate: (self) => {
           const p = self.progress;
-          stageProgress.wazakkirP = p;
-          if (p > 0.03) stageProgress.elaraP = 1.1;
+          // Picks up seamlessly at 0.12 where Laptop→Phone morph landed!
+          stageProgress.wazakkirP = 0.12 + p * 0.88;
+          if (p > 0.04) stageProgress.elaraP = 1.1;
           pushStage();
 
           if (wazCopy) {
