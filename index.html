@@ -64,10 +64,9 @@
     <link rel="preload" href="/protefolio-7pstudio/brand/monogram-orbit-ivory.png?v=6" as="image" />
     <link rel="preload" href="/protefolio-7pstudio/projects/elara-preview.jpg" as="image" />
 
-    <!-- Google Fonts: Space Grotesk + Manrope for Latin -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <!-- Self-hosted Arabic/Latin/Mono fonts bundled in public/fonts/ (zero CORS errors!) -->
+    <link rel="preload" href="/protefolio-7pstudio/projects/raw/wazakkir-home-raw.png?v=1" as="image" />
+    <link rel="preload" href="/protefolio-7pstudio/projects/raw/wazakkir-quran-raw.png?v=1" as="image" />
 
     <!-- FontAwesome 6 -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
@@ -130,11 +129,11 @@
     </script>
 
     <style>html,body{color:#f2ede4;background:#0c0c0c;margin:0}html[data-theme=light],html[data-theme=light] body{color:#0c0c0c;background:#f2ede4}</style>
-    <script type="module" crossorigin src="/protefolio-7pstudio/assets/main--cTkCEgg.js"></script>
+    <script type="module" crossorigin src="/protefolio-7pstudio/assets/main-6Vm0CG-T.js"></script>
     <link rel="modulepreload" crossorigin href="/protefolio-7pstudio/assets/realTracker-kYydA_k_.js">
     <link rel="modulepreload" crossorigin href="/protefolio-7pstudio/assets/gsap-vendor-CoLNslfx.js">
-    <link rel="modulepreload" crossorigin href="/protefolio-7pstudio/assets/three-vendor-UEMl5PS7.js">
-    <link rel="stylesheet" crossorigin href="/protefolio-7pstudio/assets/main-MTXA-4-N.css">
+    <link rel="modulepreload" crossorigin href="/protefolio-7pstudio/assets/three-vendor-CsUQvUfs.js">
+    <link rel="stylesheet" crossorigin href="/protefolio-7pstudio/assets/main-BsS6__yZ.css">
   </head>
   <body>
     <a href="#main-content" class="cine-skip-link" data-ci="skipToContent">انتقل للمحتوى</a>
@@ -145,6 +144,8 @@
 
     <!-- Global Backdrop behind Shared WebGL Stage (morphs Obsidian → Warm Ivory → Emerald) -->
     <div id="cine-global-scene-bg" class="cine-global-scene-bg" aria-hidden="true"></div>
+    <div id="cine-ivory-wipe" class="cine-ivory-wipe" aria-hidden="true"></div>
+    <div id="cine-emerald-wipe" class="cine-emerald-wipe" aria-hidden="true"></div>
 
     <!-- Single Shared WebGL Stage (Scenes 1, 2, 3) -->
     <canvas id="cinematic-webgl-canvas" aria-hidden="true"></canvas>
@@ -235,17 +236,15 @@
           <div class="cine-hero-top-meta">
             <span class="cine-eyebrow">
               <i class="cine-dot" aria-hidden="true"></i>
-              <span data-ci="heroEyebrow">استوديو مستقل · مصر</span>
+              <span data-ci="heroEyebrow">استوديو تصميم وتطوير مستقل · مصر</span>
             </span>
           </div>
 
-          <div class="cine-hero-bottom">
-            <div class="cine-hero-copy">
-              <h1 class="cine-hero-wordmark">7P Studio</h1>
-              <p class="cine-hero-title" data-ci="heroTitle">نصمم ونطور المواقع والتجارب الرقمية.</p>
-              <p class="cine-hero-sub" data-ci="heroSub">شغل واضح بهوية خاصة لكل مشروع — بقيادة عمر محمد ومصطفى جاد.</p>
-            </div>
-
+          <!-- Tightly integrated lockup directly beneath the sculptural 3D 7P monogram -->
+          <div class="cine-hero-lockup">
+            <h1 class="cine-hero-wordmark">7P Studio</h1>
+            <p class="cine-hero-title" data-ci="heroTitle">مواقع وتجارب رقمية بهوية واضحة.</p>
+            <p class="cine-hero-sub" data-ci="heroSub">عمر محمد · مصطفى جاد</p>
             <div class="cine-hero-actions">
               <a href="#scene-work" class="cine-btn is-champagne">
                 <span data-ci="heroCtaWork">شوف الأعمال</span>
@@ -256,35 +255,30 @@
               </a>
             </div>
           </div>
-
-          <a href="#scene-elara" class="cine-scroll-cue">
-            <span data-ci="heroScroll">انزل عشان تشوف</span>
-            <i class="cine-scroll-line" aria-hidden="true"></i>
-          </a>
         </div>
       </section>
 
       <!-- ================================================================
            SCENE 2 — ÉLARA 3D LAPTOP (Warm Ivory #FDF7EB)
-           Lid opens proportionally 0% → 100% strictly scrubbed to scroll.
+           Real commercial satin aluminum 3D laptop opening smoothly on scroll.
            ================================================================ -->
       <section id="scene-elara" class="cine-scene cine-elara">
         <div class="cine-elara-inner">
-          <!-- Fallback 2.5D hinged laptop (no-WebGL / reduced motion) -->
+          <!-- High-craft Fallback satin aluminum hinged laptop (no-WebGL / reduced motion) -->
           <div class="cine-elara-fallback" aria-hidden="true">
             <div class="cine-fb-laptop">
               <div class="cine-fb-lid" id="cine-fallback-lid">
                 <img src="/protefolio-7pstudio/projects/elara-preview.jpg" alt="ÉLARA Atelier" />
               </div>
-              <div class="cine-fb-base"></div>
+              <div class="cine-fb-base"><span class="cine-fb-trackpad"></span></div>
             </div>
           </div>
 
           <div class="cine-elara-copy" id="cine-elara-copy">
-            <span class="cine-chapter-kicker" data-ci="elaraKicker">01 · عرض تفاعلي مختار</span>
-            <span class="cine-status-chip is-demo" data-ci="elaraStatus">نموذج عرض تفاعلي حي</span>
+            <span class="cine-chapter-kicker is-dark-ink" data-ci="elaraKicker">01 · متجر أزياء تفاعلي</span>
+            <span class="cine-status-chip is-demo" data-ci="elaraStatus">عرض تفاعلي حي</span>
             <h2 class="cine-scene-h2" data-ci="elaraTitle">دار إيلارا للأزياء</h2>
-            <p class="cine-scene-desc" data-ci="elaraDesc">تجربة متجر أزياء بأسلوب هادئ وبسيط. فيه مجموعات موسمية، إنترو سينمائي بـ Three.js، تبديل بين العربي والإنجليزي، سلة تسوق، وبحث سريع ⌘K.</p>
+            <p class="cine-scene-desc" data-ci="elaraDesc">متجر أزياء هادئ يركز على وضوح القطع وتصفح المجموعات بسلاسة، مع تبديل فوري بين العربية والإنجليزية، سلة تسوق، وبحث سريع عن أي قطعة.</p>
 
             <div class="cine-scene-actions">
               <a href="https://elara-omardemo.vercel.app/" target="_blank" rel="noopener noreferrer" class="cine-btn is-solid-dark">
@@ -296,36 +290,32 @@
               </button>
             </div>
           </div>
-
-          <div class="cine-hinge-meter" aria-hidden="true">
-            <span data-ci="elaraHint">مرّر عشان اللاب توب يفتح</span>
-            <strong id="cine-elara-pct">0%</strong>
-          </div>
         </div>
       </section>
 
       <!-- ================================================================
-           SCENE 3 — WAZAKKIR 3D MOBILE (Deep Emerald #08231C)
-           Genuine Wazakkir screens transition Home → Quran Mushaf on scroll.
+           SCENE 3 — WAZAKKIR 3D MOBILE (Deep Emerald #071E18)
+           Exact 19.5:9 titanium smartphone with clean raw edge-to-edge screens.
            ================================================================ -->
       <section id="scene-wazakkir" class="cine-scene cine-wazakkir">
         <div class="cine-waz-inner">
-          <!-- Fallback realistic phone mockup (no-WebGL / reduced motion) -->
+          <!-- High-craft Fallback exact 19.5:9 smartphone mockup with RAW app screens -->
           <div class="cine-waz-fallback" aria-hidden="true">
             <div class="cine-fb-phone">
-              <img src="/protefolio-7pstudio/projects/wazakkir-home.png" alt="Wazakkir Home" id="cine-fallback-ph-home" />
-              <img src="/protefolio-7pstudio/projects/wazakkir-quran.png" alt="Wazakkir Quran" id="cine-fallback-ph-quran" />
+              <span class="cine-fb-island"></span>
+              <img src="/protefolio-7pstudio/projects/raw/wazakkir-home-raw.png?v=1" alt="Wazakkir Home Screen" id="cine-fallback-ph-home" />
+              <img src="/protefolio-7pstudio/projects/raw/wazakkir-quran-raw.png?v=1" alt="Wazakkir Quran Screen" id="cine-fallback-ph-quran" />
             </div>
           </div>
 
           <div class="cine-waz-copy" id="cine-wazakkir-copy">
             <span class="cine-chapter-kicker is-emerald" data-ci="wazakkirKicker">02 · تطبيق مجاني · صدقة جارية</span>
-            <span class="cine-status-chip is-charity" data-ci="wazakkirStatus">متاح للتحميل مجاناً (Android APK)</span>
+            <span class="cine-status-chip is-charity" data-ci="wazakkirStatus">أندرويد · تحميل مجاني (APK)</span>
             <h2 class="cine-scene-h2 is-light" data-ci="wazakkirTitle">تطبيق وَذَكِّرْ</h2>
-            <p class="cine-scene-desc is-light" data-ci="wazakkirDesc">قرآن كريم، أذكار يومية، مواقيت الصلاة، واتجاه القبلة في مكان واحد هادي وسهل القراءة. عملناه لوجه الله ومجاني تماماً، ونتمنى يكون صدقة جارية لينا ولكل اللي يشاركه.</p>
+            <p class="cine-scene-desc is-light" data-ci="wazakkirDesc">قرآن كريم، أذكار يومية، مواقيت الصلاة، واتجاه القبلة في تطبيق واحد هادي وسهل القراءة. عملناه لوجه الله ومجاني تماماً، ليكون صدقة جارية لينا ولكل من يشاركه.</p>
             <p class="cine-waz-note">
               <i class="fa-solid fa-heart" aria-hidden="true"></i>
-              <span data-ci="wazakkirNote">التطبيق عمل خيري مجاني ومفصول عن المشاريع التجارية.</span>
+              <span data-ci="wazakkirNote">عمل خيري مجاني بالكامل — منفصل عن مشاريع الاستوديو التجارية.</span>
             </p>
 
             <div class="cine-scene-actions">
@@ -336,11 +326,6 @@
               <button type="button" class="cine-btn is-ghost-light" data-cine-case="wazakkir">
                 <span data-ci="wazakkirDetails">تفاصيل التطبيق</span>
               </button>
-            </div>
-
-            <div class="cine-waz-screen-tag">
-              <i class="fa-solid fa-mobile-screen" aria-hidden="true"></i>
-              <span id="cine-waz-screen-label">الشاشة الرئيسية والأذكار</span>
             </div>
           </div>
         </div>
@@ -576,9 +561,9 @@
                     <span class="est-feat-box"><i class="fa-solid fa-check"></i></span>
                     <span data-ci="estFeat3">تحسين الأداء وسرعة التحميل</span>
                   </button>
-                  <button type="button" class="est-feature-toggle" data-feature-id="three3d" data-name-ar="عناصر ومشاهد 3D (Three.js)" data-name-en="3D WebGL Scenes" aria-pressed="false">
+                  <button type="button" class="est-feature-toggle" data-feature-id="three3d" data-name-ar="عناصر ومشاهد تفاعلية ثلاثية الأبعاد" data-name-en="Interactive 3D scenes" aria-pressed="false">
                     <span class="est-feat-box"><i class="fa-solid fa-check"></i></span>
-                    <span data-ci="estFeat4">عناصر ومشاهد 3D (Three.js)</span>
+                    <span data-ci="estFeat4">عناصر ومشاهد تفاعلية ثلاثية الأبعاد</span>
                   </button>
                   <button type="button" class="est-feature-toggle" data-feature-id="hosting" data-name-ar="إعداد الدومين والاستضافة" data-name-en="Domain & Hosting" aria-pressed="false">
                     <span class="est-feat-box"><i class="fa-solid fa-check"></i></span>
