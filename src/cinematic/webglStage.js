@@ -276,6 +276,7 @@ export function detectRenderTier() {
     memory,
     reducedMotion,
     dpr: window.devicePixelRatio || 1,
+    contextError: null,
     reason: 'init'
   };
 
@@ -331,7 +332,7 @@ export function detectRenderTier() {
   } else if (override === '2') {
     diag.tier = 2;
     diag.reason = 'url_override_tier2';
-  } else if (diag.isSoftware || mobile || cores <= 4 || memory < 4 || diag.webglVersion === 1) {
+  } else if (diag.isSoftware || mobile || cores <= 2 || memory < 4 || diag.webglVersion === 1) {
     diag.tier = 2;
     diag.reason = diag.isSoftware ? 'software_renderer' : (mobile ? 'mobile_optimized' : 'low_spec_optimized');
   } else {
@@ -356,6 +357,12 @@ export function createCinematicStage(canvas, initialDiag = null) {
   let activeTier = diag.tier;
 
   let renderer = null;
+  const onCreationError = (e) => {
+    diag.contextError = e?.statusMessage || 'context_creation_error';
+    window.__7pRenderDiag = diag;
+  };
+  canvas.addEventListener('webglcontextcreationerror', onCreationError, false);
+
   const tryCreate = (opts) => {
     try {
       return new THREE.WebGLRenderer({ canvas, alpha: true, failIfMajorPerformanceCaveat: false, ...opts });
@@ -377,8 +384,9 @@ export function createCinematicStage(canvas, initialDiag = null) {
     const r = tryCreate({ antialias: false, powerPreference: 'default' });
     if (r && !r.__err) renderer = r;
     else {
+      canvas.removeEventListener('webglcontextcreationerror', onCreationError, false);
       diag.tier = 3;
-      diag.reason = `context_creation_failed:${r?.__err?.message || 'unknown'}`;
+      diag.reason = `context_creation_failed:${r?.__err?.message || diag.contextError || 'unknown'}`;
       window.__7pRenderDiag = diag;
       console.warn('[7P WebGL Tier-3 Fallback]:', diag.reason);
       return null;
@@ -421,6 +429,10 @@ export function createCinematicStage(canvas, initialDiag = null) {
   emeraldBounce.position.set(2.8, 1.8, 3.2);
   scene.add(emeraldBounce);
 
+  // Subtle warm point light tracking the Hero champagne sphere so the monogram catches moving reflections
+  const sphereLight = new THREE.PointLight(0xd9bc90, 0, 5.2);
+  scene.add(sphereLight);
+
   const textureLoader = new THREE.TextureLoader();
   textureLoader.setCrossOrigin('anonymous');
   const maxAniso = Math.min(activeTier === 1 ? 8 : 4, renderer.capabilities.getMaxAnisotropy?.() || 1);
@@ -435,10 +447,10 @@ export function createCinematicStage(canvas, initialDiag = null) {
     new THREE.SphereGeometry(0.115, sphereSeg, sphereSeg),
     new THREE.MeshStandardMaterial({
       color: new THREE.Color('#E3C79B'),
-      metalness: 0.86,
-      roughness: 0.18,
+      metalness: 0.90,
+      roughness: 0.14,
       emissive: new THREE.Color('#7a5b2e'),
-      emissiveIntensity: 0.20
+      emissiveIntensity: 0.24
     })
   );
   scene.add(orbitSphere);
@@ -502,15 +514,20 @@ export function createCinematicStage(canvas, initialDiag = null) {
     heroMaterials.push(mat);
   }
 
-  textureLoader.load('/brand/monogram-orbit-ivory.png?v=6', (tex) => {
-    tex.colorSpace = THREE.SRGBColorSpace;
-    tex.anisotropy = maxAniso;
-    heroMaterials.forEach((m) => {
-      m.map = tex;
-      m.needsUpdate = true;
-    });
-    markDirty();
-  });
+  textureLoader.load(
+    '/brand/monogram-orbit-ivory.png?v=6',
+    (tex) => {
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = maxAniso;
+      heroMaterials.forEach((m) => {
+        m.map = tex;
+        m.needsUpdate = true;
+      });
+      markDirty();
+    },
+    undefined,
+    () => console.warn('[7P Texture Load Warning]: /brand/monogram-orbit-ivory.png?v=6')
+  );
 
   // Elliptical metallic champagne orbit ring passing cleanly behind & across front
   const orbitSeg = activeTier === 1 ? 140 : 88;
@@ -733,12 +750,17 @@ export function createCinematicStage(canvas, initialDiag = null) {
   backLogo.position.set(0, LID_H / 2, -LID_T - 0.0125);
   backLogo.rotation.y = Math.PI;
   lidPivot.add(backLogo);
-  textureLoader.load('/brand/emblem-full-light.png?v=6', (t) => {
-    t.colorSpace = THREE.SRGBColorSpace;
-    backLogoMat.map = t;
-    backLogoMat.needsUpdate = true;
-    markDirty();
-  });
+  textureLoader.load(
+    '/brand/emblem-full-light.png?v=6',
+    (t) => {
+      t.colorSpace = THREE.SRGBColorSpace;
+      backLogoMat.map = t;
+      backLogoMat.needsUpdate = true;
+      markDirty();
+    },
+    undefined,
+    () => console.warn('[7P Texture Load Warning]: /brand/emblem-full-light.png?v=6')
+  );
 
   // Thin obsidian screen glass bezel
   const lidBezel = new THREE.Mesh(
@@ -778,14 +800,19 @@ export function createCinematicStage(canvas, initialDiag = null) {
   camNotch.position.set(0, LID_H - 0.056, 0.0165);
   lidPivot.add(camNotch);
 
-  textureLoader.load('/projects/elara-preview.jpg', (tex) => {
-    const cover = makeCoverTexture(tex.image, 1.6);
-    elaraMat.map = cover;
-    elaraMat.emissiveMap = cover;
-    elaraMat.color.setHex(0xffffff);
-    elaraMat.needsUpdate = true;
-    markDirty();
-  });
+  textureLoader.load(
+    '/projects/elara-preview.jpg',
+    (tex) => {
+      const cover = makeCoverTexture(tex.image, 1.6);
+      elaraMat.map = cover;
+      elaraMat.emissiveMap = cover;
+      elaraMat.color.setHex(0xffffff);
+      elaraMat.needsUpdate = true;
+      markDirty();
+    },
+    undefined,
+    () => console.warn('[7P Texture Load Warning]: /projects/elara-preview.jpg')
+  );
 
   // Soft studio contact shadow underneath laptop
   const laptopShadow = new THREE.Mesh(
@@ -934,16 +961,26 @@ export function createCinematicStage(canvas, initialDiag = null) {
 
   // Load CLEAN RAW edge-to-edge Wazakkir screenshots with generous safe-area inset (ZERO cropping!)
   const phAspect = PH_SCR_W / PH_SCR_H;
-  textureLoader.load('/projects/raw/wazakkir-home-raw.png?v=1', (tex) => {
-    phoneScreenMat.uniforms.uTexA.value = makePhoneScreenTexture(tex.image, phAspect, '#E5DFD7', 0.024, 0.068, 0.018);
-    phoneScreenMat.needsUpdate = true;
-    markDirty();
-  });
-  textureLoader.load('/projects/raw/wazakkir-quran-raw.png?v=1', (tex) => {
-    phoneScreenMat.uniforms.uTexB.value = makePhoneScreenTexture(tex.image, phAspect, '#F2EBD8', 0.014, 0.062, 0.016);
-    phoneScreenMat.needsUpdate = true;
-    markDirty();
-  });
+  textureLoader.load(
+    '/projects/raw/wazakkir-home-raw.png?v=1',
+    (tex) => {
+      phoneScreenMat.uniforms.uTexA.value = makePhoneScreenTexture(tex.image, phAspect, '#E5DFD7', 0.024, 0.068, 0.018);
+      phoneScreenMat.needsUpdate = true;
+      markDirty();
+    },
+    undefined,
+    () => console.warn('[7P Texture Load Warning]: /projects/raw/wazakkir-home-raw.png?v=1')
+  );
+  textureLoader.load(
+    '/projects/raw/wazakkir-quran-raw.png?v=1',
+    (tex) => {
+      phoneScreenMat.uniforms.uTexB.value = makePhoneScreenTexture(tex.image, phAspect, '#F2EBD8', 0.014, 0.062, 0.016);
+      phoneScreenMat.needsUpdate = true;
+      markDirty();
+    },
+    undefined,
+    () => console.warn('[7P Texture Load Warning]: /projects/raw/wazakkir-quran-raw.png?v=1')
+  );
 
   // Elegant thin champagne orbit halo
   const phOrbit = new THREE.Mesh(
@@ -977,15 +1014,18 @@ export function createCinematicStage(canvas, initialDiag = null) {
     ptrX: 0, ptrY: 0,
     curX: 0, curY: 0,
     introReveal: 0,
+    stageActive: true,
     dirty: true,
     disposed: false
   };
   let rafId = null;
   let lastT = 0;
+  let renderCount = 0;
+  window.__7pRenderFrames = 0;
 
   function markDirty() {
     state.dirty = true;
-    if (!rafId && !state.disposed) rafId = requestAnimationFrame(tick);
+    if (!rafId && !state.disposed && !document.hidden) rafId = requestAnimationFrame(tick);
   }
 
   function resize() {
@@ -1019,10 +1059,17 @@ export function createCinematicStage(canvas, initialDiag = null) {
     const showElara = !inPhonePhase && ((hp > 0.68 && ep < 0) || (ep >= 0 && ep < 0.93));
     const showWaz = inPhonePhase && wp <= 1.08;
     const anyActive = showHero || showElara || showWaz;
+    state.stageActive = anyActive;
     canvas.style.opacity = anyActive ? '1' : '0';
     canvas.style.visibility = anyActive ? 'visible' : 'hidden';
+    if (!anyActive) {
+      state.dirty = false;
+      lastT = now;
+      return;
+    }
 
     emeraldBounce.intensity = 0;
+    sphereLight.intensity = 0;
     burstRing.visible = false;
     let camZ = mobile ? 9.4 : 7.6;
 
@@ -1090,6 +1137,9 @@ export function createCinematicStage(canvas, initialDiag = null) {
       orbitSphere.visible = rev > 0.1 && !sphereGone && sphereFade > 0.02;
       if (sphereHalo?.material) sphereHalo.material.opacity = lerp(0.95, 1.0, diveT) * sphereFade;
 
+      sphereLight.position.copy(orbitSphere.position);
+      sphereLight.intensity = orbitSphere.visible ? lerp(1.35, 2.2, diveT) * rev * sphereFade : 0;
+
       if (burstT > 0.02 && burstT < 0.98) {
         burstRing.visible = true;
         burstRing.position.set(hubX, hubY + 0.04, hubZ + 0.15);
@@ -1120,19 +1170,19 @@ export function createCinematicStage(canvas, initialDiag = null) {
       const effectiveOpen = openT * (1 - closeBack);
       lidPivot.rotation.x = lerp(LID_CLOSED_X, LID_OPEN_X, effectiveOpen);
 
-      const sideX = mobile ? 0 : -0.96;
-      const baseLy = mobile ? 0.68 : -0.70;
+      const sideX = mobile ? 0 : -0.80;
+      const baseLy = mobile ? 0.90 : -0.70;
       const lx = lerp(lerp(hubX, sideX, sideT), hubX, flipT);
-      const ly = lerp(lerp(hubY, baseLy, bloomT) + lerp(0, mobile ? 0.16 : 0.0, sideT), hubY + 0.06, flipT);
+      const ly = lerp(lerp(hubY, baseLy, bloomT) + lerp(0, mobile ? 0.14 : 0.0, sideT), hubY + 0.06, flipT);
       const lz = lerp(lerp(hubZ, 0.25, bloomT), hubZ + 0.12, flipT);
       laptopGroup.position.set(lx, ly, lz);
 
-      const lsBase = (mobile ? 0.50 : 0.84) * lerp(0.18, 1.0, bloomT) * lerp(1.0, 0.92, sideT);
+      const lsBase = (mobile ? 0.44 : 0.84) * lerp(0.18, 1.0, bloomT) * lerp(1.0, 0.92, sideT);
       const flipScale = lerp(1.0, 0.44, flipT);
       laptopGroup.scale.setScalar(lsBase * flipScale);
 
       laptopGroup.rotation.set(
-        lerp(lerp(0.32, 0.18, effectiveOpen) + lerp(0, -0.02, sideT), 0.30, flipT) + (reducedMotion ? 0 : -state.curY * 0.03 * (1 - flipT)),
+        lerp(lerp(0.32, 0.22, effectiveOpen) + lerp(0, -0.02, sideT), 0.30, flipT) + (reducedMotion ? 0 : -state.curY * 0.03 * (1 - flipT)),
         lerp(lerp(-0.22, 0.28, sideT), isRtl ? Math.PI * 0.50 : -Math.PI * 0.50, flipT) + (reducedMotion ? 0 : state.curX * 0.05 * (1 - flipT)),
         0
       );
@@ -1166,14 +1216,14 @@ export function createCinematicStage(canvas, initialDiag = null) {
 
       emeraldBounce.intensity = 2.0 * flipInT * (1 - exitT);
 
-      const targetX = mobile ? 0 : (isRtl ? -1.28 : 1.28);
-      const targetY = mobile ? 1.24 : -0.10;
+      const targetX = mobile ? 0 : (isRtl ? -1.04 : 1.04);
+      const targetY = mobile ? 1.05 : -0.10;
       const px = lerp(hubX, targetX, settleT) + lerp(0, isRtl ? -2.2 : 2.2, exitT);
       const py = lerp(hubY + 0.06, targetY, flipInT) + lerp(0, 0.65, exitT);
       const pz = lerp(hubZ + 0.12, 0.30, flipInT) + lerp(0, -1.2, exitT);
       phoneGroup.position.set(px, py, pz);
 
-      const psTarget = mobile ? 0.43 : 0.83;
+      const psTarget = mobile ? 0.39 : 0.83;
       const ps = lerp(psTarget * 0.62, psTarget, flipInT);
       phoneGroup.scale.setScalar(ps);
 
@@ -1215,9 +1265,12 @@ export function createCinematicStage(canvas, initialDiag = null) {
       camZ = mobile ? 9.4 : lerp(7.0, 6.8, settleT);
     }
 
-    camera.position.set(0, 0.12, camZ);
+    const camParX = (reducedMotion || mobile) ? 0 : state.curX * 0.16;
+    const camParY = (reducedMotion || mobile) ? 0 : -state.curY * 0.09;
+    camera.position.set(camParX, 0.12 + camParY, camZ);
     camera.lookAt(0, 0, 0);
 
+    window.__7pRenderFrames = ++renderCount;
     renderer.render(scene, camera);
     const keepSpinning = showHero && hp < 0.02 && !reducedMotion;
     state.dirty = ptrActive || keepSpinning;
@@ -1226,16 +1279,26 @@ export function createCinematicStage(canvas, initialDiag = null) {
 
   function tick(now) {
     rafId = null;
-    if (state.disposed) return;
+    if (state.disposed || document.hidden) return;
     if (state.dirty || now - lastT > 100) updateScene(now);
-    if (state.dirty) rafId = requestAnimationFrame(tick);
+    if (state.dirty && !document.hidden) rafId = requestAnimationFrame(tick);
   }
 
   const onPtr = (e) => {
-    if (reducedMotion || isMobile()) return;
+    if (reducedMotion || isMobile() || !state.stageActive || document.hidden) return;
     state.ptrX = (e.clientX / window.innerWidth) * 2 - 1;
     state.ptrY = (e.clientY / window.innerHeight) * 2 - 1;
     markDirty();
+  };
+  const onVisibility = () => {
+    if (document.hidden) {
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+    } else if (state.stageActive) {
+      markDirty();
+    }
   };
   const onLost = (e) => {
     e.preventDefault();
@@ -1256,6 +1319,7 @@ export function createCinematicStage(canvas, initialDiag = null) {
 
   window.addEventListener('resize', resize, { passive: true });
   window.addEventListener('pointermove', onPtr, { passive: true });
+  document.addEventListener('visibilitychange', onVisibility, false);
   canvas.addEventListener('webglcontextlost', onLost, false);
   canvas.addEventListener('webglcontextrestored', onRestored, false);
 
@@ -1271,7 +1335,12 @@ export function createCinematicStage(canvas, initialDiag = null) {
   phoneGroup.visible = true;
   burstRing.visible = true;
   orbitSphere.visible = true;
-  renderer.compile(scene, camera);
+  try {
+    renderer.compile(scene, camera);
+  } catch (err) {
+    diag.compileError = err?.message || 'compile_failed';
+    console.warn('[7P Shader Compile Warning]:', err);
+  }
   heroGroup.visible = prevHero;
   laptopGroup.visible = prevLap;
   phoneGroup.visible = prevPh;
@@ -1299,6 +1368,8 @@ export function createCinematicStage(canvas, initialDiag = null) {
       if (rafId) cancelAnimationFrame(rafId);
       window.removeEventListener('resize', resize);
       window.removeEventListener('pointermove', onPtr);
+      document.removeEventListener('visibilitychange', onVisibility);
+      canvas.removeEventListener('webglcontextcreationerror', onCreationError);
       canvas.removeEventListener('webglcontextlost', onLost);
       canvas.removeEventListener('webglcontextrestored', onRestored);
       envMap?.dispose?.();

@@ -213,3 +213,31 @@ Following the visual review of the initial v2.0 layout, a complete visual and ex
   - Only expected console warning in static `vite preview`: `POST /api/track` `404`.
   - Recorded **5 real Chrome H.264 MP4 walkthrough videos** (`overhaul_qa/walkthrough_desktop_ar.mp4`, `walkthrough_reverse_scroll.mp4`, `walkthrough_desktop_en.mp4`, `walkthrough_light_theme.mp4`, `walkthrough_mobile_ar.mp4`).
 
+
+---
+
+## 10. Final Production Polish & Scroll Experience (`polish/final-production-scroll-experience`)
+
+- **Branch:** `polish/final-production-scroll-experience` (recovery tag `checkpoint/pre-final-production-polish` at `13610db`; **`main` and production `https://7pstudio.tech/` remain untouched**).
+- **WebGL Pipeline & Lighting (`src/cinematic/webglStage.js`):**
+  - Lowered hardware Tier-2 demotion from `cores <= 4` to `cores <= 2` so 4-core hardware-GPU desktops/laptops receive Tier 1 (`antialias: true`, 9-slice monogram).
+  - Added `webglcontextcreationerror` diagnostic capture (`diag.contextError`), `onError` callbacks on all 5 `textureLoader.load(...)` calls, and `try/catch` around `renderer.compile(scene, camera)`.
+  - Upgraded champagne `orbitSphere` (`metalness: 0.90`, `roughness: 0.14`, `emissiveIntensity: 0.24`), added sphere-tracking `PointLight` bounce in Hero, subtle desktop camera parallax, and tighter laptop (`sideX: -0.80`, open pitch `0.22`) and phone (`targetX: ±1.04`) framing.
+  - Added offscreen & hidden-tab render pause (`state.stageActive`, `visibilitychange`, `window.__7pRenderFrames`): verified `delta = 0` after scrolling past stage with pointer movement.
+  - Fixed mobile WebGL vertical framing (`baseLy: 0.90`, `lsBase: 0.44`, phone `targetY: 1.05`, `psTarget: 0.39`).
+- **Gallery Scroll Calibration (`src/cinematic/gallery.js`):**
+  - Re-calibrated `perSlidePx` from `390px` (`2.31` slides/vh) to `clamp(680, 920, vh * 0.92)` (`828px` / **`1.09` slides/vh** on `1440×900`, `02 / 09 -> 03 / 09` on `+900px`, reversing back to `02 / 09`) and `clamp(460, 620, vh * 0.68)` on mobile.
+  - Added horizontal thumbnail rail centering (`thumbsEl.scrollTo`) and velocity-aware gentle settle cancelled by wheel/touch/pointer/keydown.
+  - Removed unused `{ getLenis }` parameter and `scrollTriggerInst`.
+- **Transitions, Contrast & Leak Fixes (`src/cinematic/main.js`, `sections.js`, `src/styles/cinematic.css`):**
+  - Replaced emerald circle collapse (`t = 0.92..1.00`) with full-viewport opacity crossfade into `#0C0C0C` + soft top emerald-to-obsidian gallery dissolve; added subtle top gradient crossfade bridges across alternating editorial bands.
+  - Updated header polarity probe to exact `36px` vertical midpoint; guarded Tier-3 pointer listener offscreen; added restrained secondary Hero entrance keeping `h1.cine-hero-wordmark` immediately visible for LCP; routed initial hash deep links through `window.__cineScrollToId`.
+  - Fixed `renderPartners()` ScrollTrigger leak on `languagechange` by killing previous `partnerTweens` before re-creating.
+  - Boosted WCAG contrast across language switcher (light-header active pill `#0C0C0C` / `#FDF7EB` **`18.33:1`**, dark-header AR **`10.76:1`** / EN **`16.78:1`**), muted tokens (`0.76`), filter pills, gallery counter (`0.74`), footer bottom (`0.74`), and nav/icon borders.
+  - Fixed mobile (`<= 900px`) WebGL ELARA/Wazakkir bottom copy placement (`align-content: end`), `320px` fallback phone width (`min(148px, 44vw)`), `100dvh` menu overlay, and `90dvh` modals.
+- **Measured QA Summary (Headless Chromium + SwiftShader CPU):**
+  - `npm run build`: **1.38s** (`main-Bi-e3j4N.js` `161.13 kB` / `53.81 kB` gzip, `main-CU_yFyQY.css` `75.28 kB` / `13.27 kB` gzip).
+  - `LCP`: **`1148ms`** (`H1.cine-hero-wordmark`), `CLS`: **`0.001`**, `TTFB`: **`47ms`**, `0` console/page errors.
+  - **12 exact viewport widths** (`320, 360, 375, 390, 393, 414, 430, 768, 1024, 1366, 1440, 1920`): **`0px` overflow** across all sections.
+  - Gallery mobile `390px` slide `01`: pixel-centered (`left: 27, right: 363, width: 335`).
+  - Dry-run Contact form intercepted both `/api/contact` and Supabase POST (zero real leads sent); Estimator 4-step flow (`#7P-Q3184`), Case Drawer scroll restore (`6102 -> 6102`), Privacy Modal, `/admin/` HTTP `200`, and both partners (`Omar Mohamed` `https://engomar.tech/` & `Mostafa Gad`) verified.

@@ -171,14 +171,15 @@ function initScrollScenes({ onScrollTick } = {}) {
     }
   };
 
-  const setEmeraldWipe = (frac) => {
+  const setEmeraldWipe = (scaleFrac, opacity = 1) => {
     if (!emeraldWipe) return;
-    const f = Math.max(0, Math.min(1, frac));
-    if (f <= 0.005) {
+    const f = Math.max(0, Math.min(1, scaleFrac));
+    const op = Math.max(0, Math.min(1, opacity));
+    if (f <= 0.005 || op <= 0.005) {
       emeraldWipe.style.opacity = '0';
       emeraldWipe.style.transform = 'translate3d(-50%, -50%, 0) scale(0)';
     } else {
-      emeraldWipe.style.opacity = '1';
+      emeraldWipe.style.opacity = op.toFixed(3);
       emeraldWipe.style.transform = `translate3d(-50%, -50%, 0) scale(${(f * 1.55).toFixed(4)})`;
     }
   };
@@ -198,7 +199,11 @@ function initScrollScenes({ onScrollTick } = {}) {
   // Subtle pointer parallax for Tier-3 orbital hero (desktop only)
   if (!reduced && fallbackHeroStage && window.innerWidth > 900) {
     window.addEventListener('pointermove', (e) => {
-      if (!document.documentElement.classList.contains('no-webgl')) return;
+      if (
+        !document.documentElement.classList.contains('no-webgl') ||
+        document.hidden ||
+        window.scrollY >= cachedStage.top + cachedStage.len + 120
+      ) return;
       const px = (e.clientX / window.innerWidth) * 2 - 1;
       const py = (e.clientY / window.innerHeight) * 2 - 1;
       fallbackHeroStage.style.setProperty('--ptr-x', px.toFixed(3));
@@ -360,9 +365,10 @@ function initScrollScenes({ onScrollTick } = {}) {
         // Pure GPU circular expanding wipes (zero clip-path rasterization!)
         const ivoryF = Math.max(0, Math.min(1, (t - 0.08) / 0.13));
         const emeraldF = Math.max(0, Math.min(1, (t - 0.55) / 0.095));
+        const emeraldOut = t > 0.86 ? 1 - smoothstep((t - 0.86) / 0.14) : 1;
         setGlobalBg('#0C0C0C');
-        setIvoryWipe(t > 0.68 ? 0 : ivoryF);
-        setEmeraldWipe(t > 0.92 ? 1 - (t - 0.92) / 0.08 : emeraldF);
+        setIvoryWipe(t > 0.66 ? 0 : ivoryF);
+        setEmeraldWipe(t > 0.86 ? 1 : emeraldF, emeraldOut);
 
         if (t < 0.22) activeId = 'scene-hero';
         else if (t < 0.59) activeId = 'scene-elara';
@@ -379,9 +385,9 @@ function initScrollScenes({ onScrollTick } = {}) {
           webglStage?.setProgress?.(stageProgress);
         }
         setIvoryWipe(0);
-        setEmeraldWipe(0);
+        setEmeraldWipe(0, 0);
         setGlobalBg('#0C0C0C');
-        const probe = scrollY + 64;
+        const probe = scrollY + 36;
         for (let i = cachedBounds.length - 1; i >= 0; i--) {
           if (probe >= cachedBounds[i].top) {
             activeId = cachedBounds[i].id;
@@ -401,7 +407,7 @@ function initScrollScenes({ onScrollTick } = {}) {
       if (fallbackPhoneQuran) { fallbackPhoneQuran.style.clipPath = 'inset(100% 0 0 0)'; }
       if (fallbackPhoneHome) { fallbackPhoneHome.style.opacity = '1'; }
       if (fallbackWipeLine) { fallbackWipeLine.style.opacity = '0'; }
-      const probe = scrollY + 64;
+      const probe = scrollY + 36;
       for (let i = cachedBounds.length - 1; i >= 0; i--) {
         if (probe >= cachedBounds[i].top) {
           activeId = cachedBounds[i].id;
@@ -441,6 +447,26 @@ function initScrollScenes({ onScrollTick } = {}) {
     updateFrame();
   };
 
+  const scrollToSectionId = (id, behavior = 'smooth') => {
+    if (!id) return false;
+    if (!reduced && stageTrack && (id === 'scene-hero' || id === 'scene-elara' || id === 'scene-wazakkir')) {
+      const frac = id === 'scene-hero' ? 0 : (id === 'scene-elara' ? 0.39 : 0.76);
+      window.scrollTo({ top: Math.round(cachedStage.top + cachedStage.len * frac), behavior });
+      return true;
+    }
+    const target = id === 'scene-work'
+      ? (document.getElementById('cine-work-track') || document.getElementById(id))
+      : id === 'scene-process'
+        ? (document.getElementById('cine-proc-track-outer') || document.getElementById(id))
+        : document.getElementById(id);
+    if (target) {
+      target.scrollIntoView({ behavior: reduced ? 'auto' : behavior, block: 'start' });
+      return true;
+    }
+    return false;
+  };
+  window.__cineScrollToId = scrollToSectionId;
+
   // Smart anchor navigation (including virtual stops inside unified #cine-stage-track!)
   document.addEventListener('click', (e) => {
     const a = e.target.closest('a[href^="#"]');
@@ -449,21 +475,7 @@ function initScrollScenes({ onScrollTick } = {}) {
     if (!href || href === '#') return;
     e.preventDefault();
     if (history.pushState) history.pushState(null, '', href);
-
-    const id = href.slice(1);
-    if (!reduced && stageTrack && (id === 'scene-hero' || id === 'scene-elara' || id === 'scene-wazakkir')) {
-      const frac = id === 'scene-hero' ? 0 : (id === 'scene-elara' ? 0.39 : 0.76);
-      window.scrollTo({ top: Math.round(cachedStage.top + cachedStage.len * frac), behavior: 'smooth' });
-      return;
-    }
-    const target = id === 'scene-work'
-      ? (document.getElementById('cine-work-track') || document.getElementById(id))
-      : id === 'scene-process'
-        ? (document.getElementById('cine-proc-track-outer') || document.getElementById(id))
-        : document.getElementById(id);
-    if (target) {
-      target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
-    }
+    scrollToSectionId(href.slice(1), 'smooth');
   });
 
   // -------------------------------------------------------------------------
@@ -790,6 +802,17 @@ document.addEventListener('DOMContentLoaded', () => {
       document.documentElement.classList.remove('render-tier-1', 'render-tier-2');
       document.documentElement.classList.add('render-tier-3', 'no-webgl');
     }
+    // Restrained entrance on secondary hero copy only (keeps .cine-hero-wordmark at opacity:1 for immediate LCP)
+    if (window.scrollY < 40) {
+      const heroMeta = document.querySelectorAll('.cine-hero-top-meta, .cine-hero-title, .cine-hero-sub, .cine-hero-actions');
+      if (heroMeta.length) {
+        gsap.fromTo(
+          heroMeta,
+          { y: 12, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.55, stagger: 0.06, ease: 'power2.out', clearProps: 'transform,opacity' }
+        );
+      }
+    }
   } else if (diag.tier === 3) {
     document.documentElement.classList.remove('render-tier-1', 'render-tier-2');
     document.documentElement.classList.add('render-tier-3', 'no-webgl');
@@ -832,11 +855,14 @@ document.addEventListener('DOMContentLoaded', () => {
     webglStage?.dispose?.();
   });
 
-  // Honor initial hash deep links
+  // Honor initial hash deep links (including virtual stops & sticky tracks)
   if (window.location.hash) {
     setTimeout(() => {
-      const target = document.querySelector(window.location.hash);
-      if (target) target.scrollIntoView({ behavior: 'auto' });
+      const id = window.location.hash.slice(1);
+      if (!window.__cineScrollToId?.(id, 'auto')) {
+        const target = document.getElementById(id);
+        if (target) target.scrollIntoView({ behavior: 'auto' });
+      }
     }, 350);
   }
 });

@@ -87,6 +87,7 @@ export function initCinematicSections() {
   let activeServiceIdx = 0;
   let activeProcessIdx = 0;
   let activeReviewIdx = 0;
+  let partnerTweens = [];
 
   function renderServices() {
     const listEl = document.getElementById('cine-srv-list');
@@ -289,6 +290,12 @@ export function initCinematicSections() {
   }
 
   function renderPartners() {
+    partnerTweens.forEach((tw) => {
+      tw.scrollTrigger?.kill();
+      tw.kill();
+    });
+    partnerTweens = [];
+
     const mount = document.getElementById('cine-partners-stage');
     if (!mount) return;
     const isAr = getLanguage() === 'ar';
@@ -335,27 +342,33 @@ export function initCinematicSections() {
       const isRtl = document.documentElement.dir === 'rtl';
       const xShift = window.innerWidth <= 860 ? 22 : 64;
 
-      gsap.fromTo(omarEl,
-        { x: isRtl ? xShift : -xShift, opacity: 0.35 },
-        {
-          x: 0, opacity: 1, ease: 'none',
-          scrollTrigger: { trigger: sec, start: 'top 85%', end: 'center 52%', scrub: 0.5 }
-        }
+      partnerTweens.push(
+        gsap.fromTo(omarEl,
+          { x: isRtl ? xShift : -xShift, opacity: 0.35 },
+          {
+            x: 0, opacity: 1, ease: 'none',
+            scrollTrigger: { trigger: sec, start: 'top 85%', end: 'center 52%', scrub: 0.5 }
+          }
+        )
       );
-      gsap.fromTo(mostafaEl,
-        { x: isRtl ? -xShift : xShift, opacity: 0.35 },
-        {
-          x: 0, opacity: 1, ease: 'none',
-          scrollTrigger: { trigger: sec, start: 'top 85%', end: 'center 52%', scrub: 0.5 }
-        }
+      partnerTweens.push(
+        gsap.fromTo(mostafaEl,
+          { x: isRtl ? -xShift : xShift, opacity: 0.35 },
+          {
+            x: 0, opacity: 1, ease: 'none',
+            scrollTrigger: { trigger: sec, start: 'top 85%', end: 'center 52%', scrub: 0.5 }
+          }
+        )
       );
       if (sphereEl) {
-        gsap.fromTo(sphereEl,
-          { top: '6%', scale: 0.85 },
-          {
-            top: '92%', scale: 1.15, ease: 'none',
-            scrollTrigger: { trigger: sec, start: 'top 80%', end: 'bottom 25%', scrub: 0.45 }
-          }
+        partnerTweens.push(
+          gsap.fromTo(sphereEl,
+            { top: '6%', scale: 0.85 },
+            {
+              top: '92%', scale: 1.15, ease: 'none',
+              scrollTrigger: { trigger: sec, start: 'top 80%', end: 'bottom 25%', scrub: 0.45 }
+            }
+          )
         );
       }
     }

@@ -13,7 +13,7 @@ function clamp(v, min = 0, max = 1) {
   return Math.max(min, Math.min(max, v));
 }
 
-export function initCinematicGallery({ getLenis } = {}) {
+export function initCinematicGallery() {
   const section = document.getElementById('scene-work');
   const stage = document.getElementById('cine-gallery-stage');
   const track = document.getElementById('cine-gallery-track');
@@ -38,7 +38,6 @@ export function initCinematicGallery({ getLenis } = {}) {
   let filtered = [...PROJECTS_DATA];
   let activeIndex = 0;
   let galleryProgress = 0;
-  let scrollTriggerInst = null;
   let savedScrollBeforeDrawer = 0;
   let drawerPrevFocus = null;
 
@@ -155,6 +154,11 @@ export function initCinematicGallery({ getLenis } = {}) {
     thumbsEl?.querySelectorAll('.cine-gal-thumb').forEach((el, i) => {
       el.classList.toggle('is-active', i === clampedIdx);
     });
+    const activeThumb = thumbsEl?.querySelector(`.cine-gal-thumb[data-thumb-idx="${clampedIdx}"]`);
+    if (thumbsEl && activeThumb && thumbsEl.scrollWidth > thumbsEl.clientWidth + 4) {
+      const targetLeft = activeThumb.offsetLeft - (thumbsEl.clientWidth - activeThumb.offsetWidth) / 2;
+      thumbsEl.scrollTo({ left: Math.max(0, targetLeft), behavior: isReduced() ? 'auto' : 'smooth' });
+    }
   }
 
   // Deterministic 3D perspective carousel transform from normalized progress [0..1]
@@ -231,15 +235,20 @@ export function initCinematicGallery({ getLenis } = {}) {
       return;
     }
 
-    const perSlidePx = isCompactMobile() ? 280 : 390;
-    const totalScroll = Math.max(560, (n - 1) * perSlidePx);
-    workTrack.style.height = `${window.innerHeight + totalScroll}px`;
+    const vh = window.innerHeight || 900;
+    const perSlidePx = isCompactMobile()
+      ? Math.round(Math.max(460, Math.min(620, vh * 0.68)))
+      : Math.round(Math.max(680, Math.min(920, vh * 0.92)));
+    const totalScroll = Math.max(vh * 0.8, (n - 1) * perSlidePx);
+    workTrack.style.height = `${vh + totalScroll}px`;
     cacheTrackBounds();
     applyCarouselTransforms(galleryProgress);
   }
 
   let settleTimer = null;
   let userInteracting = false;
+  let lastScrollY = window.scrollY;
+  let lastScrollTs = performance.now();
   const cancelSettle = () => {
     if (settleTimer) {
       clearTimeout(settleTimer);
@@ -250,8 +259,18 @@ export function initCinematicGallery({ getLenis } = {}) {
   window.addEventListener('touchstart', () => { userInteracting = true; cancelSettle(); }, { passive: true });
   window.addEventListener('touchend', () => { userInteracting = false; }, { passive: true });
   window.addEventListener('pointerdown', cancelSettle, { passive: true });
+  window.addEventListener('keydown', (e) => {
+    if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Space', ' ', 'Home', 'End'].includes(e.key)) {
+      cancelSettle();
+    }
+  }, { passive: true });
 
   function onScroll(scrollY) {
+    const now = performance.now();
+    const speed = Math.abs(scrollY - lastScrollY) / Math.max(16, now - lastScrollTs);
+    lastScrollY = scrollY;
+    lastScrollTs = now;
+
     if (filtered.length <= 1 || isReduced() || !workTrack) return;
     if (scrollY < trackTop - window.innerHeight * 0.5 || scrollY > trackTop + trackLen + window.innerHeight * 0.5) {
       cancelSettle();
@@ -260,19 +279,19 @@ export function initCinematicGallery({ getLenis } = {}) {
     const p = clamp((scrollY - trackTop) / trackLen, 0, 1);
     applyCarouselTransforms(p);
 
-    // Gentle non-trapping settle toward nearest slide only when scrolling completely stops mid-card
+    // Gentle non-trapping settle toward nearest slide only when browsing slowly and stopped mid-card
     cancelSettle();
-    if (!userInteracting && scrollY >= trackTop + 8 && scrollY <= trackTop + trackLen - 8) {
+    if (!userInteracting && speed < 1.8 && scrollY >= trackTop + 16 && scrollY <= trackTop + trackLen - 16) {
       const floatIdx = p * (filtered.length - 1);
       const nearest = Math.round(floatIdx);
       const delta = Math.abs(floatIdx - nearest);
-      if (delta > 0.08 && delta < 0.44) {
+      if (delta > 0.12 && delta < 0.42) {
         settleTimer = setTimeout(() => {
           const targetY = Math.round(trackTop + (nearest / (filtered.length - 1)) * trackLen);
           if (Math.abs(window.scrollY - targetY) > 6) {
             window.scrollTo({ top: targetY, behavior: 'smooth' });
           }
-        }, 280);
+        }, 340);
       }
     }
   }
