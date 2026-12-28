@@ -1,11 +1,11 @@
 /* ==========================================================================
-   7P STUDIO — MAIN STYLESHEET ENTRY
+   7P STUDIO 2.0 — MAIN STYLESHEET ENTRY
+   Black × Warm Sand × Soft Ivory Editorial System
    ========================================================================== */
 
 @import './styles/fonts.css';
-@import './styles/variables.css';
+@import './styles/tokens.css';
 @import './styles/base.css';
 @import './styles/components.css';
 @import './styles/sections.css';
-@import './styles/revamp.css';
-@import './styles/liquid-glass.css';
+@import './styles/responsive.css';

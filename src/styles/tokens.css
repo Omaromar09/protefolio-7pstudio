@@ -1,0 +1,291 @@
+/* ==========================================================================
+   7P STUDIO 2.0 — DESIGN TOKENS & DYNAMIC CONTRAST SYSTEM
+   Identity: Deep Black (#0C0C0C) × Charcoal (#222222) × Warm Sand (#C8BBA7)
+             × Soft Ivory (#F2EDE4) × Muted Gray (#92908A)
+   ========================================================================== */
+
+:root,
+[data-theme="dark"] {
+  --theme-mode: dark;
+
+  /* Core Brand Palette */
+  --black: #0C0C0C;
+  --black-elevated: #141414;
+  --charcoal: #222222;
+  --charcoal-soft: #2B2A27;
+  --sand: #C8BBA7;
+  --sand-deep: #A69781;
+  --sand-muted: #847765;
+  --ivory: #F2EDE4;
+  --ivory-warm: #E8E1D5;
+  --gray: #92908A;
+  --gray-dark: #5C5A55;
+  --gray-light: #B8B4AC;
+
+  /* Functional Brand Accent (WhatsApp used strictly on WhatsApp triggers only) */
+  --wa-brand: #25D366;
+  --wa-brand-dark: #1A9E4B;
+
+  /* Wazakkir Serene Respect Surface (preserving its app identity gracefully) */
+  --wazakkir-bg: #0D1814;
+  --wazakkir-ink: #F2EDE4;
+  --wazakkir-accent: #C8BBA7;
+  --wazakkir-muted: #98A59F;
+
+  /* Global Default Surface (Dark Theme) */
+  --bg-page: var(--black);
+  --bg-surface: var(--black);
+  --bg-surface-alt: var(--black-elevated);
+  --ink-primary: var(--ivory);
+  --ink-secondary: var(--sand);
+  --ink-muted: var(--gray);
+  --border-hairline: rgba(242, 237, 228, 0.14);
+  --border-strong: rgba(242, 237, 228, 0.30);
+  --accent-main: var(--sand);
+  --accent-ink: var(--black);
+  --focus-ring: #C8BBA7;
+
+  /* Theme-aware Band Variables (Inverted cleanly in Light Mode) */
+  --band-hero-bg: #0C0C0C;
+  --band-hero-ink: #F2EDE4;
+  --band-about-bg: #F2EDE4;
+  --band-about-ink: #0C0C0C;
+  --band-work-bg: #0C0C0C;
+  --band-work-ink: #F2EDE4;
+  --band-services-bg: #0C0C0C;
+  --band-services-ink: #F2EDE4;
+  --band-process-bg: #E8E1D5;
+  --band-process-ink: #0C0C0C;
+  --band-partners-bg: #0C0C0C;
+  --band-partners-ink: #F2EDE4;
+  --band-testimonials-bg: #F2EDE4;
+  --band-testimonials-ink: #0C0C0C;
+  --band-social-bg: #C8BBA7;
+  --band-social-ink: #0C0C0C;
+  --band-estimator-bg: #0C0C0C;
+  --band-estimator-ink: #F2EDE4;
+  --band-contact-bg: #141414;
+  --band-contact-ink: #F2EDE4;
+  --band-footer-bg: #0C0C0C;
+  --band-footer-ink: #F2EDE4;
+
+  /* Semantic Status (subtle, editorial, never neon) */
+  --status-success: #7A9A7E;
+  --status-error: #C87B6C;
+
+  /* Typography Families */
+  --font-display-en: 'Space Grotesk', 'Unbounded', system-ui, -apple-system, sans-serif;
+  --font-body-en: 'Manrope', 'IBM Plex Sans Arabic', system-ui, -apple-system, sans-serif;
+  --font-display-ar: 'Alexandria', system-ui, -apple-system, sans-serif;
+  --font-body-ar: 'IBM Plex Sans Arabic', system-ui, -apple-system, sans-serif;
+  --font-numeral: 'Space Grotesk', 'Unbounded', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  --font-display: var(--font-display-ar);
+  --font-body: var(--font-body-ar);
+
+  /* Typography Scale (Fluid clamp) */
+  --text-xs: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
+  --text-sm: clamp(0.84rem, 0.81rem + 0.15vw, 0.9375rem);
+  --text-base: clamp(0.96rem, 0.93rem + 0.18vw, 1.0625rem);
+  --text-lg: clamp(1.125rem, 1.05rem + 0.35vw, 1.375rem);
+  --text-xl: clamp(1.375rem, 1.2rem + 0.8vw, 1.95rem);
+  --text-2xl: clamp(1.85rem, 1.45rem + 1.8vw, 3.1rem);
+  --text-3xl: clamp(2.35rem, 1.7rem + 3vw, 4.4rem);
+  --text-hero: clamp(2.75rem, 1.75rem + 4.8vw, 6.4rem);
+  --text-monolith: clamp(3.4rem, 2rem + 8.5vw, 11rem);
+
+  /* Spacing & Layout */
+  --container-max: 1400px;
+  --container-pad: clamp(1.25rem, 4vw, 4rem);
+  --section-pad-y: clamp(4.75rem, 8.5vw, 9.5rem);
+  --section-pad-y-sm: clamp(3.5rem, 6vw, 6.5rem);
+  --header-height: 76px;
+
+  /* Geometry (Editorial architectural — restrained radii) */
+  --radius-none: 0px;
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-pill: 9999px;
+
+  /* Easing Curves */
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-sharp: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --t-fast: 0.22s var(--ease-editorial);
+  --t-mid: 0.45s var(--ease-editorial);
+  --t-slow: 0.8s var(--ease-editorial);
+
+  /* Layering */
+  --z-base: 1;
+  --z-header: 900;
+  --z-menu: 950;
+  --z-floating: 920;
+  --z-drawer: 1100;
+  --z-modal: 1200;
+  --z-toast: 1300;
+  --z-cursor: 1400;
+  --z-intro: 2000;
+}
+
+/* English LTR Typography Assignments */
+html[lang="en"] {
+  --font-display: var(--font-display-en);
+  --font-body: var(--font-body-en);
+}
+
+/* ==========================================================================
+   LIGHT THEME — Inverted Polarity, Preserving Dynamic Contrast
+   Primary canvas: Soft Ivory (#F2EDE4) | Ink: Deep Black (#0C0C0C)
+   ========================================================================== */
+[data-theme="light"] {
+  --theme-mode: light;
+
+  --bg-page: var(--ivory);
+  --bg-surface: var(--ivory);
+  --bg-surface-alt: var(--ivory-warm);
+  --ink-primary: var(--black);
+  --ink-secondary: var(--charcoal);
+  --ink-muted: var(--gray-dark);
+  --border-hairline: rgba(12, 12, 12, 0.14);
+  --border-strong: rgba(12, 12, 12, 0.34);
+  --accent-main: var(--black);
+  --accent-ink: var(--ivory);
+  --focus-ring: #0C0C0C;
+
+  /* Dynamic Alternating Contrast in Light Mode */
+  --band-hero-bg: #F2EDE4;
+  --band-hero-ink: #0C0C0C;
+  --band-about-bg: #0C0C0C;
+  --band-about-ink: #F2EDE4;
+  --band-work-bg: #F2EDE4;
+  --band-work-ink: #0C0C0C;
+  --band-services-bg: #F2EDE4;
+  --band-services-ink: #0C0C0C;
+  --band-process-bg: #0C0C0C;
+  --band-process-ink: #F2EDE4;
+  --band-partners-bg: #C8BBA7;
+  --band-partners-ink: #0C0C0C;
+  --band-testimonials-bg: #F2EDE4;
+  --band-testimonials-ink: #0C0C0C;
+  --band-social-bg: #141414;
+  --band-social-ink: #F2EDE4;
+  --band-estimator-bg: #E8E1D5;
+  --band-estimator-ink: #0C0C0C;
+  --band-contact-bg: #F2EDE4;
+  --band-contact-ink: #0C0C0C;
+  --band-footer-bg: #0C0C0C;
+  --band-footer-ink: #F2EDE4;
+}
+
+/* ==========================================================================
+   SURFACE CONTEXT UTILITIES (Section-local tokens for rock-solid contrast)
+   ========================================================================== */
+[data-surface="black"] {
+  --s-bg: #0C0C0C;
+  --s-bg-alt: #161616;
+  --s-ink: #F2EDE4;
+  --s-ink-soft: #C8BBA7;
+  --s-muted: #92908A;
+  --s-border: rgba(242, 237, 228, 0.14);
+  --s-border-strong: rgba(242, 237, 228, 0.34);
+  --s-accent: #C8BBA7;
+  --s-accent-ink: #0C0C0C;
+  --s-btn-bg: #F2EDE4;
+  --s-btn-ink: #0C0C0C;
+  --s-btn-hover-bg: #C8BBA7;
+  --s-btn-hover-ink: #0C0C0C;
+  --s-input-bg: #141414;
+  background-color: var(--s-bg);
+  color: var(--s-ink);
+}
+
+[data-surface="charcoal"] {
+  --s-bg: #161616;
+  --s-bg-alt: #222222;
+  --s-ink: #F2EDE4;
+  --s-ink-soft: #C8BBA7;
+  --s-muted: #9E9B95;
+  --s-border: rgba(242, 237, 228, 0.14);
+  --s-border-strong: rgba(242, 237, 228, 0.34);
+  --s-accent: #C8BBA7;
+  --s-accent-ink: #0C0C0C;
+  --s-btn-bg: #F2EDE4;
+  --s-btn-ink: #0C0C0C;
+  --s-btn-hover-bg: #C8BBA7;
+  --s-btn-hover-ink: #0C0C0C;
+  --s-input-bg: #0C0C0C;
+  background-color: var(--s-bg);
+  color: var(--s-ink);
+}
+
+[data-surface="ivory"] {
+  --s-bg: #F2EDE4;
+  --s-bg-alt: #E8E1D5;
+  --s-ink: #0C0C0C;
+  --s-ink-soft: #222222;
+  --s-muted: #5C5A55;
+  --s-border: rgba(12, 12, 12, 0.14);
+  --s-border-strong: rgba(12, 12, 12, 0.36);
+  --s-accent: #0C0C0C;
+  --s-accent-ink: #F2EDE4;
+  --s-btn-bg: #0C0C0C;
+  --s-btn-ink: #F2EDE4;
+  --s-btn-hover-bg: #222222;
+  --s-btn-hover-ink: #F2EDE4;
+  --s-input-bg: #FAF7F2;
+  background-color: var(--s-bg);
+  color: var(--s-ink);
+}
+
+[data-surface="sand"] {
+  --s-bg: #C8BBA7;
+  --s-bg-alt: #BEB09A;
+  --s-ink: #0C0C0C;
+  --s-ink-soft: #222222;
+  --s-muted: #3D3830;
+  --s-border: rgba(12, 12, 12, 0.18);
+  --s-border-strong: rgba(12, 12, 12, 0.42);
+  --s-accent: #0C0C0C;
+  --s-accent-ink: #F2EDE4;
+  --s-btn-bg: #0C0C0C;
+  --s-btn-ink: #F2EDE4;
+  --s-btn-hover-bg: #222222;
+  --s-btn-hover-ink: #F2EDE4;
+  --s-input-bg: #DFD5C5;
+  background-color: var(--s-bg);
+  color: var(--s-ink);
+}
+
+[data-surface="wazakkir"] {
+  --s-bg: #0D1814;
+  --s-bg-alt: #13231D;
+  --s-ink: #F2EDE4;
+  --s-ink-soft: #C8BBA7;
+  --s-muted: #98A59F;
+  --s-border: rgba(242, 237, 228, 0.16);
+  --s-border-strong: rgba(200, 187, 167, 0.45);
+  --s-accent: #C8BBA7;
+  --s-accent-ink: #0D1814;
+  --s-btn-bg: #F2EDE4;
+  --s-btn-ink: #0D1814;
+  --s-btn-hover-bg: #C8BBA7;
+  --s-btn-hover-ink: #0D1814;
+  --s-input-bg: #13231D;
+  background-color: var(--s-bg);
+  color: var(--s-ink);
+}
+
+/* Band-specific dynamic theme mapping */
+.band-hero { --s-bg: var(--band-hero-bg); --s-ink: var(--band-hero-ink); }
+.band-about { --s-bg: var(--band-about-bg); --s-ink: var(--band-about-ink); }
+.band-work { --s-bg: var(--band-work-bg); --s-ink: var(--band-work-ink); }
+.band-services { --s-bg: var(--band-services-bg); --s-ink: var(--band-services-ink); }
+.band-process { --s-bg: var(--band-process-bg); --s-ink: var(--band-process-ink); }
+.band-partners { --s-bg: var(--band-partners-bg); --s-ink: var(--band-partners-ink); }
+.band-testimonials { --s-bg: var(--band-testimonials-bg); --s-ink: var(--band-testimonials-ink); }
+.band-social { --s-bg: var(--band-social-bg); --s-ink: var(--band-social-ink); }
+.band-estimator { --s-bg: var(--band-estimator-bg); --s-ink: var(--band-estimator-ink); }
+.band-contact { --s-bg: var(--band-contact-bg); --s-ink: var(--band-contact-ink); }
+.band-footer { --s-bg: var(--band-footer-bg); --s-ink: var(--band-footer-ink); }

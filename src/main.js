@@ -1,325 +1,215 @@
-import { initRealTracker } from './utils/realTracker.js';
+// ==========================================================================
+// 7P STUDIO 2.0 — APPLICATION BOOTSTRAP
+// Preserves all real analytics, Supabase + /api/contact lead submission,
+// LocalStorage + BroadcastChannel admin sync, bilingual i18n, and themes.
+// ==========================================================================
+
 import './style.css';
-import { DeterministicIntro } from './intro/deterministicIntro.js';
-import { initLanguage, getLanguage, setLanguage } from './utils/i18n.js';
-import { initTheme } from './utils/theme.js';
-import { initSmoothScroll } from './motion/scroll.js';
+import { getBrandMarkSVG } from './components/brandLogo.js';
+import { initRealTracker } from './utils/realTracker.js';
+import { initLanguage, getLanguage } from './utils/i18n.js';
+import { initTheme, getTheme } from './utils/theme.js';
+import { initSmoothScroll, scrollPageToTop, syncHeaderTone } from './motion/scroll.js';
 import { initCustomCursor } from './motion/cursor.js';
-import { initScrollAnimations } from './motion/animations.js';
+import { initScrollAnimations, revealHeroEntrance } from './motion/animations.js';
 import { initProjectShowcase } from './motion/projectShowcase.js';
+import { initStudioSections } from './components/studioSections.js';
 import { initProjectEstimator } from './motion/estimator.js';
 import { renderTestimonials } from './utils/testimonials.js';
+import { setupCinematicIntro } from './intro/cinematicIntro.js';
+import { initHeroSculpture } from './3d/heroSculpture.js';
 import { showToast } from './utils/toast.js';
 import { fireSuccessConfetti } from './utils/confetti.js';
-import { initLiquidGlass } from './motion/liquidGlass.js';
-import gsap from 'gsap';
 
-// ==========================================================================
-// 1. APPLICATION BOOTSTRAP
-// ==========================================================================
-
-// Dynamic Global WhatsApp link text updates for 100% language fidelity
-function updateGlobalWhatsAppLinks(lang) {
-  const isAr = lang === 'ar';
-
-  // 1. Floating WhatsApp trigger
-  const floatingBtn = document.querySelector('.whatsapp-floating-btn');
-  if (floatingBtn) {
-    const text = isAr
-      ? 'مساء الخير (7P Studio)، شوفت موقعكم وحابب نتكلم عن مشروعي'
-      : 'Hello 7P Studio, I visited your website and would like to discuss my project';
-    floatingBtn.href = `https://wa.me/201515047449?text=${encodeURIComponent(text)}`;
-  }
-
-  // 2. Mobile Sticky CTA
-  const stickyBtn = document.querySelector('.mobile-sticky-btn');
-  if (stickyBtn) {
-    const text = isAr
-      ? 'مساء الخير (7P Studio)، عايز أستفسر عن تنفيذ موقع لبيزنسي'
-      : 'Hello 7P Studio, I would like to inquire about building a website for my business';
-    stickyBtn.href = `https://wa.me/201515047449?text=${encodeURIComponent(text)}`;
-  }
-
-  // 3. Contact section WhatsApp card
-  const contactCard = document.querySelector('.whatsapp-hero-cta-card');
-  if (contactCard) {
-    const text = isAr
-      ? 'مساء الخير (7P Studio)، عايز أستفسر عن تنفيذ موقع لبيزنسي'
-      : 'Hello 7P Studio, I would like to inquire about building a website for my business';
-    contactCard.href = `https://wa.me/201515047449?text=${encodeURIComponent(text)}`;
-  }
-}
-
-document.addEventListener('DOMContentLoaded', () => {
-  // Initialize Bilingual Language System (Arabic Default)
-  initLanguage();
-  updateGlobalWhatsAppLinks(getLanguage());
-  window.addEventListener('languagechange', (e) => updateGlobalWhatsAppLinks(e.detail.lang));
-
-  // Initialize Light / Dark Theme Switcher
-  initTheme();
-  initLiquidGlass();
-  initRealTracker();
-
-  // Initialize Smooth Scrolling & Lenis
-  initSmoothScroll();
-
-  // Initialize Custom Cursor & Magnetic Elements (Desktop Only)
-  initCustomCursor();
-
-  // Initialize Scroll-Triggered Animations
-  initScrollAnimations();
-
-  // Initialize Pinned Projects Showcase
-  initProjectShowcase();
-
-  // Initialize 7P Studio Interactive Project Estimator & WhatsApp Quote Engine
-  initProjectEstimator();
-
-  // Initialize Expandable Services Bento Tiles
-  setupExpandableServices();
-
-  // Initialize Spotlight Cards Cursor Effect
-  setupSpotlightCards();
-
-  // Initialize Client Testimonials / Social Proof (Strictly rendered only if real reviews exist)
-  renderTestimonials(getLanguage());
-
-  // Setup 3D Scenes (Hero Centerpiece + Skills Constellation)
-  setup3DScenes();
-
-  // Setup Deterministic 3-Second Welcome Intro
-  setupIntroFlow();
-
-  // Setup Interactive Controls & Contact Form
-  setupInteractiveControls();
-
-  // Setup Mobile Sticky Mini CTA Bar
-  setupMobileStickyCta();
-
-  // Setup Mobile Navigation Drawer
-  setupMobileNav();
-});
-
-// ==========================================================================
-// 2. 3D SCENES SETUP
-// ==========================================================================
-function setup3DScenes() {
-  // Hero 3D removed for clean full-width layout
-}
-
-
-// ==========================================================================
-// 4. DETERMINISTIC INTRO & WARM AMBER HAND-OFF
-// ==========================================================================
-let introInstance = null;
-
-function setupIntroFlow() {
-  const introScreen = document.getElementById('intro-screen');
-  const introCanvas = document.getElementById('intro-canvas');
-  const skipBtn = document.getElementById('intro-skip');
-  const orangeHandoff = document.getElementById('orange-handoff-overlay');
-
-  if (!introScreen || !introCanvas) {
-    triggerHeroReveal();
-    return;
-  }
-
-  introInstance = new DeterministicIntro(introCanvas, {
-    getLang: () => getLanguage(),
-    onComplete: () => {
-      executeOrangeHandoff(introScreen, orangeHandoff);
-    }
-  });
-
-  if (skipBtn) {
-    skipBtn.addEventListener('click', () => {
-      if (introInstance) {
-        introInstance.skip();
-      }
-    });
-  }
-
-  introInstance.start();
-}
-
-function executeOrangeHandoff(introScreen, orangeHandoff) {
-  if (orangeHandoff) {
-    orangeHandoff.classList.add('active');
-    orangeHandoff.style.display = 'block';
-    orangeHandoff.style.clipPath = 'polygon(0 0, 100% 0, 100% 100%, 0 100%)';
-    orangeHandoff.style.transform = 'translateY(0%)';
-
-    introScreen.classList.add('is-hidden');
-
-    gsap.to(orangeHandoff, {
-      clipPath: 'polygon(0 0, 100% 0, 100% 0%, 0 0%)',
-      duration: 0.65,
-      ease: 'power3.inOut',
-      onComplete: () => {
-        orangeHandoff.classList.remove('active');
-        orangeHandoff.style.display = 'none';
-      }
-    });
-  } else {
-    introScreen.classList.add('is-hidden');
-  }
-
-  triggerHeroReveal();
-}
-
-function triggerHeroReveal() {
-  const heroContent = document.querySelector('.hero-content');
-  if (heroContent) {
-    gsap.from(heroContent.children, {
-      y: 35,
-      opacity: 0,
-      duration: 0.85,
-      stagger: 0.12,
-      ease: 'power3.out',
-      clearProps: 'all'
-    });
-  }
-}
-
-// ==========================================================================
-// 5. EXPANDABLE SERVICES BENTO TILES
-// ==========================================================================
-function setupExpandableServices() {
-  const serviceTiles = document.querySelectorAll('.service-bento-tile');
-  serviceTiles.forEach(tile => {
-    tile.addEventListener('click', () => {
-      const isAlreadyExpanded = tile.classList.contains('is-expanded');
-      serviceTiles.forEach(t => t.classList.remove('is-expanded'));
-      if (!isAlreadyExpanded) {
-        tile.classList.add('is-expanded');
-      }
-    });
+function injectBrandMarks() {
+  document.querySelectorAll('[data-brand-mark]').forEach(slot => {
+    slot.innerHTML = getBrandMarkSVG();
   });
 }
 
-// ==========================================================================
-// 6. SPOTLIGHT BORDER HOVER EFFECT
-// ==========================================================================
-function setupSpotlightCards() {
-  if (window.matchMedia('(pointer: coarse)').matches) return;
-
-  const cards = document.querySelectorAll('.spotlight-card, .chamfer-card');
-  cards.forEach(card => {
-    card.addEventListener('mousemove', (e) => {
-      const rect = card.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
-      card.style.setProperty('--mouse-x', `${x}px`);
-      card.style.setProperty('--mouse-y', `${y}px`);
-    });
-  });
-}
-
-// ==========================================================================
-// 7. STICKY MINI CTA BAR ON MOBILE
-// ==========================================================================
-function setupMobileStickyCta() {
-  const stickyCta = document.getElementById('mobile-sticky-cta');
-  if (!stickyCta) return;
-
-  window.addEventListener('scroll', () => {
-    if (window.innerWidth < 768) {
-      if (window.scrollY > 450) {
-        stickyCta.classList.add('is-visible');
-      } else {
-        stickyCta.classList.remove('is-visible');
+function applyThemeBandPolarity(theme) {
+  const isLight = theme === 'light';
+  const map = isLight
+    ? {
+        hero: ['ivory', 'light'],
+        about: ['black', 'dark'],
+        work: ['ivory', 'light'],
+        services: ['ivory', 'light'],
+        process: ['black', 'dark'],
+        partners: ['sand', 'sand'],
+        testimonials: ['ivory', 'light'],
+        social: ['charcoal', 'dark'],
+        estimator: ['ivory', 'light'],
+        contact: ['ivory', 'light']
       }
-    }
-  }, { passive: true });
-}
-
-// ==========================================================================
-// 8. INTERACTIVE CONTROLS & CONTACT FORM
-// ==========================================================================
-function setupInteractiveControls() {
-  // One-click copy buttons
-  const copyButtons = document.querySelectorAll('.copy-btn');
-  copyButtons.forEach((btn) => {
-    btn.addEventListener('click', async (e) => {
-      e.preventDefault();
-      const text = btn.getAttribute('data-copy');
-      if (text) {
-        try {
-          await navigator.clipboard.writeText(text);
-          const msg = getLanguage() === 'ar' ? `تم نسخ "${text}" بنجاح!` : `Copied "${text}" to clipboard!`;
-          showToast(msg, 'check');
-        } catch (err) {
-          const temp = document.createElement('textarea');
-          temp.value = text;
-          document.body.appendChild(temp);
-          temp.select();
-          document.execCommand('copy');
-          document.body.removeChild(temp);
-          const msg = getLanguage() === 'ar' ? `تم نسخ "${text}" بنجاح!` : `Copied "${text}" to clipboard!`;
-          showToast(msg, 'check');
-        }
-      }
-    });
-  });
-
-  // Contact Form Submission (3 Streamlined Fields)
-  const contactForm = document.getElementById('portfolio-contact-form');
-  if (contactForm) {
-    contactForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-
-      const nameInput = document.getElementById('form-name');
-      const contactInput = document.getElementById('form-contact');
-      const messageInput = document.getElementById('form-message');
-
-      const name = nameInput.value.trim();
-      const contact = contactInput.value.trim();
-      const message = messageInput.value.trim();
-      const lang = getLanguage();
-
-      [nameInput, contactInput, messageInput].forEach(inp => inp.classList.remove('input-error'));
-
-      if (!name || !contact || !message) {
-        if (!name) nameInput.classList.add('input-error');
-        if (!contact) contactInput.classList.add('input-error');
-        if (!message) messageInput.classList.add('input-error');
-
-        const errorMsg = lang === 'ar'
-          ? 'من فضلك املأ جميع الحقول المطلوبة (الاسم، وسيلة التواصل، والتفاصيل).'
-          : 'Please fill in all required fields (Name, Contact info, and Details).';
-        showToast(errorMsg, 'error');
-        return;
-      }
-
-      fireSuccessConfetti();
-
-      // Direct Lead Submission to 7P Studio Control Center
-      const submitBtn = contactForm.querySelector('button[type="submit"]');
-      const originalBtnHTML = submitBtn.innerHTML;
-      submitBtn.disabled = true;
-      submitBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span>${lang === 'ar' ? 'جاري إرسال مشروعك...' : 'Submitting inquiry...'}</span>`;
-
-      const leadPayload = {
-        name,
-        contact,
-        email: contact.includes('@') ? contact : null,
-        phone: contact.includes('@') ? null : contact,
-        message,
-        projectType: 'Website Project Inquiry',
-        sourceUrl: window.location.href,
-        formName: 'portfolio-contact',
-        createdAt: new Date().toISOString()
+    : {
+        hero: ['black', 'dark'],
+        about: ['ivory', 'light'],
+        work: ['black', 'dark'],
+        services: ['black', 'dark'],
+        process: ['ivory', 'light'],
+        partners: ['black', 'dark'],
+        testimonials: ['ivory', 'light'],
+        social: ['sand', 'sand'],
+        estimator: ['black', 'dark'],
+        contact: ['charcoal', 'dark']
       };
 
-      // 1. Asynchronously send to Serverless /api/contact & direct Supabase Cloud
-      fetch('/api/contact', {
+  Object.entries(map).forEach(([band, [surface, navTone]]) => {
+    const el = document.querySelector(`[data-theme-band="${band}"]`);
+    if (!el) return;
+    if (band !== 'hero') el.setAttribute('data-surface', surface);
+    el.setAttribute('data-header-theme', navTone);
+  });
+
+  syncHeaderTone();
+}
+
+function updateGlobalWhatsAppLinks(lang) {
+  const text = lang === 'ar'
+    ? 'مساء الخير (7P Studio)، تصفحت موقعكم وحابب أستفسر عن تنفيذ مشروع.'
+    : 'Hello 7P Studio, I visited your website and would like to inquire about a project.';
+  const href = `https://wa.me/201515047449?text=${encodeURIComponent(text)}`;
+
+  document.querySelectorAll('.whatsapp-floating-btn, .wa-global-link').forEach(link => {
+    link.href = href;
+  });
+}
+
+function setupEditorialMenu() {
+  const toggleBtn = document.getElementById('menu-toggle');
+  const menu = document.getElementById('editorial-menu');
+  if (!toggleBtn || !menu) return;
+
+  const setOpen = (open) => {
+    toggleBtn.classList.toggle('is-open', open);
+    toggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    menu.classList.toggle('is-open', open);
+    menu.setAttribute('aria-hidden', open ? 'false' : 'true');
+    document.body.classList.toggle('menu-is-open', open);
+    document.body.style.overflow = open ? 'hidden' : '';
+  };
+
+  toggleBtn.addEventListener('click', () => {
+    setOpen(!menu.classList.contains('is-open'));
+  });
+
+  menu.querySelectorAll('a').forEach(link => {
+    link.addEventListener('click', () => setOpen(false));
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && menu.classList.contains('is-open')) setOpen(false);
+  });
+}
+
+function setupCopyButtons() {
+  document.querySelectorAll('.copy-btn').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const value = btn.getAttribute('data-copy');
+      if (!value) return;
+      try {
+        await navigator.clipboard.writeText(value);
+      } catch (e) {
+        const ta = document.createElement('textarea');
+        ta.value = value;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      }
+      const isAr = getLanguage() === 'ar';
+      showToast(isAr ? `تم نسخ "${value}" بنجاح.` : `Copied "${value}".`, 'check');
+    });
+  });
+}
+
+function setupContactForm() {
+  const form = document.getElementById('portfolio-contact-form');
+  if (!form) return;
+
+  const nameInput = document.getElementById('form-name');
+  const contactInput = document.getElementById('form-contact');
+  const msgInput = document.getElementById('form-message');
+  const submitBtn = document.getElementById('form-submit-btn');
+  const banner = document.getElementById('form-feedback-banner');
+  const errName = document.getElementById('err-name');
+  const errContact = document.getElementById('err-contact');
+  const errMsg = document.getElementById('err-message');
+
+  const clearErrors = () => {
+    [nameInput, contactInput, msgInput].forEach(el => el.classList.remove('is-error'));
+    [errName, errContact, errMsg].forEach(el => { if (el) el.textContent = ''; });
+    if (banner) {
+      banner.className = 'form-feedback-banner';
+      banner.textContent = '';
+    }
+  };
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    clearErrors();
+
+    const lang = getLanguage();
+    const isAr = lang === 'ar';
+    const name = nameInput.value.trim();
+    const contact = contactInput.value.trim();
+    const message = msgInput.value.trim();
+
+    let hasErr = false;
+    if (!name) {
+      nameInput.classList.add('is-error');
+      if (errName) errName.textContent = isAr ? 'يرجى إدخال اسمك.' : 'Please enter your name.';
+      hasErr = true;
+    }
+    if (!contact) {
+      contactInput.classList.add('is-error');
+      if (errContact) errContact.textContent = isAr ? 'يرجى إدخال رقم واتساب أو بريد إلكتروني.' : 'Please enter a WhatsApp number or email.';
+      hasErr = true;
+    }
+    if (!message) {
+      msgInput.classList.add('is-error');
+      if (errMsg) errMsg.textContent = isAr ? 'يرجى كتابة نبذة عن مشروعك.' : 'Please describe your project briefly.';
+      hasErr = true;
+    }
+    if (hasErr) {
+      if (banner) {
+        banner.className = 'form-feedback-banner is-visible is-error';
+        banner.textContent = isAr ? 'يرجى استكمال الحقول المطلوبة قبل الإرسال.' : 'Please fill in all required fields before submitting.';
+      }
+      return;
+    }
+
+    const originalHTML = submitBtn.innerHTML;
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> <span>${isAr ? 'جاري إرسال طلبك...' : 'Sending inquiry...'}</span>`;
+
+    const leadPayload = {
+      name,
+      contact,
+      email: contact.includes('@') ? contact : null,
+      phone: contact.includes('@') ? null : contact,
+      message,
+      projectType: 'Website Project Inquiry',
+      sourceUrl: window.location.href,
+      formName: 'portfolio-contact',
+      createdAt: new Date().toISOString()
+    };
+
+    let remoteDelivered = false;
+    try {
+      const apiRes = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(leadPayload)
-      }).catch(err => console.warn('[7P Lead API Warning]:', err));
+      });
+      if (apiRes.ok) remoteDelivered = true;
+    } catch (err) {
+      console.warn('[7P Lead API Warning]:', err);
+    }
 
-      fetch('https://fvsvlajnngwdptosvfat.supabase.co/rest/v1/leads', {
+    try {
+      const sbRes = await fetch('https://fvsvlajnngwdptosvfat.supabase.co/rest/v1/leads', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -338,153 +228,148 @@ function setupInteractiveControls() {
           status: 'new',
           is_read: false
         })
-      }).catch(err => console.warn('[Supabase Direct Post Error]:', err));
-
-      // 2. Direct browser sync for instant visibility in admin dashboard
-      try {
-        const stored = JSON.parse(localStorage.getItem('7p_studio_leads_list') || '[]');
-        const localLead = {
-          id: 'lead_' + Date.now(),
-          name,
-          phone: contact.includes('@') ? null : contact,
-          email: contact.includes('@') ? contact : null,
-          message,
-          project_type: 'Website Project Inquiry',
-          status: 'new',
-          priority: 'urgent',
-          is_read: false,
-          is_starred: false,
-          form_name: 'portfolio-contact',
-          source_url: window.location.href,
-          created_at: new Date().toISOString(),
-          notes: []
-        };
-        stored.unshift(localLead);
-        localStorage.setItem('7p_studio_leads_list', JSON.stringify(stored));
-        localStorage.setItem('7p_studio_last_lead_ping', String(Date.now()));
-        if (typeof BroadcastChannel !== 'undefined') {
-          try {
-            const syncChan = new BroadcastChannel('7p_studio_sync_channel');
-            syncChan.postMessage({ type: 'NEW_LEAD', lead: localLead });
-            syncChan.close();
-          } catch (e) {}
-        }
-        window.dispatchEvent(new CustomEvent('7p-notification', { detail: localLead }));
-      } catch (localErr) {}
-
-      // Fire celebratory confetti & notification toast
-      fireSuccessConfetti();
-
-      const successToast = lang === 'ar'
-        ? `شكراً ليك يا ${name}! تم إرسال تفاصيل مشروعك إلى فريق 7P Studio بنجاح. سنتواصل معك سريعاً عبر ${contact}.`
-        : `Thank you ${name}! Your project inquiry was delivered to 7P Studio Control Center. We will contact you shortly.`;
-      showToast(successToast, 'success');
-
-      submitBtn.innerHTML = `<i class="fa-solid fa-circle-check"></i> <span>${lang === 'ar' ? 'تم استلام مشروعك بنجاح ✓' : 'Inquiry Delivered ✓'}</span>`;
-      contactForm.reset();
-
-      setTimeout(() => {
-        submitBtn.disabled = false;
-        submitBtn.innerHTML = originalBtnHTML;
-      }, 3500);
-    });
-  }
-
-  // Privacy Policy Modal Handlers
-  const privacyModal = document.getElementById('privacy-modal');
-  const openPrivacyBtn = document.getElementById('open-privacy-btn');
-  const closePrivacyBtn = document.getElementById('close-privacy-btn');
-  const confirmPrivacyBtn = document.getElementById('confirm-privacy-btn');
-
-  if (privacyModal && openPrivacyBtn) {
-    const openModal = () => {
-      privacyModal.style.display = 'flex';
-      setTimeout(() => privacyModal.classList.add('is-open'), 10);
-      document.body.style.overflow = 'hidden';
-    };
-
-    const closeModal = () => {
-      privacyModal.classList.remove('is-open');
-      setTimeout(() => {
-        privacyModal.style.display = 'none';
-        document.body.style.overflow = '';
-      }, 250);
-    };
-
-    openPrivacyBtn.addEventListener('click', openModal);
-    if (closePrivacyBtn) closePrivacyBtn.addEventListener('click', closeModal);
-    if (confirmPrivacyBtn) confirmPrivacyBtn.addEventListener('click', closeModal);
-
-    privacyModal.addEventListener('click', (e) => {
-      if (e.target === privacyModal) closeModal();
-    });
-
-    window.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && privacyModal.classList.contains('is-open')) {
-        closeModal();
-      }
-    });
-  }
-
-  // Floating Back-to-Top Button & Upward Rocket Launch
-  const floatingBackTop = document.getElementById('floating-back-top');
-  const footerBackTop = document.querySelector('.footer-back-to-top');
-
-  const scrollToTop = () => {
-    // Upward launch effect
-    if (floatingBackTop) {
-      gsap.to(floatingBackTop, {
-        y: -30,
-        opacity: 0,
-        duration: 0.35,
-        ease: 'power2.in',
-        onComplete: () => {
-          gsap.set(floatingBackTop, { y: 0, opacity: 1 });
-        }
       });
+      if (sbRes.ok) remoteDelivered = true;
+    } catch (err) {
+      console.warn('[Supabase Direct Post Error]:', err);
     }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
 
-  if (floatingBackTop) {
-    floatingBackTop.addEventListener('click', scrollToTop);
-    window.addEventListener('scroll', () => {
-      if (window.scrollY > 380) {
-        floatingBackTop.classList.add('is-visible');
-      } else {
-        floatingBackTop.classList.remove('is-visible');
+    // Preserve local admin dashboard sync
+    try {
+      const stored = JSON.parse(localStorage.getItem('7p_studio_leads_list') || '[]');
+      const localLead = {
+        id: 'lead_' + Date.now(),
+        name,
+        phone: contact.includes('@') ? null : contact,
+        email: contact.includes('@') ? contact : null,
+        message,
+        project_type: 'Website Project Inquiry',
+        status: 'new',
+        priority: 'urgent',
+        is_read: false,
+        is_starred: false,
+        form_name: 'portfolio-contact',
+        source_url: window.location.href,
+        created_at: new Date().toISOString(),
+        notes: []
+      };
+      stored.unshift(localLead);
+      localStorage.setItem('7p_studio_leads_list', JSON.stringify(stored));
+      localStorage.setItem('7p_studio_last_lead_ping', String(Date.now()));
+      if (typeof BroadcastChannel !== 'undefined') {
+        const ch = new BroadcastChannel('7p_studio_sync_channel');
+        ch.postMessage({ type: 'NEW_LEAD', lead: localLead });
+        ch.close();
       }
-    }, { passive: true });
-  }
+      window.dispatchEvent(new CustomEvent('7p-notification', { detail: localLead }));
+    } catch (e) {}
 
-  if (footerBackTop) {
-    footerBackTop.addEventListener('click', scrollToTop);
-  }
+    if (remoteDelivered) {
+      fireSuccessConfetti(0.5, 0.72);
+      const msg = isAr
+        ? `شكراً يا ${name}، تم استلام طلبك بنجاح وسنتواصل معك عبر ${contact}.`
+        : `Thank you ${name}, your inquiry has been received. We will contact you via ${contact}.`;
+      if (banner) {
+        banner.className = 'form-feedback-banner is-visible is-success';
+        banner.textContent = msg;
+      }
+      showToast(msg, 'check');
+      form.reset();
+    } else {
+      const msg = isAr
+        ? 'تعذر الوصول للخادم حالياً. تم حفظ الطلب محلياً في متصفحك — يُفضّل مراسلتنا مباشرة على واتساب 01515047449 لضمان سرعة الرد.'
+        : 'Could not reach the server right now. Your draft was saved locally — please message us on WhatsApp 01515047449 for an immediate reply.';
+      if (banner) {
+        banner.className = 'form-feedback-banner is-visible is-error';
+        banner.textContent = msg;
+      }
+      showToast(msg, 'warning');
+    }
+
+    submitBtn.disabled = false;
+    submitBtn.innerHTML = originalHTML;
+  });
 }
 
-// ==========================================================================
-// 9. MOBILE NAVIGATION DRAWER
-// ==========================================================================
-function setupMobileNav() {
-  const menuToggle = document.getElementById('menu-toggle');
-  const mobileNav = document.getElementById('mobile-nav');
-  const mobileLinks = document.querySelectorAll('.mobile-nav-link, #mobile-cta-btn');
+function setupPrivacyModal() {
+  const modal = document.getElementById('privacy-modal');
+  const openers = [document.getElementById('open-privacy-btn'), document.getElementById('footer-privacy-btn')].filter(Boolean);
+  const closers = [document.getElementById('close-privacy-btn'), document.getElementById('confirm-privacy-btn')].filter(Boolean);
+  if (!modal || !openers.length) return;
 
-  if (!menuToggle || !mobileNav) return;
+  let prevFocus = null;
 
-  const toggleNav = () => {
-    menuToggle.classList.toggle('is-active');
-    mobileNav.classList.toggle('is-open');
-    document.body.style.overflow = mobileNav.classList.contains('is-open') ? 'hidden' : '';
+  const open = () => {
+    prevFocus = document.activeElement;
+    modal.style.display = 'flex';
+    requestAnimationFrame(() => modal.classList.add('is-open'));
+    document.body.classList.add('modal-is-open');
+    document.body.style.overflow = 'hidden';
+    const closeBtn = document.getElementById('close-privacy-btn');
+    if (closeBtn) closeBtn.focus();
   };
 
-  menuToggle.addEventListener('click', toggleNav);
-
-  mobileLinks.forEach((link) => {
-    link.addEventListener('click', () => {
-      menuToggle.classList.remove('is-active');
-      mobileNav.classList.remove('is-open');
+  const close = () => {
+    modal.classList.remove('is-open');
+    document.body.classList.remove('modal-is-open');
+    setTimeout(() => {
+      modal.style.display = 'none';
       document.body.style.overflow = '';
+      if (prevFocus && typeof prevFocus.focus === 'function') prevFocus.focus();
+    }, 220);
+  };
+
+  openers.forEach(btn => btn.addEventListener('click', open));
+  closers.forEach(btn => btn.addEventListener('click', close));
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) close();
+  });
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal.classList.contains('is-open')) close();
+  });
+}
+
+function setupBackToTop() {
+  document.querySelectorAll('#floating-back-top, .footer-back-to-top').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      scrollPageToTop();
     });
   });
 }
+
+document.addEventListener('DOMContentLoaded', () => {
+  injectBrandMarks();
+  initLanguage();
+  initTheme();
+  applyThemeBandPolarity(getTheme());
+  window.addEventListener('themechange', (e) => applyThemeBandPolarity(e.detail.theme));
+
+  updateGlobalWhatsAppLinks(getLanguage());
+  window.addEventListener('languagechange', (e) => {
+    updateGlobalWhatsAppLinks(e.detail.lang);
+  });
+
+  initRealTracker();
+  initProjectShowcase();
+  initStudioSections();
+  renderTestimonials(getLanguage());
+  initProjectEstimator();
+
+  setupEditorialMenu();
+  setupCopyButtons();
+  setupContactForm();
+  setupPrivacyModal();
+  setupBackToTop();
+
+  initSmoothScroll();
+  initCustomCursor();
+  initScrollAnimations();
+  initHeroSculpture();
+
+  setupCinematicIntro({
+    onComplete: () => {
+      revealHeroEntrance();
+    }
+  });
+});

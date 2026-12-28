@@ -1,232 +1,322 @@
-/**
- * ==========================================================================
- * 7P STUDIO — INTERACTIVE PROJECT ESTIMATOR & LIVE WHATSAPP QUOTE ENGINE
- * Step-by-step configurator focusing on scope, features, and turnaround.
- * NO FIXED OR RANGED PRICES SHOWN (client discusses pricing directly on WhatsApp).
- * ==========================================================================
- */
+// ==========================================================================
+// 7P STUDIO 2.0 — STEP-BY-STEP PROJECT ESTIMATOR & WHATSAPP ENGINE
+// Preserves 100% of existing types, features, pace logic, quote ID,
+// WhatsApp message preparation, clipboard copy, .txt download, and lead sync.
+// ZERO fabricated automated pricing shown.
+// ==========================================================================
 
 import { getLanguage } from '../utils/i18n.js';
-import { fireSuccessConfetti } from '../utils/confetti.js';
 import { showToast } from '../utils/toast.js';
+import { fireSuccessConfetti } from '../utils/confetti.js';
 
 export function initProjectEstimator() {
-  const typeContainer = document.getElementById('project-type-container');
-  const featuresContainer = document.getElementById('features-container');
-  const speedContainer = document.getElementById('speed-container');
-  const whatsappTrigger = document.getElementById('hud-whatsapp-trigger');
-  const saveQuoteTrigger = document.getElementById('hud-save-quote-trigger');
-  const quoteIdEl = document.getElementById('hud-quote-id');
-  const valScopeEl = document.getElementById('hud-val-scope');
-  const valDeliveryEl = document.getElementById('hud-val-delivery');
-  const tagsContainer = document.getElementById('hud-tags-container');
-  const estProgressBar = document.getElementById('estimator-progress-fill');
+  const workbench = document.getElementById('estimator-workbench');
+  if (!workbench) return;
 
-  if (!typeContainer || !whatsappTrigger) return;
+  const stepTabs = workbench.querySelectorAll('.est-step-tab');
+  const stepPanels = workbench.querySelectorAll('.est-panel');
+  const typeButtons = workbench.querySelectorAll('.est-option-row[data-type-id]');
+  const featureButtons = workbench.querySelectorAll('.est-feature-toggle');
+  const speedButtons = workbench.querySelectorAll('.est-option-row[data-speed]');
 
-  // Generate randomized persistent session Quote ID
-  const quoteId = `#7P-Q${Math.floor(1000 + Math.random() * 9000)}`;
+  const quoteIdEl = document.getElementById('sum-quote-id');
+  const sumScopeEl = document.getElementById('sum-val-scope');
+  const sumDeliveryEl = document.getElementById('sum-val-delivery');
+  const sumSpeedEl = document.getElementById('sum-val-speed');
+  const sumTagsEl = document.getElementById('sum-tags-wrap');
+  const sumStackEl = document.getElementById('sum-val-stack');
+  const reviewMount = document.getElementById('est-review-mount');
+
+  const waBtn = document.getElementById('sum-wa-btn');
+  const copyBtn = document.getElementById('sum-copy-btn');
+  const saveTxtBtn = document.getElementById('sum-save-btn');
+
+  // Persistent session Quote ID
+  let quoteId;
+  try {
+    quoteId = sessionStorage.getItem('7p_quote_id');
+  } catch (e) {}
+  if (!quoteId) {
+    quoteId = `#7P-Q${Math.floor(1000 + Math.random() * 9000)}`;
+    try {
+      sessionStorage.setItem('7p_quote_id', quoteId);
+    } catch (e) {}
+  }
   if (quoteIdEl) quoteIdEl.textContent = quoteId;
 
-  // State
+  let currentStep = 1;
   let activeTypeId = 'landing';
   let activeFeatures = ['whatsapp', 'responsive', 'speed'];
   let activeSpeed = 'standard';
 
-  // Days mapping
   const baseDays = {
-    landing: { standard: '3 - 5 أيام عمل', standard_en: '3 - 5 business days', express: '48 ساعة فقط ', express_en: '48 Hours Rush ' },
-    ecommerce: { standard: '5 - 8 أيام عمل', standard_en: '5 - 8 business days', express: '72 ساعة فقط ', express_en: '72 Hours Rush ' },
-    corporate: { standard: '4 - 7 أيام عمل', standard_en: '4 - 7 business days', express: '48 - 72 ساعة ', express_en: '48 - 72 Hours ' },
-    menu: { standard: '3 - 5 أيام عمل', standard_en: '3 - 5 business days', express: '48 ساعة فقط ', express_en: '48 Hours Rush ' },
-    bugfix: { standard: '24 - 48 ساعة', standard_en: '24 - 48 hours', express: 'نفس اليوم فوري ', express_en: 'Same Day Express ' }
+    landing: {
+      standard: { ar: '3 - 5 أيام عمل', en: '3 - 5 business days' },
+      express: { ar: '48 ساعة (حسب التفرغ)', en: '48 hours (subject to availability)' }
+    },
+    ecommerce: {
+      standard: { ar: '5 - 8 أيام عمل', en: '5 - 8 business days' },
+      express: { ar: '72 ساعة (حسب التفرغ)', en: '72 hours (subject to availability)' }
+    },
+    corporate: {
+      standard: { ar: '4 - 7 أيام عمل', en: '4 - 7 business days' },
+      express: { ar: '48 - 72 ساعة (حسب التفرغ)', en: '48 - 72 hours (subject to availability)' }
+    },
+    menu: {
+      standard: { ar: '3 - 5 أيام عمل', en: '3 - 5 business days' },
+      express: { ar: '48 ساعة (حسب التفرغ)', en: '48 hours (subject to availability)' }
+    },
+    bugfix: {
+      standard: { ar: '24 - 48 ساعة', en: '24 - 48 hours' },
+      express: { ar: 'أولوية نفس اليوم (حسب التفرغ)', en: 'Same-day priority (subject to availability)' }
+    }
   };
 
-  function updateHUD() {
+  function getStack() {
+    const stack = ['HTML5', 'CSS3', 'JavaScript', 'Vite'];
+    if (activeFeatures.includes('three3d')) stack.push('Three.js');
+    if (activeFeatures.includes('whatsapp')) stack.push('WhatsApp API');
+    return stack.join(' / ');
+  }
+
+  function goToStep(stepNum) {
+    currentStep = Math.min(4, Math.max(1, stepNum));
+    stepTabs.forEach(tab => {
+      const s = Number(tab.getAttribute('data-step-target'));
+      tab.classList.toggle('is-active', s === currentStep);
+      tab.classList.toggle('is-done', s < currentStep);
+      tab.setAttribute('aria-selected', s === currentStep ? 'true' : 'false');
+    });
+    stepPanels.forEach(panel => {
+      const s = Number(panel.getAttribute('data-step-panel'));
+      panel.classList.toggle('is-active', s === currentStep);
+    });
+  }
+
+  function buildSummary() {
     const lang = getLanguage();
     const isAr = lang === 'ar';
 
-    // 1. Get active type element
-    const activeTypeBtn = typeContainer.querySelector(`.type-btn[data-type-id="${activeTypeId}"]`);
+    const activeTypeBtn = workbench.querySelector(`.est-option-row[data-type-id="${activeTypeId}"]`);
     const typeName = activeTypeBtn
       ? (isAr ? activeTypeBtn.getAttribute('data-name-ar') : activeTypeBtn.getAttribute('data-name-en'))
-      : (isAr ? 'صفحة هبوط تسويقية' : 'Landing Page');
+      : (isAr ? 'صفحة هبوط تسويقية' : 'Marketing Landing Page');
 
-    if (valScopeEl) valScopeEl.textContent = typeName;
+    const timing = (baseDays[activeTypeId] || baseDays.landing)[activeSpeed];
+    const deliveryText = isAr ? timing.ar : timing.en;
 
-    // 2. Turnaround Days
-    const typeTiming = baseDays[activeTypeId] || baseDays.landing;
-    const deliveryText = activeSpeed === 'express'
-      ? (isAr ? typeTiming.express : typeTiming.express_en)
-      : (isAr ? typeTiming.standard : typeTiming.standard_en);
+    const speedLabel = activeSpeed === 'express'
+      ? (isAr ? 'أولوية عاجلة' : 'Priority Turnaround')
+      : (isAr ? 'تنفيذ قياسي' : 'Standard Pace');
 
-    if (valDeliveryEl) valDeliveryEl.textContent = deliveryText;
-
-    // 3. Update Progress Bar
-    if (estProgressBar) {
-      let progress = 33;
-      if (activeFeatures.length > 0) progress += 33;
-      if (activeSpeed) progress += 34;
-      estProgressBar.style.width = `${progress}%`;
-    }
-
-    // 4. Features Tags in HUD
-    if (tagsContainer) {
-      tagsContainer.innerHTML = '';
-      const checkedCards = featuresContainer.querySelectorAll('.feature-toggle-card.is-checked');
-      if (checkedCards.length === 0) {
-        const span = document.createElement('span');
-        span.className = 'hud-tag';
-        span.style.color = '#94A3B8';
-        span.textContent = isAr ? 'كود أساسي فقط' : 'Base Clean Code';
-        tagsContainer.appendChild(span);
-      } else {
-        checkedCards.forEach(card => {
-          const tag = document.createElement('span');
-          tag.className = 'hud-tag';
-          tag.textContent = isAr ? card.getAttribute('data-name-ar') : card.getAttribute('data-name-en');
-          tagsContainer.appendChild(tag);
-        });
+    const featureNames = [];
+    featureButtons.forEach(btn => {
+      if (btn.classList.contains('is-checked')) {
+        featureNames.push(isAr ? btn.getAttribute('data-name-ar') : btn.getAttribute('data-name-en'));
       }
-    }
-
-    // 5. Build Encoded WhatsApp Link (No prices included)
-    const checkedFeatureNames = [];
-    featuresContainer.querySelectorAll('.feature-toggle-card.is-checked').forEach(card => {
-      checkedFeatureNames.push(isAr ? card.getAttribute('data-name-ar') : card.getAttribute('data-name-en'));
     });
 
-    const featuresListStr = checkedFeatureNames.length > 0 ? checkedFeatureNames.join('، ') : (isAr ? 'كود قياسي' : 'Standard clean build');
-    const speedStr = activeSpeed === 'express'
-      ? (isAr ? 'تنفيذ إكسبريس عاجل (48 - 72 ساعة)' : 'Express Rush (48-72h)')
-      : (isAr ? 'تنفيذ قياسي دقيق' : 'Standard Delivery');
+    const stackText = getStack();
+    const featuresStr = featureNames.length
+      ? featureNames.join(isAr ? '، ' : ', ')
+      : (isAr ? 'النطاق الأساسي فقط' : 'Core scope only');
 
-    let waMessage = '';
-    if (isAr) {
-      waMessage = `أهلاً 7P Studio! قمت بتحديد مواصفات مشروعي على موقعكم وعايز أعرف التكلفة ونبدأ:
+    const message = isAr
+      ? `أهلاً 7P Studio، جهّزت ملخص مواصفات مشروعي من الموقع وحابب نراجع التفاصيل والتكلفة:
 - كود الطلب: ${quoteId}
 - نوع المشروع: ${typeName}
-- الميزات المطلوبة: ${featuresListStr}
-- ميعاد التسليم المفضل: ${deliveryText} (${speedStr})
-- حزمة التقنيات المقترحة: HTML5 / JavaScript / Three.js 3D
+- الميزات المختارة: ${featuresStr}
+- الوتيرة المفضلة: ${speedLabel}
+- المدة التقديرية: ${deliveryText}
+- التقنيات المقترحة: ${stackText}
 
-ممكن نتفق على التكلفة والتفاصيل ونبدأ؟`;
-    } else {
-      waMessage = `Hello 7P Studio! I configured my project specifications on your website and would like to get a quote and start:
+ممكن نناقش التفاصيل والتكلفة المناسبة؟`
+      : `Hello 7P Studio, I configured a project summary on your website and would like to review details and pricing:
 - Quote ID: ${quoteId}
-- Project Scope: ${typeName}
-- Selected Features: ${featuresListStr}
-- Preferred Turnaround: ${deliveryText} (${speedStr})
-- Tech Stack: HTML5 / JavaScript / Three.js 3D
+- Project Type: ${typeName}
+- Selected Features: ${featuresStr}
+- Preferred Pace: ${speedLabel}
+- Estimated Timeline: ${deliveryText}
+- Suggested Stack: ${stackText}
 
-Can we discuss pricing and kickoff details?`;
+Could we discuss scope and final pricing?`;
+
+    return { isAr, typeName, deliveryText, speedLabel, featureNames, featuresStr, stackText, message };
+  }
+
+  function updateSummary() {
+    const s = buildSummary();
+
+    if (sumScopeEl) sumScopeEl.textContent = s.typeName;
+    if (sumDeliveryEl) sumDeliveryEl.textContent = s.deliveryText;
+    if (sumSpeedEl) sumSpeedEl.textContent = s.speedLabel;
+    if (sumStackEl) sumStackEl.textContent = s.stackText;
+
+    if (sumTagsEl) {
+      sumTagsEl.innerHTML = s.featureNames.length
+        ? s.featureNames.map(f => `<span class="summary-tag">${f}</span>`).join('')
+        : `<span class="summary-tag">${s.isAr ? 'النطاق الأساسي فقط' : 'Core scope only'}</span>`;
     }
 
-    whatsappTrigger.href = `https://wa.me/201515047449?text=${encodeURIComponent(waMessage)}`;
+    if (reviewMount) {
+      reviewMount.innerHTML = `
+        <div class="est-review-row"><dt>${s.isAr ? 'كود الطلب' : 'Quote ID'}</dt><dd style="font-family:var(--font-mono)">${quoteId}</dd></div>
+        <div class="est-review-row"><dt>${s.isAr ? 'نوع المشروع' : 'Project Type'}</dt><dd>${s.typeName}</dd></div>
+        <div class="est-review-row"><dt>${s.isAr ? 'الميزات المختارة' : 'Selected Features'}</dt><dd>${s.featuresStr}</dd></div>
+        <div class="est-review-row"><dt>${s.isAr ? 'الوتيرة والمدة التقديرية' : 'Pace & Estimate'}</dt><dd>${s.speedLabel} — ${s.deliveryText}</dd></div>
+        <div class="est-review-row"><dt>${s.isAr ? 'التقنيات المقترحة' : 'Suggested Stack'}</dt><dd style="font-family:var(--font-mono);font-size:0.78rem">${s.stackText}</dd></div>
+      `;
+    }
 
-    // 6. Save Quote / Copy Trigger
-    if (saveQuoteTrigger) {
-      saveQuoteTrigger.onclick = async (e) => {
-        e.preventDefault();
-        try {
-          await navigator.clipboard.writeText(waMessage);
-          showToast(isAr ? 'تم نسخ مواصفات المشروع بنجاح! جاهز للمشاركة ' : 'Project specs copied to clipboard! ', 'success');
-        } catch (err) {
-          showToast(isAr ? 'تم نسخ المواصفات' : 'Specs copied', 'success');
-        }
-      };
+    if (waBtn) {
+      waBtn.href = `https://wa.me/201515047449?text=${encodeURIComponent(s.message)}`;
     }
   }
 
-  // Bind Type Selection
-  typeContainer.querySelectorAll('.type-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      typeContainer.querySelectorAll('.type-btn').forEach(b => b.classList.remove('is-active'));
-      btn.classList.add('is-active');
-      activeTypeId = btn.getAttribute('data-type-id');
-      updateHUD();
+  // Stepper click
+  stepTabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      goToStep(Number(tab.getAttribute('data-step-target')));
     });
   });
 
-  // Bind Features Toggle
-  featuresContainer.querySelectorAll('.feature-toggle-card').forEach(card => {
-    card.addEventListener('click', () => {
-      card.classList.toggle('is-checked');
-      const featId = card.getAttribute('data-feature-id');
-      if (card.classList.contains('is-checked')) {
+  workbench.querySelectorAll('[data-est-next]').forEach(btn => {
+    btn.addEventListener('click', () => goToStep(currentStep + 1));
+  });
+  workbench.querySelectorAll('[data-est-prev]').forEach(btn => {
+    btn.addEventListener('click', () => goToStep(currentStep - 1));
+  });
+
+  // Type selection
+  typeButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      typeButtons.forEach(b => {
+        b.classList.remove('is-active');
+        b.setAttribute('aria-pressed', 'false');
+      });
+      btn.classList.add('is-active');
+      btn.setAttribute('aria-pressed', 'true');
+      activeTypeId = btn.getAttribute('data-type-id');
+      updateSummary();
+    });
+  });
+
+  // Feature toggles
+  featureButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const checked = btn.classList.toggle('is-checked');
+      btn.setAttribute('aria-pressed', checked ? 'true' : 'false');
+      const featId = btn.getAttribute('data-feature-id');
+      if (checked) {
         if (!activeFeatures.includes(featId)) activeFeatures.push(featId);
       } else {
         activeFeatures = activeFeatures.filter(f => f !== featId);
       }
-      updateHUD();
+      updateSummary();
     });
   });
 
-  // Bind Speed Selection
-  if (speedContainer) {
-    speedContainer.querySelectorAll('.speed-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        speedContainer.querySelectorAll('.speed-btn').forEach(b => b.classList.remove('is-active'));
-        btn.classList.add('is-active');
-        activeSpeed = btn.getAttribute('data-speed');
-        updateHUD();
+  // Speed selection
+  speedButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      speedButtons.forEach(b => {
+        b.classList.remove('is-active');
+        b.setAttribute('aria-pressed', 'false');
       });
+      btn.classList.add('is-active');
+      btn.setAttribute('aria-pressed', 'true');
+      activeSpeed = btn.getAttribute('data-speed');
+      updateSummary();
+    });
+  });
+
+  // Copy details
+  if (copyBtn) {
+    copyBtn.addEventListener('click', async () => {
+      const s = buildSummary();
+      try {
+        await navigator.clipboard.writeText(s.message);
+      } catch (e) {
+        const ta = document.createElement('textarea');
+        ta.value = s.message;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      }
+      showToast(s.isAr ? 'تم نسخ ملخص المشروع بنجاح.' : 'Project summary copied to clipboard.', 'check');
     });
   }
 
-  // Bind WhatsApp Trigger Click
-  whatsappTrigger.addEventListener('click', () => {
-    fireSuccessConfetti(0.5, 0.6);
-    const isAr = getLanguage() === 'ar';
-    showToast(isAr ? 'تم تجهيز مواصفات مشروعك وتوجيهك لواتساب ' : 'Project specifications prepared! Redirecting to WhatsApp ', 'success');
+  // Save as downloadable .txt summary
+  if (saveTxtBtn) {
+    saveTxtBtn.addEventListener('click', () => {
+      const s = buildSummary();
+      const blob = new Blob([s.message], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `7P-Studio-${quoteId.replace('#', '')}.txt`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(s.isAr ? 'تم حفظ ملف ملخص المشروع.' : 'Project summary saved as text file.', 'check');
+    });
+  }
 
-    // Register inquiry in 7P Studio Control Center
-    try {
-      const activeTypeBtn = typeContainer.querySelector(`.type-btn[data-type-id="${activeTypeId}"]`);
-      const typeName = activeTypeBtn ? (isAr ? activeTypeBtn.getAttribute('data-name-ar') : activeTypeBtn.getAttribute('data-name-en')) : 'Custom Project';
-      
-      const payload = {
-        name: 'Estimator Client',
-        contact: quoteId,
-        quoteId,
-        projectType: typeName,
-        message: `Project estimate configured for ${typeName}. Turnaround: ${valDeliveryEl ? valDeliveryEl.textContent : 'Standard'}.`,
-        formName: 'estimator',
-        sourceUrl: window.location.href
-      };
+  // WhatsApp click: preserve existing lead logging for admin dashboard
+  if (waBtn) {
+    waBtn.addEventListener('click', () => {
+      const s = buildSummary();
+      fireSuccessConfetti(0.5, 0.65);
+      showToast(
+        s.isAr ? 'تم تجهيز رسالتك والانتقال إلى واتساب.' : 'Summary prepared — opening WhatsApp.',
+        'check'
+      );
 
-      fetch('/api/contact', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      }).catch(() => {});
+      try {
+        const payload = {
+          name: 'Estimator Client',
+          contact: quoteId,
+          quoteId,
+          projectType: s.typeName,
+          features: s.featureNames,
+          turnaround: `${s.speedLabel} — ${s.deliveryText}`,
+          message: s.message,
+          formName: 'estimator',
+          sourceUrl: window.location.href
+        };
 
-      const stored = JSON.parse(localStorage.getItem('7p_studio_leads_list') || '[]');
-      stored.unshift({
-        id: 'lead_' + Date.now(),
-        name: `Inquiry (${quoteId})`,
-        phone: null,
-        email: null,
-        quote_id: quoteId,
-        project_type: typeName,
-        message: `Calculated quote for ${typeName}`,
-        status: 'new',
-        priority: 'high',
-        is_read: false,
-        form_name: 'estimator',
-        source_url: window.location.href,
-        created_at: new Date().toISOString(),
-        notes: []
-      });
-      localStorage.setItem('7p_studio_leads_list', JSON.stringify(stored));
-    } catch (e) {}
-  });
+        fetch('/api/contact', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        }).catch(() => {});
 
-  // Initial HUD calculation
-  updateHUD();
+        const stored = JSON.parse(localStorage.getItem('7p_studio_leads_list') || '[]');
+        stored.unshift({
+          id: 'lead_' + Date.now(),
+          name: `Estimator (${quoteId})`,
+          phone: null,
+          email: null,
+          quote_id: quoteId,
+          project_type: s.typeName,
+          message: s.message,
+          status: 'new',
+          priority: 'normal',
+          is_read: false,
+          form_name: 'estimator',
+          source_url: window.location.href,
+          created_at: new Date().toISOString(),
+          notes: []
+        });
+        localStorage.setItem('7p_studio_leads_list', JSON.stringify(stored));
+      } catch (e) {}
+    });
+  }
 
-  // Listen to Language Change
-  window.addEventListener('languagechange', () => {
-    updateHUD();
-  });
+  window.addEventListener('languagechange', updateSummary);
+  goToStep(1);
+  updateSummary();
 }

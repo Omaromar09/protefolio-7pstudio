@@ -1,658 +1,450 @@
-/**
- * ==========================================================================
- * BILINGUAL i18n SYSTEM — ARABIC (DEFAULT) & ENGLISH
- * 7P Studio — High Performance, Clean Web Development
- * Egyptian Arabic, confident, direct, light humor, no inflated titles.
- * ==========================================================================
- */
+// ==========================================================================
+// 7P STUDIO 2.0 — BILINGUAL LOCALIZATION SYSTEM (AR DEFAULT RTL / EN LTR)
+// Natural, direct, human Arabic and idiomatic English copy.
+// Zero cliché slogans, zero unverified sales/score guarantees.
+// ==========================================================================
 
-import { renderTestimonials } from'./testimonials.js';
+import { renderTestimonials } from './testimonials.js';
 
-// ==========================================================================
-// 1. EASILY EDITABLE CONSTANTS (تعديل الأسعار والملاحظات بسهولة هنا)
-// ==========================================================================
-export const PRICING_CONFIG = {
- landingPageStartingFrom_ar:'[EDIT: 3,500 ج.م]',
- landingPageStartingFrom_en:'[EDIT: 3,500 EGP]'
-};
-
-// ==========================================================================
-// 2. COMPLETE TRANSLATIONS DICTIONARY
-// ==========================================================================
 export const translations = {
- ar: {
- // Page Meta
- pageTitle:'7P Studio | مواقع عصرية وتفاعلية وسريعة - 7PSTUDIO',
- pageMetaDesc:'7P Studio — استوديو تصميم وبرمجة مواقع ويب عصرية، سريعة جداً وتفاعلية 3D مع ربط واتساب مباشر ودعم فني مستمر. احصل على موقع يضاعف مبيعاتك.',
+  ar: {
+    pageTitle: '7P Studio | تصميم وتطوير المواقع والتجارب الرقمية',
+    pageMetaDesc: '7P Studio — استوديو مستقل لتصميم وتطوير المواقع والمتاجر الإلكترونية والتجارب التفاعلية ثلاثية الأبعاد مع ربط واتساب مباشر.',
 
- // Intro Stage
- skipIntro:'تخطي',
+    skipToContent: 'انتقل إلى المحتوى الرئيسي',
+    skipIntro: 'تخطي',
+    introTagline: 'تصميم وتطوير مواقع وتجارب رقمية',
 
- // Navigation & Header
- navBrand:'7P STUDIO',
- navHome:'الرئيسية',
- navAbout:'عنّا',
- navWork:'أعمالنا',
- navComparison:'الفرق مع 7P',
- navDiagnosis:'شخّص موقعك',
- navServices:'خدماتنا',
- navEstimator:'احسب مشروعك',
- navTrust:'ليه 7P',
- navProcess:'طريقة شغلنا',
- navContact:'تواصل معانا',
- navCta:'تكلم معانا',
- mobileCta:'ابدأ موقعك معانا',
- availableBadge:'متاحين لمشاريع جديدة',
- waTooltipTitle:'متاحين للشات دلوقتي',
- waTooltipSub:'كلمنا واتساب مباشر',
- copyLinkSuccess:'تم نسخ رابط المشروع بنجاح!',
+    // Header / Nav
+    navWork: 'الأعمال',
+    navAbout: 'عن الاستوديو',
+    navServices: 'الخدمات',
+    navProcess: 'آلية العمل',
+    navPartners: 'الشركاء',
+    navEstimator: 'تقدير المشروع',
+    navContact: 'تواصل معنا',
+    navCta: 'ابدأ مشروعك',
+    menuNavLabel: 'القائمة',
+    menuSocialLabel: 'الحسابات',
+    menuContactLabel: 'تواصل مباشر',
+    menuPartnersLabel: 'الشركاء',
 
- // Hero Section
- heroBadge1:' استوديو متخصص في بناء مواقع البيزنس الحديثة',
- heroBadge2:'برمجة يدوية 100% بدون قوالب جاهزة',
- heroTitle:'7P Studio — مواقع عصرية، <span class="highlight">شكلها رايق،</span> وسريعة بتجيب زباين.',
- heroSubtitle:'أهلاً بيك في 7P Studio! بنصمم ونكود موقعك بإيدينا من الصفر بأعلى كفاءة وسرعة، بدون قوالب جاهزة مكررة، وبنربطه بسلة واتساب مباشرة بتضاعف مبيعاتك.',
- heroCtaWork:'شوف شغلنا',
- heroCtaEstimator:'اعرف سعر مشروعك في 30 ثانية',
- heroCtaContact:'ابدأ مشروعك معانا',
- hero3dHint:'تفاعل مع المجسم 3D',
+    // Hero
+    heroEyebrow: 'استوديو مستقل · مصر',
+    heroHeadline: 'نصمّم ونبني مواقع<br /><span class="hero-sand">وتجارب رقمية</span> واضحة وحقيقية.',
+    heroLead: 'في 7P Studio نصمم ونطور المواقع والمتاجر والتجارب التفاعلية بما يلائم طبيعة كل مشروع، من الفكرة والتصميم حتى الإطلاق والمتابعة.',
+    heroCtaWork: 'استعرض أعمالنا',
+    heroCtaStart: 'ابدأ مشروعك',
+    heroSideNote: 'نعمل مباشرة مع أصحاب المشاريع لتحديد النطاق والخطوط والتفاصيل دون وسطاء أو قوالب مكررة.',
+    heroBottomLeft: 'تأسّس لتقديم تصميم وتطوير ويب متقن',
+    heroScrollLabel: 'مرّر للأسفل',
 
- // 7P Logo step labels
- step7pIdea:'فكرة',
- step7pDesign:'تصميم',
- step7pCode:'كود',
- step7pDelivery:'تسليم',
+    // About
+    aboutEyebrow: '01 — عن الاستوديو',
+    aboutTitle: 'بساطة في القرار، ودقّة في التنفيذ.',
+    aboutStatement: 'نركز على بناء واجهات تخدم محتواها بوضوح، وتعمل بسلاسة على الموبايل والكمبيوتر قبل أي استعراض بصري.',
+    aboutP1: 'سواء كنت تطلق مشروعاً جديداً، أو تبحث عن إعادة تصميم موقع حالي، أو تحتاج إلى إصلاح أخطاء وتحسين سرعة التصفح، نبدأ بفهم الغرض الحقيقي للموقع ثم نبنيه خطوة بخطوة.',
+    aboutP2: 'نعتمد على أدوات ويب حديثة مثل HTML وCSS وJavaScript وVite وGSAP وThree.js عندما يضيف ذلك قيمة فعلية لتجربة المستخدم.',
+    p1Title: 'هوية واضحة لكل مشروع',
+    p1Desc: 'لكل مشروع ألوانه وإيقاعه البصري الخاص، دون فرض قالب واحد على جميع العملاء.',
+    p2Title: 'تجاوب فعلي مع الموبايل',
+    p2Desc: 'نبدأ بوضوح القراءة ولمسة الاستخدام على الشاشات الصغيرة ثم نوسّع التكوين لسطح المكتب.',
+    p3Title: 'ربط مباشر بواتساب',
+    p3Desc: 'كتالوجات وسلات طلب ترسل تفاصيل العميل مرتبة إلى واتساب عندما يحتاج النشاط ذلك.',
+    p4Title: 'تواصل مباشر مع الفريق',
+    p4Desc: 'نتابع معك تفاصيل المشروع مباشرة من البداية حتى التسليم والدعم المتفق عليه.',
 
- // Real Proof Row (Computed from data, no fake numbers)
- heroProofProjectsVal:'8 مشاريع',
- heroProofProjectsLabel:'شغالة لايف دلوقتي',
- heroProofIndustriesVal:'8 مجالات',
- heroProofIndustriesLabel:'أزياء فاخرة، زهور، عطور 3D، متاجر، مطاعم، مساحات، جيمينج',
- heroProofDeliveryVal:'7 - 14 يوم',
- heroProofDeliveryLabel:'تسليم قياسي متفق عليه',
- heroProofSupportVal:'طوال الأسبوع',
- heroProofSupportLabel:'رد ومتابعة على واتساب',
+    // Selected Work
+    workEyebrow: '02 — أعمال مختارة',
+    workTitle: 'مشاريع<br />منفّذة وحية',
+    workSubtitle: 'مجموعة من المواقع والتجارب التفاعلية وتطبيق وَذَكِّرْ المجاني. كل مشروع يحتفظ بألوانه وهويته الأصلية.',
+    filterAll: 'الكل (9)',
+    filterWeb: 'مواقع ومتاجر',
+    filter3d: 'تجارب 3D',
+    filterApp: 'تطبيق أندرويد',
+    filterDemo: 'ديمو تفاعلي',
 
- // Mobile Work Showcase Card
- mobileWorkTitle:'أحدث أعمالنا الحية في السوق',
- mobileWorkAyaName:'متجر آية للاكسسوارات',
- mobileWorkAyaTag:'سلة مشتريات وطلب واتساب مباشر',
- mobileWorkFlowersName:'بوتيك زهور جاردان فيفانت',
- mobileWorkFlowersTag:'زهور وبتلات 3D تفاعلية وشحن مبرد',
- mobileWorkFestivalName:'حلواني فيستيفال فايف ستار',
- mobileWorkFestivalTag:'منيو أصناف وأسعار وفروع حية',
- mobileWorkElvarandaName:'مساحة عمل الڤراندا',
- mobileWorkElvarandaTag:'حجز غرف وساعات مذاكرة أونلاين',
- mobileWorkBadgeCustom:'كود يدوي مخصص بدون قوالب',
- mobileWorkBadgeSpeed:'سرعة 99/100 جوجل',
+    // Services
+    servicesEyebrow: '03 — الخدمات',
+    servicesTitle: 'ما نقدّمه فعلياً',
+    servicesDesc: 'اضغط على أي خدمة لعرض تفاصيل التنفيذ وما يتضمنه العمل.',
+    servicesNote: 'نلتزم بنطاق عمل متفق عليه مسبقاً، وتواصل مباشر طوال فترة التنفيذ، مع إمكانية الدعم والصيانة بعد الإطلاق حسب الاتفاق.',
 
- // Showcase Section
- showcaseFeaturesLabel:'أبرز الميزات المُنفّذة:',
- showcaseLiveBtn:'افتح الموقع لايف',
- showcaseSimilarBtn:'اطلب زيه',
- compBeforeLoadVal:'4.8 ثواني',
- compBeforeMobileVal:'خطوط متداخلة',
- compBeforeSalesVal:'بدون سلة',
- compAfterLoadVal:'1.1 ثانية',
- compAfterMobileVal:'100% متجاوب',
- compAfterSalesVal:'سلة واتساب',
- showcaseBadge:'معرض الأعمال التفاعلي',
- showcaseTitle:'أعمالنا <span class="highlight">ومشاريع نفذناها</span>',
- showcaseSubtitle:'تصفح مشاريعنا الحية، جرب تفاصيلها، أو اطلب موقع بنفس الجودة لبيزنسك',
+    // Process
+    processEyebrow: '04 — كيف نعمل',
+    processTitle: 'ست مراحل واضحة من الفكرة إلى الدعم',
+    processDesc: 'مسار عمل منظم يساعدك على متابعة مشروعك بسهولة دون خطوات مبهمة.',
 
- // Before / After Comparison
- comparisonBadge:'ليه تختار 7P؟',
- comparisonTitle:'شوف الفرق بنفسك: <span class="highlight">موقع عادي vs موقع من 7P</span>',
- comparisonSubtitle:'اسحب الخط الفاصل وشوف الفرق بين موقع بطيء بيضيع زباين، وموقع من 7P فائق السرعة وجذاب',
- compBeforeBadge:'موقع عادي تقليدي',
- compBeforeTitle:'بطيء، تصميمه قديم، وبيخسر عملاء',
- compBeforeDesc:'قوالب جاهزة مكررة بتزهق الزبون من بطء التحميل وتضيّع أكتر من 60% من المبيعات قبل ما يتواصل معاك.',
- compBeforeSpeed:'نتيجة سرعة ضعيفة 34/100',
- compBeforeLoad:'تحميل 4.8 ثانية (الزبون بيمشي)',
- compBeforeMobile:'مش متجاوب والخطوط متداخلة',
- compBeforeSales:'مفيش سلة واتساب ولا حجز سريع',
+    // Partners
+    partnersEyebrow: '05 — خلف الاستوديو',
+    partnersTitle: 'الشركاء',
+    partnersDesc: 'يتولى قيادة وتنفيذ مشاريع 7P Studio الشريكان:',
 
- compAfterBadge:'موقع من 7P Studio',
- compAfterTitle:'سريع، تفاعلي 3D، ومربوط بسلة واتساب',
- compAfterDesc:'كود مخصص وخفيف بأحدث المعايير، بيفتح في لمح البصر مع سلة واتساب مباشرة بتضاعف طلباتك.',
- compAfterSpeed:'نتيجة سرعة قياسية 98/100',
- compAfterLoad:'تحميل فوري تحت 1.2 ثانية',
- compAfterMobile:'متجاوب 100% ومصمم للموبايل أولاً',
- compAfterSales:'سلة وفاتورة واتساب فورية لزيادة المبيعات',
+    // Testimonials
+    testimonialsEyebrow: '06 — آراء العملاء',
+    testimonialsTitle: 'من تعاملوا معنا فعلياً',
+    testimonialsDesc: 'آراء أصحاب المشاريع التي تم تنفيذها مع روابط مباشرة لمعاينة كل مشروع.',
 
- // Quick Diagnosis
- diagnosisBadge:'شخّص موقعك في دقيقة',
- diagnosisTitle:'مش متأكد موقعك محتاج إيه؟ <span class="highlight">شخّصه في دقيقة</span>',
- diagnosisSubtitle:'جاوب 5 أسئلة سريعة وهنقولك بالظبط إيه اللي محتاجه بيزنسك لزيادة مبيعاته:',
+    // Social Feedback
+    socialEyebrow: '07 — تفاعل المجتمع',
+    socialTitle: 'تعليقات من حساب تيك توك',
+    socialDesc: 'تعليقات حقيقية من متابعي الاستوديو ومجتمع تيك توك (منفصلة عن تقييمات العملاء).',
+    socialCta: 'تابع @7p.studio6 على تيك توك',
 
-  // Testimonials / Social Proof
-  testimonialsBadge: 'آراء العملاء وتقييماتهم',
-  testimonialsTitle: 'آراء وتجارب <span class="highlight">أصحاب المشاريع وعملاؤنا</span>',
-  testimonialsDesc: 'تجارب حقيقية لعملاء اشتغلنا معاهم ونفذنا مواقعهم، ورأيهم في جودة الشغل وسرعة التسليم:',
+    // Estimator
+    estimatorEyebrow: '08 — أداة تقدير المشروع',
+    estimatorTitle: 'حدّد مواصفات مشروعك وأرسل الملخص',
+    estimatorDesc: 'اختر نوع المشروع، الميزات، وسرعة التنفيذ المناسبة لمراجعة المدة التقديرية وتجهيز رسالة واتساب جاهزة. التكلفة النهائية تُحدَّد بعد مراجعة التفاصيل.',
+    estStep1Short: 'النوع',
+    estStep2Short: 'الميزات',
+    estStep3Short: 'السرعة',
+    estStep4Short: 'المراجعة',
+    estStep1Title: 'ما نوع المشروع الذي تحتاجه؟',
+    estStep2Title: 'اختر الميزات المطلوبة',
+    estStep3Title: 'الوتيرة المفضلة للتنفيذ',
+    estStep4Title: 'راجع اختياراتك قبل الإرسال',
+    estNextBtn: 'الخطوة التالية',
+    estPrevBtn: 'رجوع',
 
- // Trust Section
- trustBadge:'ثقة وأمان',
- trustTitle:'ليه تثق في <span class="highlight">7P Studio</span> لشغلك؟',
- trustSubtitle:'شغل شفاف، التزام كامل بالمواعيد، وضمان جودة حقيقي بعد التسليم:',
- trustLiveHeader:'8 مشاريع وتجارب رقمية لايف قمنا بتنفيذها:',
- trustPromise1Title:'رد سريع وتواصل مباشر',
- trustPromise1Desc:'تواصل مباشر وسريع مع فريق العمل، بنسمع تفاصيل بيزنسك وبنرد علطول بدون تأخير.',
- trustPromise2Title:'تسليم في الميعاد المحدد',
- trustPromise2Desc:'بنتفق على جدول زمني واضح وبنلتزم بيه باليوم والساعة بدون مماطلة.',
- trustPromise3Title:'دعم فني وضمان بعد الإطلاق',
- trustPromise3Desc:'مش بنسيبك بعد التسليم؛ بنفضل معاك في أي تعديل وصيانة وتدريب على إدارة موقعك.',
+    estType1Name: 'صفحة هبوط تسويقية',
+    estType1Desc: 'عرض مركز لخدمة أو منتج مع مسار تواصل واضح',
+    estType2Name: 'متجر إلكتروني وسلة مبيعات',
+    estType2Desc: 'كتالوج منتجات، فلاتر، وسلة طلب مرتبطة بواتساب',
+    estType3Name: 'موقع بيزنس أو شركة',
+    estType3Desc: 'تعريف منظم بالخدمات، الأعمال، ووسائل التواصل',
+    estType4Name: 'منيو مطعم أو كافيه (QR)',
+    estType4Desc: 'قائمة أصناف وأسعار سريعة على الموبايل مع طلب واتساب',
+    estType5Name: 'إصلاح وصيانة موقع حالي',
+    estType5Desc: 'معالجة الأخطاء، ضبط التجاوب، وتحسين أداء التصفح',
 
- // About Section
- aboutBadge:'عن الفريق',
- aboutTitle:'من غير لف ودوران.. موقعك معمول على كيفك مع 7P Studio.',
- aboutDesc:'هدفنا إن موقعك يكون شكله رايق، سريع جداً على الموبايل والكمبيوتر، ومريح للعميل اللي بيفتحه.',
- aboutP1:'في 7P Studio، بنبني مواقع من الصفر أو بنعدل على موقعك القديم، وبنصلح أي مشكلة برمجية عشان يرجع يشتغل تمام بأعلى أداء وراحة بال.',
- aboutP2:'لو عندك فكرة موقع جديدة، أو عندك موقع حالي وفيه باجات ومحتاج صيانة، تسريع، أو إضافة ميزات وصفحات إضافية — بنعملهولك خطوة بخطوة وبتنسيق كامل يناسب بيزنسك.',
+    estFeat1: 'ربط واتساب مباشر لطلبات العملاء',
+    estFeat2: 'تجاوب دقيق مع الموبايل والشاشات الصغيرة',
+    estFeat3: 'تحسين الأداء وسرعة تحميل الصفحات والصور',
+    estFeat4: 'عناصر وحركات ثلاثية الأبعاد (Three.js)',
+    estFeat5: 'إعداد الدومين والاستضافة السحابية',
+    estFeat6: 'تهيئة أساسية لمحركات البحث (SEO & Meta)',
 
- // About Pillars
- pillar1Title:'سريع وخفيف في التصفح',
- pillar1Desc:'الموقع بيفتح في ثواني وخفيف في التصفح على أي موبايل ومفيهوش تقل.',
- pillar2Title:'تصليح الباجات والمشاكل',
- pillar2Desc:'بنلاقي سبب المشكلة في الكود أو التصميم وبنحلها علطول بدل ما تضيع وقت.',
- pillar3Title:'لمسات 3D وحركات خفيفة',
- pillar3Desc:'حركات ناعمة ومجسم 3D Three.js يدي موقعك شكل مميز وعصري.',
- pillar4Title:'تعديل وتفصيل على طلبك',
- pillar4Desc:'بنظبط الألوان والتصميم والأقسام على حسب طلبك ونوع شغلك.',
+    estSpeedStdTitle: 'تنفيذ قياسي',
+    estSpeedStdDays: 'جدول عمل متزن يمنح التصميم والاختبار حقهما',
+    estSpeedExpTitle: 'أولوية عاجلة',
+    estSpeedExpDays: 'جدول مكثف للمشاريع ذات المواعيد القريبة (حسب التفرغ)',
 
- // Skills Matrix
- skillsTitle:'تقنيات بنعتمد عليها في الشغل',
- skillJs:'جافاسكريبت (JavaScript)',
- skillHtml:'HTML5 القياسي',
- skillCss:'CSS3 وتصميم متجاوب',
- skillGsap:'أنيميشن وحركات GSAP',
- skillThree:'أبعاد ثلاثية Three.js',
- skillResp:'تصميم متجاوب للموبايل',
- skillBug:'حل وتصليح المشاكل',
- skillCustom:'تعديل وتخصيص المواقع',
+    sumHeader: 'ملخص المواصفات',
+    sumScope: 'نوع المشروع',
+    sumDelivery: 'المدة التقديرية',
+    sumSpeed: 'الوتيرة',
+    sumFeatures: 'الميزات المختارة',
+    sumStack: 'التقنيات المقترحة',
+    sumPricingNote: 'لا تعرض الأداة سعراً تلقائياً؛ تُحدَّد التكلفة النهائية بعد مراجعة تفاصيل المشروع مع الفريق.',
+    sumWaBtn: 'إرسال الملخص عبر واتساب',
+    sumCopyBtn: 'نسخ التفاصيل',
+    sumSaveBtn: 'حفظ كملف نصي',
 
- // Services Section
- servicesBadge:'خدماتنا',
- servicesTitle:'خدماتنا',
- servicesIntro:'في 7P Studio، بنصمم ونبرمج مواقع ويب عصرية وسريعة تركز على مبيعات بيزنسك وراحة العميل. بنبني مواقع جديدة من الصفر أو بنطور موقعك القديم ونحل أي مشكلة برمجية بكفاءة وبدون تعقيد.',
- servicesDesc:'اضغط على أي خدمة لترى التفاصيل الكاملة وما يتضمنه التنفيذ:',
- s1Title:'تصميم وتطوير مواقع كاملة ومتاجر إلكترونية متوافقة مع الموبايل',
- s1Desc:'من الفكرة والتصميم حتى كود شغال وسريع، متوافق مع الموبايل ومربوط بسلة شراء ودومين واستضافة جاهزة.',
- s1DeliverablesTitle:'ما يتضمنه العمل:',
- s1Deliverables:'تصميم واجهة متجاوبة، سلة شراء وفاتورة، لوحة تحكم سهلة، ربط دومين واستضافة.',
- s1AudienceTitle:'مناسب لمين:',
- s1Audience:'المتاجر والمطاعم، البراندات، والأنشطة التجارية الراغبة في مبيعات رقمية.',
+    // Contact
+    contactEyebrow: '09 — تواصل معنا',
+    contactTitle: 'هل لديك مشروع تريد مناقشته؟',
+    contactDesc: 'راسلنا مباشرة عبر واتساب، أو أرسل تفاصيل فكرتك من خلال النموذج وسنتواصل معك.',
+    cMethodWa: 'واتساب / هاتف',
+    cMethodInsta: 'إنستجرام',
+    cMethodTiktok: 'تيك توك',
+    cMethodEmail: 'البريد الإلكتروني',
+    formNameLabel: 'الاسم',
+    formNamePlaceholder: 'اسمك الكريم',
+    formContactLabel: 'رقم واتساب أو البريد الإلكتروني',
+    formContactPlaceholder: '01XXXXXXXXX أو name@example.com',
+    formMsgLabel: 'تفاصيل المشروع أو المشكلة',
+    formMsgPlaceholder: 'اكتب باختصار نوع الموقع، الفكرة، أو التعديل المطلوب...',
+    formSubmitBtn: 'إرسال الطلب إلى الاستوديو',
+    formPrivacyNote: 'تُرسل بيانات النموذج فقط للتواصل معك بخصوص طلبك.',
+    privacyPolicyLink: 'سياسة الخصوصية',
 
- s2Title:'حل المشاكل البرمجية والباجات وتسريع تحميل الموقع',
- s2Desc:'فحص شامل للأخطاء في الأكواد أو التصميم، تسريع التصفح، وضبط تجاوب الشاشات لضمان عدم ضياع أي زبون.',
- s2DeliverablesTitle:'ما يتضمنه العمل:',
- s2Deliverables:'فحص الأخطاء البرمجية، تسريع الصور والأكواد، وضبط العرض على كل شاشات الموبايل.',
- s2AudienceTitle:'مناسب لمين:',
- s2Audience:'أصحاب المواقع التي تعاني من بطء في التحميل أو أخطاء تمنع إتمام الطلبات.',
+    // Footer
+    footerDesc: 'استوديو مستقل لتصميم وتطوير المواقع والمتاجر والتجارب الرقمية.',
+    footerNavHead: 'الأقسام',
+    footerSocialHead: 'التواصل',
+    footerPartnersHead: 'الشركاء',
+    footerCopy: '© 2026 7P Studio — جميع الحقوق محفوظة.',
+    replayIntroBtn: 'إعادة الإنترو',
+    backToTopBtn: 'للأعلى',
 
- s3Title:'تطوير وتحديث واجهات المستخدم (UI/UX)',
- s3Desc:'تجديد شكل موقعك الحالي بتصميم عصري وألوان متناسقة تريح الزائر وتزيد من ثقته في البراند الخاص بك.',
- s3DeliverablesTitle:'ما يتضمنه العمل:',
- s3Deliverables:'إعادة هيكلة الصفحات، ألوان متناسقة، أيقونات وفونتات مميزة، وتحسين رحلة المستخدم.',
- s3AudienceTitle:'مناسب لمين:',
- s3Audience:'المواقع القديمة التي تحتاج مظهر عصري ينافس في السوق الحالي.',
+    // Privacy Modal
+    privacyModalTitle: 'سياسة الخصوصية واستخدام البيانات',
+    privacyModalP1: 'نوضح لك بشفافية كيف تُعالج بياناتك عند استخدام موقع 7P Studio:',
+    privacyModalItem1: '<strong>بيانات نموذج التواصل:</strong> عند إرسال طلبك من النموذج، تُرسل البيانات (الاسم، وسيلة التواصل، والتفاصيل) إلى واجهة الاستوديو الخاصة (/api/contact وقاعدة بيانات Supabase الخاصة بـ 7P Studio) حتى يتمكن الفريق من الرد عليك.',
+    privacyModalItem2: '<strong>التواصل عبر واتساب:</strong> عند اختيار زر واتساب أو إرسال ملخص أداة تقدير المشروع، يتم نقلك مباشرةً إلى تطبيق واتساب برسالة جاهزة لا تُرسل إلا بموافقتك.',
+    privacyModalItem3: '<strong>التخزين المحلي والإحصاءات:</strong> نستخدم LocalStorage لحفظ تفضيل اللغة والمظهر وتسجيل عدادات استخدام أساسية لتحسين العرض. لا نستخدم كوكيز إعلانية ولا نبيع بياناتك لأي طرف ثالث.',
+    privacyModalCloseBtn: 'إغلاق',
 
- s4Title:'ربط سلة طلبات الواتساب ونماذج التواصل السريعة',
- s4Desc:'تحويل الزوار لعملاء فعليين بربط الطلبات المباشرة وفواتير المنتجات على الواتساب فوراً وبدون تعقيد.',
- servicesTrustMerged:'بنضمنلك تواصل مباشر ورد سريع من فريقنا لمناقشة كل تفاصيل فكرتك، تسليم دقيق في الميعاد المتفق عليه بدون مماطلة، ودعم فني مستمر بعد الإطلاق لمساعدتك في أي تعديل وصيانة.',
- s4DeliverablesTitle:'ما يتضمنه العمل:',
- s4Deliverables:'ربط سلة الواتساب التلقائية، مجسمات 3D تفاعلية بـ Three.js، وأنيميشن ناعم بـ GSAP.',
- s4AudienceTitle:'مناسب لمين:',
- s4Audience:'البراندات التي تريد مظهراً فخماً وعملياً يشرفها أمام عملائها مع تواصل مباشر وسريع.',
+    // Case Study Drawer
+    csLabelIdea: 'فكرة المشروع',
+    csLabelSolution: 'ما تم تنفيذه',
+    csLabelFeatures: 'المميزات الفعلية',
+    csLabelTech: 'البيئة والتقنيات المؤكدة',
+    csLabelClient: 'الجهة / المشروع',
+    csLabelCategory: 'التصنيف',
+    csLabelStatus: 'الحالة',
+    csOpenLive: 'فتح الرابط الحي',
+    csRequestSimilar: 'اطلب مشروعاً مشابهاً',
+    csViewCase: 'تفاصيل المشروع',
+    csClose: 'إغلاق'
+  },
 
- // 7P Project Estimator
- estimatorBadge:'حاسبة ومواصفات مشروعك',
- estimatorTitle:'احسب تفاصيل مشروعك وتواصل معانا',
- estimatorDesc:'اختر نوع فكرتك والميزات اللي محتاجها، وشوف جدول التسليم والتقنيات المقترحة، وابدأ تواصل فوري بضغطة زر واحدة.',
- estStep1Title:'نوع المشروع الأساسي',
- estStep1Desc:'اختر نوع واحد',
- estType1Name:'صفحة هبوط تسويقية',
- estType1Desc:'لإطلاق منتج أو خدمة سريعة وزيادة المبيعات',
- estType2Name:'متجر وسلة مبيعات',
- estType2Desc:'عرض منتجات وسلة شراء وفاتورة فورية',
- estType3Name:'موقع بيزنس / شركة',
- estType3Desc:'تعريف احترافي بالخدمات وبناء الثقة',
- estType4Name:'منيو مطعم / كافيه',
- estType4Desc:'منيو QR مع سلة أسعار وطلب مباشر واتساب',
- estType5Name:'إصلاح موقع حالي',
- estType5Desc:'حل باجات، رفع سرعة، وضبط شكل الموبايل',
- estStep2Title:'الميزات الإضافية المقترحة',
- estStep2Desc:'حدد كل اللي يهمك',
- estFeat1:'شات ومزامنة واتساب فورية',
- estFeat2:'تجاوب فائق الدقة على الموبايل',
- estFeat3:'سرعة تحميل وأداء 95+ جوجل',
- estFeat4:'تأثيرات ولمسات 3D تفاعلية',
- estFeat5:'حجز دومين واستضافة سحابية',
- estFeat6:'تهيئة لمحركات البحث وتصدر جوجل',
- estStep3Title:'سرعة وميعاد التسليم',
- estStep3Desc:'اختر الأولوية',
- estSpeedStdTitle:'تنفيذ قياسي دقيق',
- estSpeedStdDays:'الميعاد الطبيعي بدون استعجال',
- estSpeedExpTitle:'تنفيذ إكسبريس عاجل',
- estSpeedExpDays:'تسليم عاجل خلال 48-72 ساعة',
- hudLabelScope:'نوع المشروع',
- hudLabelDelivery:'وقت التسليم المقدر',
- hudLabelPriceRange:'التكلفة التقديرية',
- hudLabelFeatures:'الميزات المختارة',
- hudLabelStack:'حزمة الكود',
- hudGuaranteeText:'ضمان جودة 7P Studio: تسليم بدون باجات، كود نظيف وسريع، وتعديلات ومتابعة مستمرة بعد التسليم.',
- hudCtaBtn:'إرسال الكوتيشن لواتساب وبدء التنفيذ',
- hudSaveQuoteBtn:'نسخ وحفظ تفاصيل الكوتيشن',
- hudSubhint:'تجهيز فوري للرسالة والتواصل المباشر مع فريق 7P Studio',
- hudSummaryTitle:'ملخص طلبك',
+  en: {
+    pageTitle: '7P Studio | Web Design, Development & Digital Experiences',
+    pageMetaDesc: '7P Studio — Independent studio designing and engineering modern websites, e-commerce storefronts, and interactive 3D experiences with direct WhatsApp workflows.',
 
- // Process Section
- processBadge:'طريقة شغلنا',
- processTitle:'بنشتغل إزاي؟',
- processDesc:'أربع خطوات بسيطة بدون تضييع وقت وبدون تعقيد:',
- pr1Step:'الخطوة 01',
- pr1Title:'فكرة',
- pr1Desc:'بنتكلم شات أو مكالمة سريعة، بنعرف منك محتاج إيه بالظبط وبنحدد الوقت والتكلفة بدقة.',
- pr2Step:'الخطوة 02',
- pr2Title:'تصميم',
- pr2Desc:'بنستقر على التصميم والألوان وتقسيمة الصفحات المناسبة لفكرتك ولجمهورك المستهدف.',
- pr3Step:'الخطوة 03',
- pr3Title:'كود',
- pr3Desc:'بنبني الموقع بأحدث تقنيات الويب، وبنختبر السرعة والتجاوب على كل الموبايلات والشاشات.',
- pr4Step:'الخطوة 04',
- pr4Title:'تسليم',
- pr4Desc:'بنرفع الموقع لايف ونربطه بالدومين، وبنفضل معاك بالدعم والتعديلات لضمان نجاحه.',
+    skipToContent: 'Skip to main content',
+    skipIntro: 'Skip',
+    introTagline: 'Web design, development & digital experiences',
 
- // Contact Section
- contactBadge:'تواصل معانا',
- contactTitle:'عندك فكرة مشروع وعايز تحولها لويبسايت جامد؟',
- contactDesc:'كلمنا فوراً وخلينا نبدأ — شات واتساب فوري وسريع، أو سيب بياناتك في الفورم وهنرد عليك علطول.',
- waFastBadge:'أسرع طريقة للتواصل',
- waDirectBtn:'شات مباشر على واتساب',
- waDirectSub:'رد فوري لمناقشة فكرتك والبدء علطول',
- cMethodPhone:'واتساب / اتصال',
- cMethodInsta:'انستجرام',
- cMethodTiktok:'تيك توك',
- replayIntroBtn:'إعادة تشغيل الإنترو 3D',
- formNameLabel:'اسمك الكريم',
- formNamePlaceholder:'مثلاً: كريم، أحمد، سارة',
- formContactLabel:'رقم الواتساب أو الهاتف',
- formContactPlaceholder:'01XXXXXXXXX',
- formMsgLabel:'تفاصيل مشروعك أو مشكلتك',
- formMsgPlaceholder:'اكتب باختصار محتاج موقع جديد، متجر، أو عندك مشكلة معينة عايز تصلحها...',
- formSubmitBtn: 'إرسال تفاصيل المشروع إلى الاستوديو',
- formPrivacyNote: 'يتم إرسال بياناتك مباشرة وبأمان إلى فريق 7P Studio للرد عليك',
- privacyPolicyLink:'سياسة الخصوصية',
+    // Header / Nav
+    navWork: 'Work',
+    navAbout: 'Studio',
+    navServices: 'Services',
+    navProcess: 'Process',
+    navPartners: 'Partners',
+    navEstimator: 'Estimator',
+    navContact: 'Contact',
+    navCta: 'Start a Project',
+    menuNavLabel: 'Navigation',
+    menuSocialLabel: 'Social',
+    menuContactLabel: 'Direct Contact',
+    menuPartnersLabel: 'Partners',
 
- // Sticky Mobile CTA
- stickyCtaTitle:'عندك فكرة مشروع؟',
- stickyCtaSub:'فريقنا متاح للرد الآن',
- stickyCtaBtn:'كلمنا واتساب',
+    // Hero
+    heroEyebrow: 'Independent Studio · Egypt',
+    heroHeadline: 'We design and build<br /><span class="hero-sand">websites &amp; digital</span><br />experiences that work.',
+    heroLead: '7P Studio creates tailored websites, storefronts, and interactive web builds — from initial direction and UI design through code, launch, and agreed support.',
+    heroCtaWork: 'Explore Our Work',
+    heroCtaStart: 'Start a Project',
+    heroSideNote: 'Direct collaboration with the studio partners from brief to deployment — no bloated templates or middle layers.',
+    heroBottomLeft: 'Focused on considered design & dependable front-end craft',
+    heroScrollLabel: 'Scroll to explore',
 
- // Privacy Modal
- privacyModalTitle:'سياسة الخصوصية وحماية البيانات',
- privacyModalP1:'في 7P Studio، خصوصيتك خط أحمر وبسيطة جداً وبدون أي تعقيد:',
- privacyModalItem1:'<strong>لا يوجد سيرفر تخزين أو قاعدة بيانات:</strong> الموقع لا يحفظ أو يسجل أي بيانات تدخلها في نموذج التواصل.',
- privacyModalItem2:'<strong>تواصل مباشر عبر واتساب:</strong> عند إرسال النموذج، يتم تجهيز بياناتك مباشرة داخل تطبيق واتساب الخاص بك للتواصل معنا، دون حفظها في قواعد بيانات خارجية أو مشاركتها مع أي طرف ثالث.',
- privacyModalItem3:'<strong>خالٍ من أدوات التتبع:</strong> لا نستخدم أي ملفات كوكيز (Cookies) تتبعية أو إعلانية تتبع نشاطك.',
- privacyModalCloseBtn:'فهمت، إغلاق',
+    // About
+    aboutEyebrow: '01 — The Studio',
+    aboutTitle: 'Clear decisions. Measured execution.',
+    aboutStatement: 'We build interfaces that serve their content clearly and feel effortless on phones and desktops before adding visual flourish.',
+    aboutP1: 'Whether launching a new business site, redesigning an outdated interface, or fixing layout and loading bottlenecks, we start from practical requirements and build step by step.',
+    aboutP2: 'We reach for HTML, CSS, JavaScript, Vite, GSAP, and Three.js when they genuinely strengthen clarity, interaction, or brand character.',
+    p1Title: 'Distinct per-project identity',
+    p1Desc: 'Every client project keeps its own palette, rhythm, and structure rather than reusing a single agency template.',
+    p2Title: 'Mobile-first usability',
+    p2Desc: 'Reading comfort, spacing, and touch targets are designed for small screens first, then expanded for desktop.',
+    p3Title: 'Direct WhatsApp workflows',
+    p3Desc: 'Product catalogs and digital menus built to send clean itemized orders straight into WhatsApp when it fits the business.',
+    p4Title: 'Direct partner communication',
+    p4Desc: 'You speak directly with the people designing, coding, and delivering your project.',
 
- // Footer
- footerCopy:'© 2026 7P Studio — جميع الحقوق محفوظة. مواقع عصرية معمولة على كيفك.',
- backToTopBtn:'للأعلى'
- },
+    // Selected Work
+    workEyebrow: '02 — Selected Work',
+    workTitle: 'Live Projects<br />&amp; Builds',
+    workSubtitle: 'Client websites, interactive 3D showcases, and the free Wazakkir Android app. Each project retains its original colors and identity.',
+    filterAll: 'All (9)',
+    filterWeb: 'Web & Stores',
+    filter3d: '3D Experiences',
+    filterApp: 'Android App',
+    filterDemo: 'Interactive Demo',
 
- en: {
- // Page Meta
- pageTitle:'7P Studio | Modern & Fast Interactive Websites - 7PSTUDIO',
- pageMetaDesc:'7P Studio — Custom high-performance web development, 3D interactive experiences, direct WhatsApp integration, and dedicated ongoing support.',
+    // Services
+    servicesEyebrow: '03 — Services',
+    servicesTitle: 'What We Offer',
+    servicesDesc: 'Select any service to inspect scope and deliverables.',
+    servicesNote: 'We work around a clearly agreed scope, direct communication during development, and post-launch maintenance or support as agreed per project.',
 
- // Intro Stage
- skipIntro:'Skip',
+    // Process
+    processEyebrow: '04 — How We Work',
+    processTitle: 'Six stages from discovery to support',
+    processDesc: 'A structured workflow that keeps decisions transparent from first conversation to live handoff.',
 
- // Navigation & Header
- navBrand:'7P STUDIO',
- navHome:'Home',
- navAbout:'About Us',
- navWork:'Our Work',
- navComparison:'Why 7P',
- navDiagnosis:'Diagnosis',
- navServices:'Services',
- navEstimator:'Estimator',
- navTrust:'Trust',
- navProcess:'Process',
- navContact:'Contact',
- navCta:'Talk With Us',
- mobileCta:'Start Your Project With Us',
- availableBadge:'Available for work',
- waTooltipTitle:'Available to chat',
- waTooltipSub:'Direct WhatsApp chat',
- copyLinkSuccess:'Project link copied!',
+    // Partners
+    partnersEyebrow: '05 — Behind the Studio',
+    partnersTitle: 'The Partners',
+    partnersDesc: '7P Studio is led and delivered directly by:',
 
- // Hero Section
- heroBadge1:' Studio specializing in high-performance business web development',
- heroBadge2:'Handcrafted custom code 100% — zero templates',
- heroTitle:'7P Studio — Modern websites, <span class="highlight">looking sharp,</span> converting visitors.',
- heroSubtitle: "Welcome to 7P Studio! We craft high-performance websites that convert visitors into paying clients, resolve complex bugs, and engineer your digital presence headache-free.",
- heroCtaWork:'See Our Work',
- heroCtaEstimator:'Calculate Your Quote in 30s',
- heroCtaContact:'Start Your Project With Us',
- hero3dHint:'Drag or hover to rotate 3D',
+    // Testimonials
+    testimonialsEyebrow: '06 — Client Reviews',
+    testimonialsTitle: 'Feedback from delivered projects',
+    testimonialsDesc: 'Quotes from project owners paired with direct links to inspect their live websites.',
 
- // 7P Logo step labels
- step7pIdea:'Idea',
- step7pDesign:'Design',
- step7pCode:'Code',
- step7pDelivery:'Delivery',
+    // Social Feedback
+    socialEyebrow: '07 — Community Notes',
+    socialTitle: 'Comments from TikTok',
+    socialDesc: 'Real comments from followers and community viewers on TikTok (kept separate from verified client reviews).',
+    socialCta: 'Follow @7p.studio6 on TikTok',
 
- // Real Proof Row
- heroProofProjectsVal:'8 Projects',
- heroProofProjectsLabel:'Live & Operational',
- heroProofIndustriesVal:'8 Domains',
- heroProofIndustriesLabel:'Haute Couture, Florals, 3D Fragrance, Dining, Hubs, Gaming',
- heroProofDeliveryVal:'7 - 14 Days',
- heroProofDeliveryLabel:'Standard Turnaround',
- heroProofSupportVal:'7 Days a Week',
- heroProofSupportLabel:'Active WhatsApp Support',
+    // Estimator
+    estimatorEyebrow: '08 — Project Estimator',
+    estimatorTitle: 'Scope your project and send a summary',
+    estimatorDesc: 'Pick a project type, needed features, and preferred pace to review an estimated timeline and prepare a WhatsApp message. Final pricing is confirmed after reviewing your brief.',
+    estStep1Short: 'Type',
+    estStep2Short: 'Features',
+    estStep3Short: 'Pace',
+    estStep4Short: 'Review',
+    estStep1Title: 'What kind of project do you need?',
+    estStep2Title: 'Select features to include',
+    estStep3Title: 'Preferred delivery pace',
+    estStep4Title: 'Review your summary before sending',
+    estNextBtn: 'Next Step',
+    estPrevBtn: 'Back',
 
- // Showcase Section
- showcaseFeaturesLabel:'Key Implemented Features:',
- showcaseLiveBtn:'Open Live Website',
- showcaseSimilarBtn:'Request Similar',
- compBeforeLoadVal:'4.8s',
- compBeforeMobileVal:'Broken UI',
- compBeforeSalesVal:'No Cart',
- compAfterLoadVal:'1.1s',
- compAfterMobileVal:'100% Mobile',
- compAfterSalesVal:'WhatsApp Cart',
- showcaseBadge:'Interactive Showcase',
- showcaseTitle:'Our Work & <span class="highlight">Featured Projects</span>',
- showcaseSubtitle:'Browse our live projects, inspect features, or commission a site with the same standard',
+    estType1Name: 'Marketing Landing Page',
+    estType1Desc: 'Focused page for a product or service with a clear contact path',
+    estType2Name: 'E-Commerce Store & Cart',
+    estType2Desc: 'Product catalog, filters, and direct WhatsApp ordering',
+    estType3Name: 'Business / Company Website',
+    estType3Desc: 'Clear overview of services, work, and direct contact',
+    estType4Name: 'Restaurant / Cafe QR Menu',
+    estType4Desc: 'Fast mobile menu with categories, pricing, and WhatsApp order',
+    estType5Name: 'Fix & Maintain Existing Site',
+    estType5Desc: 'Bug fixes, responsive layout repairs, and performance tuning',
 
- // Before / After Comparison
- comparisonBadge:'Why Choose 7P?',
- comparisonTitle:'See the difference: <span class="highlight">Generic Website vs 7P Studio</span>',
- comparisonSubtitle:'Drag the split handle to compare a slow, customer-leaking template against a fast, conversion-focused build',
- compBeforeBadge:'Generic Slow Template',
- compBeforeTitle:'Clunky, outdated design, losing customers',
- compBeforeDesc:'Bloated, generic templates drive visitors away with slow load times, losing over 60% of potential leads.',
- compBeforeSpeed:'Poor PageSpeed score 34/100',
- compBeforeLoad:'4.8s loading time (clients bounce)',
- compBeforeMobile:'Broken layout on mobile viewports',
- compBeforeSales:'No direct WhatsApp cart or quick checkout',
+    estFeat1: 'Direct WhatsApp order or inquiry flow',
+    estFeat2: 'Refined mobile & small-screen responsiveness',
+    estFeat3: 'Asset & page performance optimization',
+    estFeat4: 'Interactive 3D elements (Three.js)',
+    estFeat5: 'Domain & cloud hosting configuration',
+    estFeat6: 'Essential SEO & Open Graph metadata',
 
- compAfterBadge:'Crafted by 7P Studio',
- compAfterTitle:'Ultra-fast, interactive 3D, instant WhatsApp cart',
- compAfterDesc:'Custom-coded high-performance architecture that loads instantly with seamless WhatsApp checkout.',
- compAfterSpeed:'Flawless 98/100 PageSpeed score',
- compAfterLoad:'Sub-1.2s instant page load',
- compAfterMobile:'100% mobile-first precision responsiveness',
- compAfterSales:'Direct WhatsApp order checkout boosting sales',
+    estSpeedStdTitle: 'Standard Pace',
+    estSpeedStdDays: 'Balanced schedule giving design and testing proper room',
+    estSpeedExpTitle: 'Priority Turnaround',
+    estSpeedExpDays: 'Focused schedule for urgent launches (subject to availability)',
 
- // Quick Diagnosis
- diagnosisBadge:'1-Minute Diagnosis',
- diagnosisTitle:'Unsure what your site needs? <span class="highlight">Diagnose in 1 minute</span>',
- diagnosisSubtitle:'Answer 5 quick questions to get an instant tailored recommendation to grow your business:',
+    sumHeader: 'Project Summary',
+    sumScope: 'Project Type',
+    sumDelivery: 'Estimated Timeline',
+    sumSpeed: 'Pace',
+    sumFeatures: 'Selected Features',
+    sumStack: 'Suggested Stack',
+    sumPricingNote: 'This configurator does not display automated prices. Final pricing is confirmed directly after reviewing your project details.',
+    sumWaBtn: 'Send Summary on WhatsApp',
+    sumCopyBtn: 'Copy Details',
+    sumSaveBtn: 'Save .txt File',
 
-  // Testimonials
-  testimonialsBadge: 'Client Reviews & Feedback',
-  testimonialsTitle: 'Client Feedback & Reviews',
-  testimonialsDesc: 'Real feedback from partners and community members on our work and delivery speed:',
+    // Contact
+    contactEyebrow: '09 — Contact',
+    contactTitle: 'Have a project to talk through?',
+    contactDesc: 'Message us directly on WhatsApp or share your brief using the form and we will reply promptly.',
+    cMethodWa: 'WhatsApp / Phone',
+    cMethodInsta: 'Instagram',
+    cMethodTiktok: 'TikTok',
+    cMethodEmail: 'Email',
+    formNameLabel: 'Name',
+    formNamePlaceholder: 'Your name',
+    formContactLabel: 'WhatsApp Number or Email',
+    formContactPlaceholder: '01XXXXXXXXX or name@example.com',
+    formMsgLabel: 'Project Details or Issue',
+    formMsgPlaceholder: 'Briefly describe the website, goal, or fix you need...',
+    formSubmitBtn: 'Send Inquiry to Studio',
+    formPrivacyNote: 'Your form submission is used strictly to reply to your inquiry.',
+    privacyPolicyLink: 'Privacy Policy',
 
- // Trust Section
- trustBadge:'Trust & Guarantees',
- trustTitle:'Why Trust <span class="highlight">7P Studio</span>?',
- trustSubtitle:'Transparent workflow, strict adherence to deadlines, and post-launch quality guarantee:',
- trustLiveHeader:'8 live projects & digital experiences built by 7P Studio:',
- trustPromise1Title:'Swift direct communication',
- trustPromise1Desc:'Direct communication with our engineering team with zero middleman friction.',
- trustPromise2Title:'Guaranteed on-time delivery',
- trustPromise2Desc:'We commit to clear milestones and deliver on schedule without delays.',
- trustPromise3Title:'Post-launch warranty & support',
- trustPromise3Desc:'We stand by our work, providing ongoing assistance and site maintenance.',
+    // Footer
+    footerDesc: 'Independent studio designing and developing websites, storefronts, and digital experiences.',
+    footerNavHead: 'Sections',
+    footerSocialHead: 'Connect',
+    footerPartnersHead: 'Partners',
+    footerCopy: '© 2026 7P Studio — All rights reserved.',
+    replayIntroBtn: 'Replay Intro',
+    backToTopBtn: 'Back to top',
 
- // About Section
- aboutBadge:'About the Team',
- aboutTitle:'No fluff, no headache. Engineered your way with 7P Studio.',
- aboutDesc:'Our goal is to build sites that look stunning, run lightning fast on mobile and desktop, and feel effortless to use.',
- aboutP1: "At 7P Studio, we engineer custom web experiences from scratch, revamp existing platforms, and resolve technical bugs so your digital presence runs at peak performance.",
- aboutP2: "Whether you have a new project idea, an existing site requiring optimization or bug fixing, or want to expand with new pages and custom integrations — we engineer it step by step to fit your business perfectly.",
+    // Privacy Modal
+    privacyModalTitle: 'Privacy Policy & Data Handling',
+    privacyModalP1: 'Here is plainly how information is handled when you use 7P Studio:',
+    privacyModalItem1: '<strong>Contact Form Submissions:</strong> When you submit the contact form, the details you enter (name, contact info, and message) are sent to our studio endpoint (/api/contact and 7P Studio’s Supabase database) strictly so our team can respond to your inquiry.',
+    privacyModalItem2: '<strong>WhatsApp Redirects:</strong> Choosing WhatsApp or sending a configurator summary opens WhatsApp with a pre-filled message that is only sent when you press send.',
+    privacyModalItem3: '<strong>Local Preferences & Analytics:</strong> We store theme and language preferences in LocalStorage along with lightweight page/click counters. We do not use advertising cookies or sell data to third parties.',
+    privacyModalCloseBtn: 'Close',
 
- // Pillars
- pillar1Title:'Fast & Lightweight Browsing',
- pillar1Desc:'Sites open in seconds and run smoothly across mobile devices without lag.',
- pillar2Title:'Bug Fixing & Optimization',
- pillar2Desc:'We pinpoint root causes in code and resolve them cleanly so you save time.',
- pillar3Title:'Subtle 3D & Smooth Motion',
- pillar3Desc:'Refined Three.js and GSAP interactions giving your site a signature modern feel.',
- pillar4Title:'Customized to Your Needs',
- pillar4Desc:'We tailor the styling, architecture, and sections specifically to your business niche.',
-
- // Skills
- skillsTitle:'Core Technologies We Depend On',
- skillJs:'Standard JavaScript (ESNext)',
- skillHtml:'Semantic HTML5',
- skillCss:'CSS3 & Responsive Design',
- skillGsap:'GSAP Animation & Motion',
- skillThree:'Three.js & 3D WebGL',
- skillResp:'Mobile-First Responsive',
- skillBug:'Bug Fixing & Diagnostics',
- skillCustom:'Customization & Revamping',
-
- // Services
- servicesBadge:'Our Services',
- servicesTitle:'Our Services',
- servicesIntro:'At 7P Studio, we design and build modern, fast websites focused on conversions and effortless customer experience. We build new websites from scratch or optimize your existing site and fix any technical bugs cleanly.',
- servicesDesc:'Click on any service tile to view full deliverables and target fit:',
- s1Title:'Full Website & E-commerce Development (Mobile-Ready)',
- s1Desc:'From concept and design to clean, fast production code with integrated shopping cart, domain, and hosting ready.',
- s1DeliverablesTitle:'What is included:',
- s1Deliverables:'Responsive UI, WhatsApp cart & checkout, easy management, domain & hosting configuration.',
- s1AudienceTitle:'Who it is for:',
- s1Audience:'E-commerce brands, restaurants, and businesses seeking high-converting digital storefronts.',
-
- s2Title:'Bug Fixing, Maintenance & Speed Optimization',
- s2Desc:'Full inspection of code and design errors, performance acceleration, and responsive fixes so no customer bounces.',
- s2DeliverablesTitle:'What is included:',
- s2Deliverables:'Bug debugging, image/asset compression, mobile CSS repair, and speed optimization.',
- s2AudienceTitle:'Who it is for:',
- s2Audience:'Site owners experiencing performance bottlenecks or glitches preventing checkout.',
-
- s3Title:'UI/UX Redesign & Layout Modernization',
- s3Desc:'Modernizing your existing layout with harmonious styling and refined UX that elevates customer trust.',
- s3DeliverablesTitle:'What is included:',
- s3Deliverables:'Page restructuring, unified typography and color harmony, conversion UX improvements.',
- s3AudienceTitle:'Who it is for:',
- s3Audience:'Outdated websites needing a competitive visual upgrade.',
-
- s4Title:'WhatsApp Cart Integration & Quick Contact Funnels',
- s4Desc:'Turn visitors into paying clients with direct WhatsApp ordering, itemized invoices, and seamless communication.',
- servicesTrustMerged:'We guarantee direct communication and fast replies from our team to discuss every detail, strict on-time delivery with zero delays, and dedicated post-launch support and maintenance.',
- s4DeliverablesTitle:'What is included:',
- s4Deliverables:'Automated WhatsApp cart messages, Three.js 3D models, and smooth GSAP choreography.',
- s4AudienceTitle:'Who it is for:',
- s4Audience:'Brands aiming to impress clients and make purchasing instantaneous.',
-
- // Estimator
- estimatorBadge:'7P Project Architect',
- estimatorTitle:'Calculate Your Project & Get in Touch',
- estimatorDesc:'Choose your scope and features to view estimated turnaround, stack, and kick off immediately.',
- estStep1Title:'Primary Project Type',
- estStep1Desc:'Select one type',
- estType1Name:'High-Converting Landing Page',
- estType1Desc:'Fast launch for products or services to boost leads',
- estType2Name:'E-Commerce Store & Cart',
- estType2Desc:'Catalog showcase, instant cart, and WhatsApp orders',
- estType3Name:'Corporate Business Website',
- estType3Desc:'Professional service presentation and trust building',
- estType4Name:'Smart QR Menu & Ordering',
- estType4Desc:'Fast QR menu for cafes and restaurants with instant checkout',
- estType5Name:'Bug Fixing & Speed Boost',
- estType5Desc:'Resolve bugs, speed up loading, and fix mobile responsiveness',
- estStep2Title:'Suggested Features',
- estStep2Desc:'Select all that apply',
- estFeat1:'Instant WhatsApp Sync',
- estFeat2:'100% Mobile Responsive',
- estFeat3:'Ultra Speed 95+ Score',
- estFeat4:'3D WebGL Atmosphere',
- estFeat5:'Domain & Cloud Setup',
- estFeat6:'SEO & OpenGraph Optimization',
- estStep3Title:'Turnaround Speed',
- estStep3Desc:'Select priority',
- estSpeedStdTitle:'Standard Turnaround',
- estSpeedStdDays:'Careful precision execution without rush',
- estSpeedExpTitle:'Express Rush',
- estSpeedExpDays:'Urgent turnaround in 48-72 hours',
- hudLabelScope:'Project Scope',
- hudLabelDelivery:'Estimated Delivery',
- hudLabelPriceRange:'Estimated Range',
- hudLabelFeatures:'Selected Features',
- hudLabelStack:'Tech Stack',
- hudGuaranteeText:'7P Studio Guarantee: Bug-free delivery, clean performant code, and post-launch support.',
- hudCtaBtn:'Send Quote to WhatsApp & Start',
- hudSaveQuoteBtn:'Copy & Save Quote Details',
- hudSubhint:'Instant WhatsApp message preparation for 7P Studio team',
- hudSummaryTitle:'Order Summary',
-
- // Process
- processBadge:'Our Process',
- processTitle:'How We Work',
- processDesc:'Four straightforward steps without wasting time or over-complicating:',
- pr1Step:'Step 01',
- pr1Title:'Idea',
- pr1Desc:'A focused discussion to pinpoint your exact goals, requirements, timeline, and cost.',
- pr2Step:'Step 02',
- pr2Title:'Design',
- pr2Desc:'We solidify the UI aesthetic, colors, and layout tailored for your target audience.',
- pr3Step:'Step 03',
- pr3Title:'Code',
- pr3Desc:'We engineer the site with modern web standards and test speed across all screens.',
- pr4Step:'Step 04',
- pr4Title:'Delivery',
- pr4Desc:'We deploy the site live, connect custom domains, and support you after launch.',
-
- // Contact
- contactBadge:'Contact Us',
- contactTitle:'Have a project idea you want to bring to life?',
- contactDesc:'Message us now — direct WhatsApp chat, or leave your details in the form and we will reply promptly.',
- waFastBadge:'Fastest Response',
- waDirectBtn:'Direct WhatsApp Chat',
- waDirectSub:'Instant reply to discuss your project and start',
- cMethodPhone:'WhatsApp / Call',
- cMethodInsta:'Instagram',
- cMethodTiktok:'TikTok',
- replayIntroBtn:'Replay 3D Intro',
- formNameLabel:'Your Name',
- formNamePlaceholder:'e.g. Karim, Ahmed, Sarah',
- formContactLabel:'WhatsApp or Phone Number',
- formContactPlaceholder:'01XXXXXXXXX or International',
- formMsgLabel:'Project Details or Issue',
- formMsgPlaceholder:'Briefly describe your vision, new site requirements, or bugs you need fixed...',
- formSubmitBtn: 'Send Project Details to Studio',
- formPrivacyNote: 'Your details are sent securely to 7P Studio Control Center to get back to you',
- privacyPolicyLink:'Privacy Policy',
-
- // Sticky Mobile CTA
- stickyCtaTitle:'Have a project idea?',
- stickyCtaSub:'7P Studio team is online',
- stickyCtaBtn:'Chat WhatsApp',
-
- // Privacy Modal
- privacyModalTitle:'Privacy Policy & Data Protection',
- privacyModalP1:'At 7P Studio, your privacy is straightforward and strictly guarded:',
- privacyModalItem1:'<strong>No Storage Servers or Database:</strong> The website does not store or log any data you enter into the contact form.',
- privacyModalItem2:'<strong>Direct WhatsApp Transmission:</strong> Submitting formats your details into an encrypted message on your own WhatsApp application directly.',
- privacyModalItem3:'<strong>Zero Tracking Cookies:</strong> We do not deploy any third-party advertising or invasive tracking cookies.',
- privacyModalCloseBtn:'Understood, Close',
-
- // Footer
- footerCopy:'© 2026 7P Studio — All Rights Reserved. Modern Websites Engineered Your Way.',
- backToTopBtn:'Top'
- }
+    // Case Study Drawer
+    csLabelIdea: 'Project Idea',
+    csLabelSolution: 'What Was Built',
+    csLabelFeatures: 'Implemented Features',
+    csLabelTech: 'Verified Environment',
+    csLabelClient: 'Client / Project',
+    csLabelCategory: 'Category',
+    csLabelStatus: 'Status',
+    csOpenLive: 'Open Live Link',
+    csRequestSimilar: 'Request Similar',
+    csViewCase: 'Case Study',
+    csClose: 'Close'
+  }
 };
 
-let currentLang ='ar';
+let currentLang = 'ar';
 
 export function initLanguage() {
- const savedLang = localStorage.getItem('7p_portfolio_lang') || 'ar';
- setLanguage(savedLang, false);
+  let savedLang = 'ar';
+  try {
+    const stored = localStorage.getItem('7p_portfolio_lang');
+    if (stored === 'ar' || stored === 'en') savedLang = stored;
+  } catch (e) {}
 
- const langButtons = document.querySelectorAll('.lang-btn');
- langButtons.forEach(btn => {
- btn.addEventListener('click', (e) => {
- e.preventDefault();
- const targetLang = btn.getAttribute('data-lang');
- if (targetLang && targetLang !== currentLang) {
- setLanguage(targetLang, true);
- }
- });
- });
+  setLanguage(savedLang, false);
+
+  document.querySelectorAll('.lang-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      const target = btn.getAttribute('data-lang');
+      if (target && target !== currentLang) {
+        setLanguage(target, true);
+      }
+    });
+  });
 }
 
 export function setLanguage(lang, persist = true) {
- if (lang !=='ar' && lang !=='en') return;
- currentLang = lang;
+  if (lang !== 'ar' && lang !== 'en') return;
+  currentLang = lang;
 
- if (persist) {
- try {
- localStorage.setItem('7p_portfolio_lang', lang);
- } catch (e) {}
- }
+  if (persist) {
+    try {
+      localStorage.setItem('7p_portfolio_lang', lang);
+    } catch (e) {}
+  }
 
- const html = document.documentElement;
- html.setAttribute('lang', lang);
- html.setAttribute('dir', lang ==='ar' ?'rtl' :'ltr');
+  const html = document.documentElement;
+  html.setAttribute('lang', lang);
+  html.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
 
- applyTranslations(lang);
- updateLanguageToggles(lang);
+  applyTranslations(lang);
+  updateLanguageToggles(lang);
+  renderTestimonials(lang);
 
- renderTestimonials(lang);
-
- window.dispatchEvent(new CustomEvent('languagechange', { detail: { lang } }));
+  window.dispatchEvent(new CustomEvent('languagechange', { detail: { lang } }));
 }
 
 export function getLanguage() {
- return currentLang;
+  return currentLang;
 }
 
 export function t(key) {
- const dict = translations[currentLang] || translations.ar;
- return dict[key] || key;
+  const dict = translations[currentLang] || translations.ar;
+  return dict[key] || key;
 }
 
 function applyTranslations(lang) {
- const dict = translations[lang] || translations.ar;
+  const dict = translations[lang] || translations.ar;
+  if (dict.pageTitle) document.title = dict.pageTitle;
+  const metaDesc = document.querySelector('meta[name="description"]');
+  if (metaDesc && dict.pageMetaDesc) metaDesc.setAttribute('content', dict.pageMetaDesc);
 
- if (dict.pageTitle) {
- document.title = dict.pageTitle;
- }
- const metaDesc = document.querySelector('meta[name="description"]');
- if (metaDesc && dict.pageMetaDesc) {
- metaDesc.setAttribute('content', dict.pageMetaDesc);
- }
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (dict[key]) el.innerHTML = dict[key];
+  });
 
- const i18nElements = document.querySelectorAll('[data-i18n]');
- i18nElements.forEach(el => {
- const key = el.getAttribute('data-i18n');
- if (dict[key]) {
- el.innerHTML = dict[key];
- }
- });
-
- const i18nPlaceholders = document.querySelectorAll('[data-i18n-placeholder]');
- i18nPlaceholders.forEach(el => {
- const key = el.getAttribute('data-i18n-placeholder');
- if (dict[key]) {
- el.setAttribute('placeholder', dict[key]);
- }
- });
+  document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+    const key = el.getAttribute('data-i18n-placeholder');
+    if (dict[key]) el.setAttribute('placeholder', dict[key]);
+  });
 }
 
 function updateLanguageToggles(lang) {
- const langButtons = document.querySelectorAll('.lang-btn');
- langButtons.forEach(btn => {
- const btnLang = btn.getAttribute('data-lang');
- const isActive = btnLang === lang;
- btn.classList.toggle('active', isActive);
- btn.setAttribute('aria-pressed', isActive ?'true' :'false');
- });
+  document.querySelectorAll('.lang-btn').forEach(btn => {
+    const isActive = btn.getAttribute('data-lang') === lang;
+    btn.classList.toggle('active', isActive);
+    btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+  });
 }

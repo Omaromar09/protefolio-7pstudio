@@ -113,7 +113,7 @@ const INITIAL_PROJECTS = [
       ar: ['استوديو زهور 3D تفاعلي', 'طلب مباشر عبر واتساب'],
       en: ['3D Flower Studio', 'Interactive Bouquet', 'WhatsApp Concierge']
     },
-    url: 'https://demo-flowershop.vercel.app/',
+    url: 'https://flowers-pi-two.vercel.app/',
     previewImg: '/projects/flowers-preview.jpg',
     accentColor: '#E87A90',
     status: 'published',
@@ -135,7 +135,7 @@ const INITIAL_PROJECTS = [
       ar: ['مصمم تورت لايف', 'تحديد الفروع', 'دفع عند الاستلام'],
       en: ['Live Cake Builder', 'Branch Selector', 'Fast Ordering']
     },
-    url: 'https://festival-pastry.vercel.app/',
+    url: 'https://festival-fivestar.vercel.app/',
     previewImg: '/projects/festival-preview.jpg',
     accentColor: '#F59E0B',
     status: 'published',

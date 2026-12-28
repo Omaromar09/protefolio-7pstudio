@@ -8,29 +8,27 @@ export function showToast(message, iconType = 'check') {
 
   const toast = document.createElement('div');
   toast.className = 'toast';
-  
-  let iconHtml = '<i class="fa-solid fa-check" style="color: var(--accent-amber);"></i>';
+  toast.setAttribute('role', 'status');
+  toast.setAttribute('aria-live', 'polite');
+
+  let iconClass = 'fa-solid fa-check';
+  let iconColor = '#C8BBA7';
   if (iconType === 'error' || iconType === 'warning') {
-    iconHtml = '<i class="fa-solid fa-circle-exclamation" style="color: #DE5E39;"></i>';
+    iconClass = 'fa-solid fa-circle-exclamation';
+    iconColor = '#C87B6C';
   } else if (iconType === 'info') {
-    iconHtml = '<i class="fa-solid fa-circle-info" style="color: var(--accent-amber);"></i>';
+    iconClass = 'fa-solid fa-circle-info';
   }
 
-  toast.innerHTML = `<span class="toast-icon">${iconHtml}</span> <span>${message}</span>`;
+  toast.innerHTML = `<span class="toast-icon" style="color:${iconColor}"><i class="${iconClass}"></i></span><span>${message}</span>`;
   container.appendChild(toast);
 
-  // Trigger reflow & show
-  setTimeout(() => {
-    toast.classList.add('show');
-  }, 10);
+  requestAnimationFrame(() => toast.classList.add('show'));
 
-  // Auto remove
   setTimeout(() => {
     toast.classList.remove('show');
     setTimeout(() => {
-      if (toast.parentNode) {
-        toast.parentNode.removeChild(toast);
-      }
-    }, 400);
-  }, 3200);
+      if (toast.parentNode) toast.parentNode.removeChild(toast);
+    }, 360);
+  }, 3400);
 }

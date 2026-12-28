@@ -106,8 +106,8 @@ export function initRealTracker() {
     if (href.includes('wazakkir')) matchedId = 'wazakkir';
     else if (href.includes('aya-accessories')) matchedId = 'aya';
     else if (href.includes('elara-omardemo')) matchedId = 'elara';
-    else if (href.includes('demo-flowershop')) matchedId = 'flowers';
-    else if (href.includes('festival-pastry')) matchedId = 'festival';
+    else if (href.includes('flowers-pi-two') || href.includes('demo-flowershop')) matchedId = 'flowers';
+    else if (href.includes('festival-fivestar') || href.includes('festival-pastry')) matchedId = 'festival';
     else if (href.includes('kayan-clothes')) matchedId = 'kayan';
     else if (href.includes('elvaranda')) matchedId = 'elveranda';
     else if (href.includes('demo-perfume-sigma')) matchedId = 'rawnaq';

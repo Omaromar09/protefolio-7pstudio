@@ -4,181 +4,114 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 gsap.registerPlugin(ScrollTrigger);
 
 export function initScrollAnimations() {
-  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (prefersReducedMotion) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-  // 1. Reveal Section Headers
-  const sectionHeaders = document.querySelectorAll('.section-header');
-  sectionHeaders.forEach((header) => {
-    gsap.from(header.children, {
-      scrollTrigger: {
-        trigger: header,
-        start: 'top 85%',
-        toggleActions: 'play none none none'
-      },
-      y: 35,
-      opacity: 0,
-      duration: 0.8,
-      stagger: 0.15,
-      ease: 'power3.out'
-    });
+  // Gentle scroll-linked reveals (always keeping fallback visibility safe)
+  document.querySelectorAll('.reveal-group').forEach(group => {
+    const items = group.querySelectorAll('.reveal-item');
+    if (!items.length) return;
+
+    gsap.fromTo(items,
+      { y: 28, opacity: 0.01 },
+      {
+        y: 0,
+        opacity: 1,
+        duration: 0.8,
+        stagger: 0.09,
+        ease: 'power3.out',
+        clearProps: 'transform,opacity',
+        scrollTrigger: {
+          trigger: group,
+          start: 'top 86%',
+          once: true
+        }
+      }
+    );
   });
 
-  // 2. About Bio & Pillars Reveal
-  const aboutPillars = document.querySelectorAll('.pillar-card');
-  if (aboutPillars.length) {
-    gsap.from(aboutPillars, {
-      scrollTrigger: {
-        trigger: '.about-pillars',
-        start: 'top 85%'
-      },
-      y: 30,
-      opacity: 0,
-      duration: 0.7,
-      stagger: 0.15,
-      ease: 'power2.out'
+  // Subtle parallax & scale on project visual plates (desktop only)
+  if (window.innerWidth >= 1024) {
+    document.querySelectorAll('.project-spread .spread-frame img, .project-spread .app-shot-frame img').forEach(img => {
+      gsap.fromTo(img,
+        { scale: 1.06 },
+        {
+          scale: 1,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: img.closest('.project-spread'),
+            start: 'top bottom',
+            end: 'center center',
+            scrub: 0.6
+          }
+        }
+      );
     });
   }
 
-  // 3. Project Cards Stagger
-  const projectCards = document.querySelectorAll('.project-card');
-  projectCards.forEach((card, index) => {
-    gsap.from(card, {
+  // 6-stage Process timeline vertical rail progression
+  const processWrap = document.getElementById('process-timeline-wrap');
+  const railFill = document.getElementById('process-rail-fill');
+  if (processWrap && railFill) {
+    gsap.to(railFill, {
+      height: '100%',
+      ease: 'none',
       scrollTrigger: {
-        trigger: card,
-        start: 'top 88%'
-      },
-      y: 50,
-      opacity: 0,
-      duration: 0.9,
+        trigger: processWrap,
+        start: 'top 72%',
+        end: 'bottom 78%',
+        scrub: 0.35
+      }
+    });
+
+    processWrap.querySelectorAll('.process-stage').forEach(stage => {
+      ScrollTrigger.create({
+        trigger: stage,
+        start: 'top 72%',
+        onEnter: () => stage.classList.add('is-reached'),
+        onLeaveBack: () => stage.classList.remove('is-reached')
+      });
+    });
+  }
+
+  // Giant footer wordmark subtle vertical settle
+  const wordmark = document.querySelector('.footer-giant-wordmark');
+  if (wordmark) {
+    gsap.fromTo(wordmark,
+      { y: 36, opacity: 0.45 },
+      {
+        y: 0,
+        opacity: 1,
+        duration: 0.9,
+        ease: 'power3.out',
+        clearProps: 'transform,opacity',
+        scrollTrigger: {
+          trigger: wordmark,
+          start: 'top 95%',
+          once: true
+        }
+      }
+    );
+  }
+
+  // Refresh trigger measurements after dynamic language or filter changes
+  window.addEventListener('languagechange', () => {
+    setTimeout(() => ScrollTrigger.refresh(), 80);
+  });
+}
+
+export function revealHeroEntrance() {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const targets = document.querySelectorAll('.hero-reveal');
+  if (!targets.length) return;
+  gsap.fromTo(targets,
+    { y: 30, opacity: 0.01 },
+    {
+      y: 0,
+      opacity: 1,
+      duration: 0.85,
+      stagger: 0.1,
       ease: 'power3.out',
-      delay: (index % 2) * 0.15
-    });
-  });
-
-  // 4. Services Grid (Simultaneous level reveal with clearProps so cards stay 100% flush and equal)
-  const serviceCards = document.querySelectorAll('.service-card');
-  if (serviceCards.length) {
-    gsap.from(serviceCards, {
-      scrollTrigger: {
-        trigger: '.services-grid',
-        start: 'top 88%',
-        toggleActions: 'play none none none',
-        once: true
-      },
-      y: 20,
-      opacity: 0,
-      duration: 0.5,
-      ease: 'power2.out',
-      clearProps: 'all'
-    });
-  }
-
-  // 5. Process Timeline Steps (Simultaneous reveal with clearProps so cards stay 100% level)
-  const processSteps = document.querySelectorAll('.process-step-card');
-  if (processSteps.length) {
-    gsap.from(processSteps, {
-      scrollTrigger: {
-        trigger: '.process-timeline',
-        start: 'top 88%',
-        toggleActions: 'play none none none',
-        once: true
-      },
-      y: 25,
-      opacity: 0,
-      duration: 0.6,
-      ease: 'power2.out',
-      clearProps: 'all'
-    });
-  }
-
-  // 6. Contact Section Reveal
-  const contactInfo = document.querySelector('.contact-info');
-  const contactForm = document.querySelector('.contact-form-card');
-  if (contactInfo && contactForm) {
-    gsap.from(contactInfo, {
-      scrollTrigger: {
-        trigger: '.contact-section',
-        start: 'top 80%'
-      },
-      x: -40,
-      opacity: 0,
-      duration: 0.9,
-      ease: 'power3.out'
-    });
-
-    gsap.from(contactForm, {
-      scrollTrigger: {
-        trigger: '.contact-section',
-        start: 'top 80%'
-      },
-      x: 40,
-      opacity: 0,
-      duration: 0.9,
-      ease: 'power3.out'
-    });
-  }
-
-  // 7. 3D Tilt on Project Cards
-  initProjectCardTilt();
-
-  // 8. Navigation Active State on Scroll
-  initScrollNavSpy();
-}
-
-/**
- * 3D Card Tilt with specular lighting effect
- */
-function initProjectCardTilt() {
-  if (window.matchMedia('(pointer: coarse)').matches) return;
-
-  const cards = document.querySelectorAll('.partner-card, .service-card, .process-step-card');
-
-  cards.forEach((card) => {
-    card.addEventListener('mousemove', (e) => {
-      const rect = card.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
-
-      const centerX = rect.width / 2;
-      const centerY = rect.height / 2;
-
-      const rotateX = ((y - centerY) / centerY) * -7;
-      const rotateY = ((x - centerX) / centerX) * 7;
-
-      card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.015, 1.015, 1.015)`;
-    });
-
-    card.addEventListener('mouseleave', () => {
-      card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
-    });
-  });
-}
-
-/**
- * Scrollspy to highlight active nav link
- */
-function initScrollNavSpy() {
-  const sections = document.querySelectorAll('section[id]');
-  const navLinks = document.querySelectorAll('.nav-link');
-
-  window.addEventListener('scroll', () => {
-    let currentId = '';
-    const scrollY = window.pageYOffset;
-
-    sections.forEach((section) => {
-      const sectionTop = section.offsetTop - 120;
-      const sectionHeight = section.offsetHeight;
-      if (scrollY >= sectionTop && scrollY < sectionTop + sectionHeight) {
-        currentId = section.getAttribute('id');
-      }
-    });
-
-    navLinks.forEach((link) => {
-      link.classList.remove('active');
-      if (link.getAttribute('href') === `#${currentId}`) {
-        link.classList.add('active');
-      }
-    });
-  });
+      clearProps: 'transform,opacity'
+    }
+  );
 }
