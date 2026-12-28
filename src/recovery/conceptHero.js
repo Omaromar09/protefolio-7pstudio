@@ -21,8 +21,6 @@ export function initConceptHero({ onSelectProject } = {}) {
       const id = plate.getAttribute('data-project-jump');
       if (id && onSelectProject) {
         onSelectProject(id);
-        const work = document.getElementById('cx-work');
-        if (work) work.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
     });
   });
